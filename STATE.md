@@ -38,7 +38,7 @@
 
 ## Notes for the next session
 - LLD §0.5 and §13.2 need the D-28 permissions at the M1 as-built sync.
-- New worktrees need `node_modules` copied from the main checkout, without build output (`android/build`, `.cxx`).
+- New worktrees need a full `node_modules` copy from the main checkout. Do not skip folders named `build`: many packages ship their code there. Only `android/build` and `android/.cxx` are build output.
 - Main checkout runs `check.sh` with `CHECK_NO_COVERAGE=1` until `src/services` has code (T-10).
 - No devops agent and no CI (D-12): at handover, skip the devops step. Checks run locally with `scripts/check.sh`.
 - The spec and design were finished and approved by the owner before setup. No interview and no wireframes: `docs/design/prototype.html` replaces them.
