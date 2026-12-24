@@ -8,6 +8,7 @@ import app.dailybacklog.nativekit.logic.Alarm
 import app.dailybacklog.nativekit.logic.AlarmRules
 import app.dailybacklog.nativekit.logic.AlarmStyleChoice
 import app.dailybacklog.nativekit.logic.NativeState
+import app.dailybacklog.nativekit.logic.Now
 import app.dailybacklog.nativekit.logic.PhoneTime
 import app.dailybacklog.nativekit.logic.PublishDecision
 import app.dailybacklog.nativekit.logic.PublishPayload
@@ -16,6 +17,8 @@ import app.dailybacklog.nativekit.logic.RecordedAction
 import app.dailybacklog.nativekit.logic.Schedule
 import app.dailybacklog.nativekit.logic.ScheduleRules
 import app.dailybacklog.nativekit.logic.UndoChange
+import app.dailybacklog.nativekit.logic.WidgetRules
+import app.dailybacklog.nativekit.logic.WidgetState
 import app.dailybacklog.nativekit.logic.byWire
 import app.dailybacklog.nativekit.logic.readIds
 import app.dailybacklog.nativekit.logic.writeIds
@@ -26,11 +29,11 @@ private const val SOUNDS = "sounds"
 private const val STORE_SEQ = "store_seq"
 private const val STYLE = "style"
 
-/** A tap on a widget tick. Which [ActionKind] it means is decided with the saved undo time. */
+/** A tap on a widget tick. [drawnDone] is the tick the owner saw. */
 data class WidgetTap(
     val id: String,
     val taskId: String,
-    val rowDone: Boolean,
+    val drawnDone: Boolean,
 )
 
 /** Reads the rows a rule needs, asks the rule, and writes its answer in the same transaction. */
@@ -41,9 +44,10 @@ class NativeStore(
 
     fun alarms(): List<Alarm> = db.write { it.alarms() }
 
-    fun undoTimes(): Map<String, Long> = db.write { it.undoTimes() }
-
     fun snapshotJson(): String? = db.write { it.value(SNAPSHOT) }
+
+    /** One transaction, so a publish cannot fall between the three reads. */
+    fun widgetState(): WidgetState = db.write { it.widgetState() }
 
     fun soundsJson(): String? = db.write { it.value(SOUNDS) }
 
@@ -82,21 +86,28 @@ class NativeStore(
     ): PublishDecision =
         db.write { rows ->
             val state =
-                NativeState(rows.actions(), rows.value(STORE_SEQ)?.toLong(), rows.alarms())
+                NativeState(
+                    rows.actions(),
+                    rows.value(STORE_SEQ)?.toLong(),
+                    rows.alarms(),
+                    rows.undoTimes(),
+                )
             AlarmRules.publish(state, payload, time).also {
                 if (it.result == PublishResult.OK) rows.accept(payload, it)
             }
         }
 
-    /** Null: the tap only opens the app. */
+    /** Null: nothing changes. */
     fun widgetTap(
         tap: WidgetTap,
         time: PhoneTime,
-        today: String,
     ): ActionDecision? =
         db.write { rows ->
-            val until = rows.undoTimes()[tap.taskId]
-            ActionRules.widgetKind(tap.rowDone, until, time.nowMs)?.let { kind ->
+            val now = Now.at(time.nowMs, time.zone)
+            val state = rows.widgetState()
+            val row = state.model(now).rows.firstOrNull { it.taskId == tap.taskId }
+            val until = state.undo[tap.taskId]
+            WidgetRules.tickKind(tap.drawnDone, row, until, time.nowMs)?.let { kind ->
                 val action =
                     RecordedAction(
                         id = tap.id,
@@ -104,7 +115,7 @@ class NativeStore(
                         kind = kind,
                         taskId = tap.taskId,
                         at = time.nowMs,
-                        tapDay = today,
+                        tapDay = now.day,
                         from = ActionSource.WIDGET,
                     )
                 ActionRules.widgetTap(action, rows.alarms(), time).also { rows.record(it) }
@@ -117,8 +128,14 @@ class NativeStore(
         alarmId: String,
     ): ActionDecision? =
         db.write { rows ->
-            ActionRules.notificationTap(action, alarmId, rows.alarms())?.also { rows.record(it) }
+            val done = rows.widgetState().isDone(action.taskId)
+            ActionRules
+                .notificationTap(action, alarmId, rows.alarms(), done)
+                ?.also { rows.record(it) }
         }
+
+    private fun SQLiteDatabase.widgetState(): WidgetState =
+        WidgetState(value(SNAPSHOT), actions(), undoTimes())
 
     private fun SQLiteDatabase.accept(
         payload: PublishPayload,

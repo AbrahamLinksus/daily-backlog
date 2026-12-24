@@ -3,10 +3,12 @@ package app.dailybacklog.nativekit.alarms
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import app.dailybacklog.nativekit.logic.ArmSteps
 import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.notify.ReminderNotifier
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
+import app.dailybacklog.nativekit.widget.WidgetRedraw
 
 /** An alarm fired: save that it rang, then arm the next ones. */
 class AlarmReceiver : BroadcastReceiver() {
@@ -25,7 +27,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
             } finally {
                 // Only 50 are armed, so the next one moves up, even if showing this one failed.
-                AlarmScheduler.of(context).reschedule()
+                // The redraw is for a task that has just become late.
+                ArmSteps.run(
+                    arm = { AlarmScheduler.of(context).reschedule() },
+                    draw = { WidgetRedraw.of(context).redraw() },
+                )
             }
         }
     }

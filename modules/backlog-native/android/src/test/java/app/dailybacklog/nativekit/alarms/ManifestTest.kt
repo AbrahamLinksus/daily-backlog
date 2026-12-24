@@ -56,6 +56,8 @@ class ManifestTest {
                 "$PACKAGE.AlarmReceiver",
                 "$kit.notify.ActionReceiver",
                 "$PACKAGE.SystemEventReceiver",
+                "$kit.widget.BacklogWidgetProvider",
+                "$kit.widget.TickReceiver",
                 "$kit.module.DrainService",
             ),
             components.map { it.name() },
@@ -80,7 +82,9 @@ class ManifestTest {
                     "AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
             )
 
-        val declared = elements("action").map { it.name() }
+        val system = elements("receiver").single { it.name() == "$PACKAGE.SystemEventReceiver" }
+        val actions = system.getElementsByTagName("action")
+        val declared = (0 until actions.length).map { (actions.item(it) as Element).name() }
 
         assertEquals(handled.keys, declared.toSet())
         handled.values.forEach { assertEquals(it, true, source.contains(it)) }

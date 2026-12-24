@@ -12,6 +12,7 @@ import app.dailybacklog.nativekit.logic.ActionDecision
 import app.dailybacklog.nativekit.logic.ActionKind
 import app.dailybacklog.nativekit.logic.ActionSource
 import app.dailybacklog.nativekit.logic.AlarmPlan
+import app.dailybacklog.nativekit.logic.ArmSteps
 import app.dailybacklog.nativekit.logic.NoticeRules
 import app.dailybacklog.nativekit.logic.Now
 import app.dailybacklog.nativekit.logic.RecordedAction
@@ -21,6 +22,7 @@ import app.dailybacklog.nativekit.logic.byWire
 import app.dailybacklog.nativekit.module.DrainSignal
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
+import app.dailybacklog.nativekit.widget.WidgetRedraw
 import java.util.UUID
 
 private const val SCHEME = "backlog-tap"
@@ -61,9 +63,13 @@ class ActionReceiver : BroadcastReceiver() {
             save = { store.notificationTap(newAction(tap), tap.alarmId) },
             show = { show(context, store, tap.tag, it) },
             drain = { DrainSignal.actionsRecorded(context) },
-            // Arms the snoozed or moved reminder.
-            // TODO(T-08): redraw the widget here too.
-            arm = { AlarmScheduler.of(context).reschedule() },
+            // Arms the snoozed or moved reminder, then redraws the widget.
+            arm = {
+                ArmSteps.run(
+                    arm = { AlarmScheduler.of(context).reschedule() },
+                    draw = { WidgetRedraw.of(context).redraw() },
+                )
+            },
         )
     }
 

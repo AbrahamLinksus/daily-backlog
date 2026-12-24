@@ -4,8 +4,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import app.dailybacklog.nativekit.R
 import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.logic.ActionKind
@@ -25,7 +23,7 @@ internal class ReminderNotifier(
                 .setContentTitle(plan.title)
                 .setContentText(plan.text)
                 .setCategory(Notification.CATEGORY_REMINDER)
-                .setContentIntent(openApp(plan.openUrl))
+                .setContentIntent(openAppIntent(context, plan.openUrl))
                 .setAutoCancel(true)
         NoticeRules.buttons(plan).forEach { (kind, label) ->
             notice.addAction(button(plan, kind, label))
@@ -94,14 +92,6 @@ internal class ReminderNotifier(
             )
         return Notification.Action.Builder(null, label, tap).build()
     }
-
-    private fun openApp(url: String): PendingIntent =
-        PendingIntent.getActivity(
-            context,
-            0,
-            Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(context.packageName),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
 
     companion object {
         fun of(context: Context): ReminderNotifier {

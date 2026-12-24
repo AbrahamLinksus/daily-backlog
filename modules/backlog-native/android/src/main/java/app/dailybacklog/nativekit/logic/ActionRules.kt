@@ -47,7 +47,8 @@ object ActionRules {
 
     /**
      * The kind a tap on a widget tick means: a second tap inside the undo time reverses the
-     * first. Null means the row is settled and the tap only opens the app.
+     * first. [rowDone] is the saved state; a row that is open again (reopened in the app) is
+     * ticked. Null means the row is settled.
      */
     fun widgetKind(
         rowDone: Boolean,
@@ -55,9 +56,9 @@ object ActionRules {
         nowMs: Long,
     ): ActionKind? =
         when {
+            !rowDone -> ActionKind.COMPLETE
             undoUntilMs != null && undoUntilMs - nowMs in 1..UNDO_MS -> ActionKind.REOPEN
-            rowDone -> null
-            else -> ActionKind.COMPLETE
+            else -> null
         }
 
     fun widgetTap(
@@ -77,16 +78,20 @@ object ActionRules {
 
     /**
      * A button on the notification of [alarmId]. Null means the tap is ignored: a second tap on
-     * the same alarm, or an alarm that is no longer planned. A test reminder only closes.
+     * the same alarm, or an alarm that is no longer planned. A test reminder only closes, and
+     * so do Snooze and Tomorrow on a task that is already done (section 4.2): nothing is saved
+     * for the drain, so the widget does not move the row.
      */
     fun notificationTap(
         action: RecordedAction,
         alarmId: String,
         alarms: List<Alarm>,
+        taskDone: Boolean = false,
     ): ActionDecision? {
         val tapped = alarms.firstOrNull { it.plan.id == alarmId } ?: return null
         if (tapped.state != AlarmState.SHOWN) return null
-        if (tapped.plan.taskId == null) {
+        val moot = taskDone && action.kind != ActionKind.COMPLETE
+        if (tapped.plan.taskId == null || moot) {
             return ActionDecision(null, Reply.Close, listOf(AlarmRules.hold(tapped)))
         }
         val own = alarms.filter { it.plan.taskId == action.taskId }

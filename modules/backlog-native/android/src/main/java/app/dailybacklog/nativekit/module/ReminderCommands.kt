@@ -5,13 +5,14 @@ import android.util.Log
 import app.dailybacklog.nativekit.alarms.AlarmScheduler
 import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.alarms.phoneTime
+import app.dailybacklog.nativekit.logic.ArmSteps
 import app.dailybacklog.nativekit.logic.BridgeJson
-import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.logic.PayloadException
-import app.dailybacklog.nativekit.logic.PublishResult
+import app.dailybacklog.nativekit.logic.PublishSteps
 import app.dailybacklog.nativekit.logic.ScheduleRules
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
+import app.dailybacklog.nativekit.widget.WidgetRedraw
 import expo.modules.kotlin.exception.CodedException
 
 private const val TAG = "BacklogNative"
@@ -38,20 +39,20 @@ internal class ReminderCommands(
     private val store: NativeStore,
     private val scheduler: AlarmScheduler,
     private val notices: ReminderNotices,
+    private val widget: WidgetRedraw,
 ) {
     fun readActions(): String = BridgeJson.writeActions(store.actions())
 
     /** Saves in one transaction, then changes what is on the phone. */
     fun publish(json: String): String {
         val payload = accepted { BridgeJson.readPublish(json) }
-        val decision =
-            NoticeLock.hold {
-                store.publish(payload, phoneTime()).also {
-                    if (it.result == PublishResult.OK) notices.cancel(it.cancelTags)
-                }
-            }
-        if (decision.result == PublishResult.OK) scheduler.reschedule()
-        return BridgeJson.writeResult(decision.result)
+        val result =
+            PublishSteps.run(
+                save = { store.publish(payload, phoneTime()) },
+                cancel = notices::cancel,
+                after = { ArmSteps.run(arm = scheduler::reschedule, draw = widget::redraw) },
+            )
+        return BridgeJson.writeResult(result)
     }
 
     fun scheduleTest(json: String) {
@@ -66,6 +67,7 @@ internal class ReminderCommands(
                 NativeStore(NativeDb.of(context)),
                 AlarmScheduler.of(context),
                 ReminderNotices.of(context),
+                WidgetRedraw.of(context),
             )
     }
 }

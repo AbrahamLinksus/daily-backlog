@@ -5,10 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import app.dailybacklog.nativekit.logic.ArmSteps
+import app.dailybacklog.nativekit.widget.WidgetRedraw
 
 /**
  * Restart, app update, clock change, zone change and the exact alarm permission: Android has
- * dropped the alarms or their times are wrong, so arm them all again.
+ * dropped the alarms or their times are wrong, so arm them all again and redraw the widget.
  */
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(
@@ -18,7 +20,10 @@ class SystemEventReceiver : BroadcastReceiver() {
         if (!isHandled(intent.action)) return
         val pending = goAsync()
         inBackground("system event", pending::finish) {
-            AlarmScheduler.of(context).reschedule()
+            ArmSteps.run(
+                arm = { AlarmScheduler.of(context).reschedule() },
+                draw = { WidgetRedraw.of(context).redraw() },
+            )
         }
     }
 

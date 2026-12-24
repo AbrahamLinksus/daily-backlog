@@ -38,6 +38,23 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- The home screen widget. Android itself sends its updates, so it is not exported. -->
+        <receiver
+            android:name="app.dailybacklog.nativekit.widget.BacklogWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/backlog_widget_info" />
+        </receiver>
+
+        <!-- A tick on the widget. -->
+        <receiver
+            android:name="app.dailybacklog.nativekit.widget.TickReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

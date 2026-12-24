@@ -78,6 +78,16 @@ class DrainSignalTest {
     }
 
     @Test
+    fun aCheckedFailureOfTheListenerStillGetsTheService() {
+        val phone = Refusing(IllegalStateException())
+        DrainSignal.listen { throw Exception() }
+
+        DrainSignal.actionsRecorded(phone)
+
+        assertEquals(1, phone.starts)
+    }
+
+    @Test
     fun anAppNotInFrontOrGoneGetsTheService() {
         val phone = Refusing(IllegalStateException())
         DrainSignal.listen { false }

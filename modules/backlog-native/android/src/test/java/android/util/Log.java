@@ -7,6 +7,8 @@ import java.util.List;
 public final class Log {
     public static final List<String> warnings = new ArrayList<>();
 
+    public static final List<String> errors = new ArrayList<>();
+
     private Log() {}
 
     public static int w(String tag, String message) {
@@ -15,6 +17,7 @@ public final class Log {
     }
 
     public static int e(String tag, String message) {
+        errors.add(message);
         return 0;
     }
 }

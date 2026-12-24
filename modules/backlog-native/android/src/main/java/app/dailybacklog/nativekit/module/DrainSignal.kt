@@ -33,7 +33,7 @@ internal object DrainSignal {
     private fun toldApp(): Boolean =
         try {
             tellApp?.invoke() == true
-        } catch (error: RuntimeException) {
+        } catch (error: Exception) {
             Log.w(TAG, "app not told: ${error.javaClass.simpleName}")
             false
         }

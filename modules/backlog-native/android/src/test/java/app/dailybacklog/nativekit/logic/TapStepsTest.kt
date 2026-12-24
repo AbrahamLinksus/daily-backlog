@@ -64,4 +64,13 @@ class TapStepsTest {
         assertEquals(null, shown)
         assertEquals(emptyList<String>(), steps)
     }
+
+    @Test
+    fun aTickRunsSaveScreenAlarmsThenDrain() {
+        TapSteps.run({ saved.also { steps += "save" } }, { steps += "screen" }, { steps += "drain" }) {
+            steps += "arm"
+        }
+
+        assertEquals(listOf("save", "screen", "arm", "drain"), steps)
+    }
 }

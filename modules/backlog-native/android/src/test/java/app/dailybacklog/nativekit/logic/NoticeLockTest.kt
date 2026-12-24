@@ -66,7 +66,7 @@ class NoticeLockTest {
         val main = File(System.getProperty("user.dir") ?: ".", "src/main/java")
         val kit = File(main, "app/dailybacklog/nativekit")
         val users =
-            listOf("alarms/AlarmReceiver.kt", "logic/TapSteps.kt", "module/ReminderCommands.kt")
+            listOf("alarms/AlarmReceiver.kt", "logic/TapSteps.kt", "logic/PublishSteps.kt")
 
         users.forEach {
             assertTrue(it, File(kit, it).readText().contains("NoticeLock.hold"))

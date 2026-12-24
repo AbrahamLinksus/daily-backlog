@@ -2,9 +2,11 @@ package app.dailybacklog.nativekit.module
 
 import app.dailybacklog.nativekit.alarms.AlarmScheduler
 import app.dailybacklog.nativekit.alarms.inBackground
+import app.dailybacklog.nativekit.logic.ArmSteps
 import app.dailybacklog.nativekit.logic.BridgeJson
 import app.dailybacklog.nativekit.logic.SettingsPage
 import app.dailybacklog.nativekit.logic.byWire
+import app.dailybacklog.nativekit.widget.WidgetRedraw
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.common.LifecycleState
 import expo.modules.kotlin.exception.Exceptions
@@ -40,11 +42,16 @@ class BacklogNativeModule : Module() {
 
             Events(ACTIONS_RECORDED)
 
-            // A force stop drops every alarm, so opening the app arms them again.
+            // A force stop drops every alarm, so opening the app arms them again and redraws.
             OnCreate {
                 DrainSignal.listen(::tellAppInFront)
                 appContext.reactContext?.let { context ->
-                    inBackground("start") { AlarmScheduler.of(context).reschedule() }
+                    inBackground("start") {
+                        ArmSteps.run(
+                            arm = { AlarmScheduler.of(context).reschedule() },
+                            draw = { WidgetRedraw.of(context).redraw() },
+                        )
+                    }
                 }
             }
 

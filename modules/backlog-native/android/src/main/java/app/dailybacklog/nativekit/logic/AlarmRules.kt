@@ -10,11 +10,15 @@ enum class PublishResult(
     OLDER_STORE("older_store"),
 }
 
-/** What the database holds when a publish arrives. [actions] are those not yet acknowledged. */
+/**
+ * What the database holds when a publish arrives. [actions] are those not yet acknowledged, and
+ * [undo] maps a task id to the end of its undo time.
+ */
 data class NativeState(
     val actions: List<RecordedAction>,
     val lastStoreSeq: Long?,
     val alarms: List<Alarm>,
+    val undo: Map<String, Long> = emptyMap(),
 )
 
 /** [alarms] replaces the stored set and [cancelTags] lists notifications to remove, when OK. */
@@ -41,7 +45,8 @@ object AlarmRules {
         val alarms = planned + pendingTests(state.alarms, planned)
         val cancel = cancelTags(state.alarms, alarms)
         val remembered = recentlyRung(state.alarms, alarms, time)
-        return PublishDecision(PublishResult.OK, alarms + remembered, cancel)
+        val waiting = heldForUndo(state, alarms + remembered, time)
+        return PublishDecision(PublishResult.OK, alarms + remembered + waiting, cancel)
     }
 
     /** The alarm has just rung. */
@@ -167,5 +172,22 @@ object AlarmRules {
             .filter { it.plan.kind == AlarmKind.TASK || it.plan.kind == AlarmKind.SNOOZE }
             .filter { time.nowMs - it.plan.due.triggerAt(time.zone) < LATE_LIMIT_MS }
             .map(::hold)
+    }
+
+    /**
+     * Held alarms of a task still inside its undo time, so that undo can give them back. They
+     * stay held, and the first publish after that time drops them.
+     */
+    private fun heldForUndo(
+        state: NativeState,
+        kept: List<Alarm>,
+        time: PhoneTime,
+    ): List<Alarm> {
+        val ids = kept.map { it.plan.id }.toSet()
+        return state.alarms.filter {
+            val until = state.undo[it.plan.taskId]
+            val undoable = until != null && until - time.nowMs in 1..ActionRules.UNDO_MS
+            undoable && it.state == AlarmState.HELD && it.plan.id !in ids
+        }
     }
 }
