@@ -6,7 +6,6 @@ import app.dailybacklog.nativekit.logic.ActionRules
 import app.dailybacklog.nativekit.logic.ActionSource
 import app.dailybacklog.nativekit.logic.Alarm
 import app.dailybacklog.nativekit.logic.AlarmRules
-import app.dailybacklog.nativekit.logic.AlarmState
 import app.dailybacklog.nativekit.logic.AlarmStyleChoice
 import app.dailybacklog.nativekit.logic.NativeState
 import app.dailybacklog.nativekit.logic.PhoneTime
@@ -14,9 +13,14 @@ import app.dailybacklog.nativekit.logic.PublishDecision
 import app.dailybacklog.nativekit.logic.PublishPayload
 import app.dailybacklog.nativekit.logic.PublishResult
 import app.dailybacklog.nativekit.logic.RecordedAction
+import app.dailybacklog.nativekit.logic.Schedule
+import app.dailybacklog.nativekit.logic.ScheduleRules
 import app.dailybacklog.nativekit.logic.UndoChange
 import app.dailybacklog.nativekit.logic.byWire
+import app.dailybacklog.nativekit.logic.readIds
+import app.dailybacklog.nativekit.logic.writeIds
 
+private const val ARMED = "armed"
 private const val SNAPSHOT = "snapshot"
 private const val SOUNDS = "sounds"
 private const val STORE_SEQ = "store_seq"
@@ -51,14 +55,26 @@ class NativeStore(
     fun save(alarm: Alarm) = db.write { it.putAlarm(alarm) }
 
     /** Marks an armed alarm shown and returns it; null if it must not ring. */
-    fun fire(alarmId: String): Alarm? =
+    fun fire(
+        alarmId: String,
+        time: PhoneTime,
+    ): Alarm? =
         db.write { rows ->
             val alarm = rows.alarms().firstOrNull { it.plan.id == alarmId }
-            alarm
-                ?.takeIf { it.state == AlarmState.ARMED }
-                ?.let(AlarmRules::fired)
-                ?.also(rows::putAlarm)
+            alarm?.let { ScheduleRules.ring(it, time) }?.also(rows::putAlarm)
         }
+
+    /** Reads afresh what to arm, and saves every id Android may hold while that happens. */
+    fun schedule(time: PhoneTime): Schedule =
+        db.write { rows ->
+            val armedBefore = rows.value(ARMED)?.let(::readIds).orEmpty()
+            ScheduleRules.schedule(rows.alarms(), armedBefore, time).also {
+                rows.putValue(ARMED, writeIds(it.beforeArming))
+            }
+        }
+
+    /** Remembers what Android holds, so that a later pass can cancel it. */
+    fun saveArmed(ids: List<String>) = db.write { it.putValue(ARMED, writeIds(ids)) }
 
     fun publish(
         payload: PublishPayload,

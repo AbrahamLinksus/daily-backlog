@@ -77,6 +77,8 @@ data class PhoneTime(
 
 /** The same ids TypeScript builds (tests/fixtures/shared/alarm-ids.json). */
 object AlarmIds {
+    const val TEST = "test"
+
     fun task(
         taskId: String,
         wall: String,

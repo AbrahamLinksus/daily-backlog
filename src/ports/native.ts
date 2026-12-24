@@ -29,6 +29,7 @@ export interface PublishPayload {
 
 export interface NativeBridge {
   readActions(): Promise<{ seq: number; actions: RecordedAction[] }>;
+  /** Rejects with code `ERR_BAD_PAYLOAD` if the payload cannot be read: nothing is changed. */
   publish(p: PublishPayload): Promise<{ result: 'ok' | 'newer_actions' | 'older_store' }>;
   onActionsRecorded(cb: () => void): () => void;
 }
@@ -36,6 +37,7 @@ export interface NativeBridge {
 export interface ReminderSystem {
   status(): Promise<ReminderStatus>;
   openSettings(w: string): Promise<void>;
+  /** Rejects with code `ERR_BAD_PAYLOAD` if the plan cannot be read. */
   scheduleTest(a: AlarmPlan): Promise<void>;
 }
 

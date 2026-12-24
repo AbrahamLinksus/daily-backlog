@@ -23,6 +23,20 @@ object BridgeJson {
             )
         }
 
+    /** The test reminder's plan: an [AlarmPlan] with the payload version. */
+    fun readTestPlan(text: String): AlarmPlan =
+        reading {
+            val json = JSONObject(text)
+            json.requireVersion()
+            AlarmJson.readPlan(json)
+        }
+
+    fun writeResult(result: PublishResult): String =
+        JSONObject()
+            .put("version", PayloadVersion.CURRENT)
+            .put("result", result.wire)
+            .toString()
+
     /** [seq] is the highest one in [actions], 0 when there is none. */
     fun writeActions(actions: List<RecordedAction>): String {
         val list = JSONArray()

@@ -61,6 +61,26 @@ class BridgeJsonTest {
     }
 
     @Test
+    fun testPlanAndResultCarryTheVersion() {
+        val plan =
+            JSONObject(AlarmJson.write(Alarm(plan("a"), AlarmState.ARMED))).put("version", 1)
+
+        assertEquals("a", BridgeJson.readTestPlan(plan.toString()).id)
+        assertThrows(PayloadException::class.java) {
+            BridgeJson.readTestPlan(plan.put("version", 2).toString())
+        }
+        val result = JSONObject(BridgeJson.writeResult(PublishResult.OLDER_STORE))
+        assertEquals("older_store", result.getString("result"))
+    }
+
+    @Test
+    fun aPublishWithABrokenSnapshotIsRefusedWhole() {
+        val broken = publish.replace(snapshot.toString(), """{"version":1}""")
+
+        assertThrows(PayloadException::class.java) { BridgeJson.readPublish(broken) }
+    }
+
+    @Test
     fun actionsCarryTheHighestSeq() {
         val json =
             JSONObject(

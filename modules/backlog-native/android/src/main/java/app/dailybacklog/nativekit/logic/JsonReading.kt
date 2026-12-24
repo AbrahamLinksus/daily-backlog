@@ -14,6 +14,17 @@ internal fun <T> JSONArray.mapObjects(transform: (JSONObject) -> T): List<T> =
 
 internal fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
 
+/** A list of ids kept as one database value. */
+internal fun writeIds(ids: List<String>): String = JSONArray(ids).toString()
+
+/** An unreadable value reads as empty: the list only serves to cancel leftovers. */
+internal fun readIds(text: String): Set<String> =
+    try {
+        JSONArray(text).strings().toSet()
+    } catch (_: JSONException) {
+        emptySet()
+    }
+
 /** Turns every way of reading bad input into a [PayloadException]. */
 internal fun <T> reading(work: () -> T): T =
     try {
