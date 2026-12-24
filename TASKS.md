@@ -37,19 +37,19 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC US-08, US-22 · LLD §4.2, §6.2, §7.1, §7.2, §13.1, §13.2, §13.3, §16 · files: native/store/*, native/logic/*, ktest/**, tests/fixtures/shared/alarm-ids.json, tests/fixtures/shared/widget-cases.json
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] JUnit tests cover all publish rules in §13.2: newer actions, older store, known id, late id, removed id
-  - [ ] JUnit tests cover done, snooze, tomorrow, reopen and a repeated tap
-  - [ ] `WidgetModel` gives the expected result for every case in `widget-cases.json`, including undo
-  - [ ] No file in `logic/` imports Android
-- Result: —
+  - [x] JUnit tests cover all publish rules in §13.2: newer actions, older store, known id, late id, removed id
+  - [x] JUnit tests cover done, snooze, tomorrow, reopen and a repeated tap
+  - [x] `WidgetModel` gives the expected result for every case in `widget-cases.json`, including undo
+  - [x] No file in `logic/` imports Android
+- Result: ✅ JUnit 72/72, last review 0 findings; database code first runs on a phone in T-16 · cd2b7a8
 
 ### T-03 · Notification and widget resources, plain widget
 - Owner: frontend-coder
 - Depends on: T-02
 - Context: SPEC F-4, F-10 · LLD §13.2 (Widget drawing), §13.6 (channel names), §15 · files: res/values/*, res/drawable/ic_*, res/layout/*, res/xml/*, native/widget/ui/*, native/logic/WidgetModel.kt (read)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] `strings.xml` holds the fixed Kotlin texts named in CONVENTIONS §1 and every channel name
   - [ ] The widget info file declares 4 × 2, resizable both ways, no timed updates
@@ -83,7 +83,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-02
 - Context: SPEC US-08, F-4 · LLD §13.1, §13.2, §13.3, §13.4, §13.5 · files: native/alarms/*, native/store/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] `publish` arms the nearest 50 alarms, and one value switches between the two alarm styles
   - [ ] Restart, app update, clock change, zone change and permission change each arm the alarms again
@@ -153,14 +153,14 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC F-12 (Included packs), §10 (Build) · LLD §0.5, §11.2, §11.5, §13.2 (Manifest) · files: scripts/build-apk.sh, scripts/android-env.sh, plugins/*, app.config.ts, modules/backlog-native/android/consumer-rules.pro, modules/backlog-native/android/build.gradle, tests/scripts/build-apk.test.ts
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] The script follows the six steps in §11.2 and passes both Gradle flags
-  - [ ] Without `character-pack/` it prints "Building with The Crew only". With a wrong file there it stops and names the file
-  - [ ] Without the signing values it stops, and never uses the debug key
-  - [ ] No command prints, opens or searches the owner's Gradle properties file
-  - [ ] `SYSTEM_ALERT_WINDOW` is blocked (D-27). The script compares the built APK's permissions with the LLD's (§13.2, and the blocked ones in §0.5), and stops and names any that differ
-- Result: —
+  - [x] The script follows the six steps in §11.2 and passes both Gradle flags
+  - [x] Without `character-pack/` it prints "Building with The Crew only". With a wrong file there it stops and names the file
+  - [x] Without the signing values it stops, and never uses the debug key
+  - [x] No command prints, opens or searches the owner's Gradle properties file
+  - [x] `SYSTEM_ALERT_WINDOW` is blocked (D-27). The script compares the built APK's permissions with the LLD's (§13.2, and the blocked ones in §0.5), and stops and names any that differ
+- Result: ✅ review 0 major; first full run is T-15 · 3577767
 
 ### T-13 · M1 phone checklist
 - Owner: docs
