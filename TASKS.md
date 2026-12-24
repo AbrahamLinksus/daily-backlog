@@ -71,13 +71,13 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: frontend-coder
 - Depends on: T-04
 - Context: SPEC F-6 (The Crew), §10 (Where sounds come from) · LLD §8.7 · files: assets/crew/crew-sounds.json, res/raw/*, scripts/build-crew-sounds.mjs (read, run)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Six files `crew_<name>.wav` exist, one per state, made only from the notes in the §8.7 table
-  - [ ] Each is at most 60 KB, and `build-crew-sounds.mjs --check` passes
-  - [ ] A keep rule stops the release build from removing them
-  - [ ] The private content check accepts these six and no other audio file
-- Result: —
+  - [x] Six files `crew_<name>.wav` exist, one per state, made only from the notes in the §8.7 table
+  - [x] Each is at most 60 KB, and `build-crew-sounds.mjs --check` passes
+  - [x] A keep rule stops the release build from removing them
+  - [x] The private content check accepts these six and no other audio file
+- Result: ✅ approved by the owner after listening, review 0 major; keep rule first proven in T-15 · 101f849
 
 ### T-06 · Alarms and publish
 - Owner: backend-coder

@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (4/16 tasks) |
+| Milestone | M1 · Prove it on the phone (5/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-15: check that all six `crew_*.wav` files are in the release APK (keep rule from T-05).
 - M1 as-built sync, LLD: §13.2 rule 3 gets the D-31 sentence; §7.1 says `movedLine` is the text for a move to that entry's day; §11.2 says step 2 adds `--ignore-scripts`, step 3 uses `npx --no-install` and `--no-install`, and a new package that needs its install script is a Tier 1 decision.
 - T-15: unset `CHECK_NO_COVERAGE` before the build; it is the first real `npm ci` and end-to-end run.
 - Later: storing `rungAt` in `payload_json` removes two rare cases where an old notification keeps dead buttons (T-02, review 2).
