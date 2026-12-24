@@ -15,12 +15,25 @@ const config: ExpoConfig = {
       'android.permission.RECORD_AUDIO',
       'android.permission.READ_EXTERNAL_STORAGE',
       'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.USE_BIOMETRIC',
+      'android.permission.USE_FINGERPRINT',
     ],
   },
   plugins: [
-    ['expo-build-properties', { android: { minSdkVersion: 29, buildArchs: ['arm64-v8a'] } }],
+    [
+      'expo-build-properties',
+      {
+        android: {
+          minSdkVersion: 29,
+          buildArchs: ['arm64-v8a'],
+          enableMinifyInReleaseBuilds: true,
+        },
+      },
+    ],
     './plugins/withBuildTools',
     './plugins/withReleaseSigning',
+    './plugins/withIncludedPacks',
   ],
 };
 
