@@ -9,6 +9,27 @@
 | D-04 | 2026-12-24 | Build | APK built on the owner's PC, no cloud build service | cloud build | intake |
 | D-05 | 2026-12-24 | Character packs | F-12. character-pack/ is git-ignored and never committed, uploaded or published | bundling in the repo | intake |
 | D-06 | 2026-12-24 | Notion database | Created only after the owner says yes | create during setup | intake |
+| D-07 | 2026-12-24 | High-level design | Approved: 12 modules, 6 milestones, M1 phone proofs as a gate | request changes | plan |
+| D-08 | 2026-12-24 | Tasks more than 6 days ahead | "Later" group at the bottom of Week | keep hidden until their week | plan |
+| D-09 | 2026-12-24 | Sensitive tasks typed in the app | Always use puns; no word list. Claude still sets Plain labels for sensitive tasks it adds | built-in word list | plan |
+| D-10 | 2026-12-24 | Restore | List the tasks that would be removed and ask first; done tasks outside the backup range are left alone | never remove tasks | plan |
+| D-11 | 2026-12-24 | Late line with task names hidden | "One task is still waiting." No task name on the widget | name the task | plan |
+| D-12 | 2026-12-24 | Build team | backend-coder, frontend-coder, tester, reviewer, debugger, docs | devops (left out: no CI on GitHub, checks run on the owner's PC) | plan |
+| D-13 | 2026-12-24 | Detailed design | LLD, conventions, scopes and package list approved; edits in the same minute: the phone wins | request changes | plan |
+| D-14 | 2026-12-24 | Reminders and widget | Own Kotlin module for both | expo-notifications, react-native-android-widget | plan |
+| D-15 | 2026-12-24 | Alarm type | setAlarmClock: on time, shows an alarm icon | while-idle alarms, no icon | plan |
+| D-16 | 2026-12-24 | Expo version | SDK 58 now | wait for SDK 59 | plan |
+| D-17 | 2026-12-24 | Android cloud backup | allowBackup false | on | plan |
+| D-18 | 2026-12-24 | App id | app.dailybacklog, permanent | an id with the GitHub name | plan |
+| D-19 | 2026-12-24 | Install plan | Approved: JDK 17, Android command-line tools and SDK parts, Gradle, project packages. The owner accepts the Android SDK licence personally | change or cancel | plan |
+| D-20 | 2026-12-24 | Extra development packages | @react-native/jest-preset 0.88.2, @react-native/metro-config 0.88.2, @jest/globals 30.5.2 | - | plan |
+| D-21 | 2026-12-24 | Signing password | Saved in the user-level Gradle file, outside the repo (LLD §0.5). The owner types it there; agents never open that file | typed at each release build | plan |
+| D-22 | 2026-12-24 | CMake version | Passed by the project scripts, not a user-level file (changes LLD §11) | user-level Gradle file | plan |
+| D-23 | 2026-12-24 | Notification sounds | Each character has its own sound: an optional sound per state in a pack, played by reminders, the morning summary and the evening review | one sound per kind of notification; a sound per task | plan |
+| D-24 | 2026-12-24 | Android CLI | Kept. The owner ran the SDK install personally, with usage metrics off for that command; only android-sdk-license is present | remove it and use an older sdkmanager | plan |
+| D-25 | 2026-12-24 | Plan | 85 tasks in 6 milestones plus handover approved; milestone 1 starts | start later; request changes | plan |
+| D-26 | 2026-12-24 | App icon | An original icon in dark gray and orange that matches The Crew; the owner approves it before use | default icon | plan |
+| D-27 | 2026-12-24 | Draw over other apps | SYSTEM_ALERT_WINDOW is removed from the app | keep the template default | plan |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

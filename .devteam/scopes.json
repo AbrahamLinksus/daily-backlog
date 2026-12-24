@@ -1,0 +1,51 @@
+{
+  "agents": {
+    "env-setup": {
+      "write": ["**"],
+      "deny": ["@main_owned", "@design", "docs/DESIGN.md", "docs/design/**", "character-pack/**", "**/*.pack.json"]
+    },
+    "backend-coder": {
+      "write": ["**"],
+      "deny": [
+        "@main_owned",
+        "@design",
+        "docs/DESIGN.md",
+        "docs/design/**",
+        "character-pack/**",
+        "**/*.pack.json",
+        "App.tsx",
+        "src/ui/**",
+        "assets/**",
+        "tests/ui/**",
+        "modules/backlog-native/android/src/main/res/**",
+        "modules/backlog-native/android/src/main/assets/**",
+        "modules/backlog-native/android/src/main/java/app/dailybacklog/nativekit/widget/ui/**"
+      ]
+    },
+    "frontend-coder": {
+      "write": [
+        "App.tsx",
+        "src/ui/**",
+        "assets/**",
+        "tests/ui/**",
+        "modules/backlog-native/android/src/main/res/**",
+        "modules/backlog-native/android/src/main/assets/**",
+        "modules/backlog-native/android/src/main/java/app/dailybacklog/nativekit/widget/ui/**",
+        ".results/**"
+      ],
+      "deny": ["@main_owned", "@design", "docs/DESIGN.md", "docs/design/**", "character-pack/**", "**/*.pack.json"]
+    },
+    "tester": {
+      "write": ["@tests", "modules/backlog-native/android/src/test/**", ".results/**"],
+      "deny": ["character-pack/**", "**/*.pack.json"]
+    },
+    "debugger": {
+      "write": ["**"],
+      "deny": ["@main_owned", "@design", "docs/DESIGN.md", "docs/design/**", "character-pack/**", "**/*.pack.json"]
+    },
+    "docs": {
+      "write": ["README.md", "**/README.md", "docs/**", ".results/**"],
+      "deny": ["@main_owned", "@design", "docs/DESIGN.md", "docs/design/**", "character-pack/**"]
+    }
+  }
+}

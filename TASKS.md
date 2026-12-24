@@ -4,15 +4,1097 @@ Status: Backlog → In progress → Review → Needs you → Done
 
 `Context:` lists exactly what the task's agents need to read: spec stories, LLD sections
 (by number) and file globs. The Orchestrator builds every brief's `Read:` field from it.
+`files:` is also the list of files the task may change, unless marked (read).
 
-## M1 · {{milestone name}}
+**For every task**
+- Coders also read `docs/CONVENTIONS.md`. A coder writes the tests for its own code. The tester and reviewer check each task afterwards.
+- "Checks pass" means `scripts/check.sh` passes, with no Kotlin skip when `modules/` or `plugins/` changed.
+- `native/` is short for `modules/backlog-native/android/src/main/java/app/dailybacklog/nativekit/`, `res/` for `modules/backlog-native/android/src/main/res/`, and `ktest/` for `modules/backlog-native/android/src/test/`.
+- A task changes only its own files. If it needs another file, it reports that.
+- **Owner step** means the owner does it in person. The named agent only records the result. Release builds run in the main checkout, never in a worktree.
+- The repo is public. Results never contain real task names, the Notion key, a database ID, file names the owner chose, or a description of the owner's pack.
+- "To draw" screens have no prototype. The coder puts a drawing in the prototype's style in `.results/<task-id>/`, and the owner approves it before the task is Done.
 
-### T-01 · {{title}}
-- Owner: {{agent}}
+---
+
+## M1 · Prove it on the phone
+
+Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
+
+### T-01 · Small task store and shared interfaces
+- Owner: backend-coder
 - Depends on: —
-- Context: SPEC {{US-03, US-04}} · LLD {{§2.1, §4}} · files: {{src/auth/*}}
+- Context: SPEC F-8 step 1 · LLD §1.1, §3.1, §3.3, §3.4, §13.1, §15 · files: src/domain/task.ts, src/domain/dates.ts, src/ports/*, src/adapters/sqlite/*, src/adapters/system/*, tests/domain/dates.test.ts, tests/adapters/sqlite/*
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] {{checkable outcome}}
-  - [ ] {{checkable outcome}}
-- Result: {{filled after approval: ✅/⚠️ summary + commit sha}}
+  - [ ] Tasks, applied actions, settings and `store_seq` are saved and read back through `TaskStore`
+  - [ ] A test with two connections writing at once loses no change
+  - [ ] Marking the same action applied twice returns false the second time, and the change happens once
+  - [ ] Checks pass
+- Result: —
+
+### T-02 · Native database and pure Kotlin rules
+- Owner: backend-coder
+- Depends on: —
+- Context: SPEC US-08, US-22 · LLD §4.2, §6.2, §7.1, §7.2, §13.1, §13.2, §13.3, §16 · files: native/store/*, native/logic/*, ktest/**, tests/fixtures/shared/alarm-ids.json, tests/fixtures/shared/widget-cases.json
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] JUnit tests cover all publish rules in §13.2: newer actions, older store, known id, late id, removed id
+  - [ ] JUnit tests cover done, snooze, tomorrow, reopen and a repeated tap
+  - [ ] `WidgetModel` gives the expected result for every case in `widget-cases.json`, including undo
+  - [ ] No file in `logic/` imports Android
+- Result: —
+
+### T-03 · Notification and widget resources, plain widget
+- Owner: frontend-coder
+- Depends on: T-02
+- Context: SPEC F-4, F-10 · LLD §13.2 (Widget drawing), §13.6 (channel names), §15 · files: res/values/*, res/drawable/ic_*, res/layout/*, res/xml/*, native/widget/ui/*, native/logic/WidgetModel.kt (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `strings.xml` holds the fixed Kotlin texts named in CONVENTIONS §1 and every channel name
+  - [ ] The widget info file declares 4 × 2, resizable both ways, no timed updates
+  - [ ] `WidgetRenderer` draws a plain list with ticks and a count from a `WidgetModel`, and the module compiles
+- Result: —
+
+### T-04 · Tone generator
+- Owner: backend-coder
+- Depends on: —
+- Context: SPEC F-6 (The Crew) · LLD §8.7 (The Crew's six tones) · files: scripts/build-crew-sounds.mjs, scripts/check.sh, tests/scripts/build-crew-sounds.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] From test notes it writes WAV files that meet the format, length and size rules in §8.7
+  - [ ] The same input gives the same bytes twice
+  - [ ] `--check` fails on a changed file and on an extra file, and `check.sh` runs it
+- Result: —
+
+### T-05 · The Crew's six original tones
+- Owner: frontend-coder
+- Depends on: T-04
+- Context: SPEC F-6 (The Crew), §10 (Where sounds come from) · LLD §8.7 · files: assets/crew/crew-sounds.json, res/raw/*, scripts/build-crew-sounds.mjs (read, run)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Six files `crew_<name>.wav` exist, one per state, made only from the notes in the §8.7 table
+  - [ ] Each is at most 60 KB, and `build-crew-sounds.mjs --check` passes
+  - [ ] A keep rule stops the release build from removing them
+  - [ ] The private content check accepts these six and no other audio file
+- Result: —
+
+### T-06 · Alarms and publish
+- Owner: backend-coder
+- Depends on: T-02
+- Context: SPEC US-08, F-4 · LLD §13.1, §13.2, §13.3, §13.4, §13.5 · files: native/alarms/*, native/store/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `publish` arms the nearest 50 alarms, and one value switches between the two alarm styles
+  - [ ] Restart, app update, clock change, zone change and permission change each arm the alarms again
+  - [ ] The manifest has the permissions in §13.2, and its receivers are not exported
+  - [ ] Checks pass, including Kotlin tests and lint
+- Result: —
+
+### T-07 · Notifications and their buttons
+- Owner: backend-coder
+- Depends on: T-03, T-06
+- Context: SPEC US-08, US-19, F-4 · LLD §4.4, §6.1, §13.1, §13.2, §13.4, §13.5 · files: native/notify/*, native/alarms/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A fired alarm shows one notification per task with three buttons
+  - [ ] Each button saves its action first, then updates the screen, then starts the drain, with no network use
+  - [ ] If the drain cannot start, the action stays saved
+  - [ ] The app can read each reminder permission and open its Android settings page
+- Result: —
+
+### T-08 · Widget tick and undo
+- Owner: backend-coder
+- Depends on: T-07
+- Context: SPEC US-22, F-10 · LLD §7.4, §7.5, §13.1, §13.2, §13.4 · files: native/widget/*.kt, native/alarms/*, native/module/*, native/widget/ui/* (read), modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A tick is saved at once and the widget redraws with a filled tick
+  - [ ] A second tap within 5 seconds reverses it. After 5 seconds the row settles
+  - [ ] The widget redraws after a publish, an action, a restart and at midnight
+- Result: —
+
+### T-09 · Custom notification sounds
+- Owner: backend-coder
+- Depends on: T-05, T-08
+- Context: SPEC US-29, F-4 · LLD §8.7 (Choose, Store, Replace), §13.1, §13.6 · files: native/sounds/*, native/logic/SoundRules.kt, native/notify/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] JUnit tests cover the channel choice for every state, a missing sound and the switch off
+  - [ ] A chosen file is checked in the §8.7 order and copied into the app's own folder
+  - [ ] Any sound problem posts the notification with the phone's default sound
+  - [ ] `SoundProvider` is read only and refuses callers other than the app, Android and System UI
+- Result: —
+
+### T-10 · From a recorded tap to the task store
+- Owner: backend-coder
+- Depends on: T-01, T-09
+- Context: SPEC US-08 · LLD §3.4, §4.1, §4.2, §4.4, §4.5, §6.2, §7.1, §15 · files: src/services/*, src/domain/alarmPlan.ts, src/domain/widgetSnapshot.ts, src/adapters/native/*, src/adapters/files/*, src/app/*, index.ts, tests/services/*, tests/fakes/*, tests/domain/alarmPlan.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Each recorded action changes the stored task once, even when replayed after a crash
+  - [ ] A publish refused with `newer_actions` drains again, 3 times at most
+  - [ ] The headless task applies actions without any screen
+  - [ ] TypeScript gives the same alarm ids as `alarm-ids.json`
+- Result: —
+
+### T-11 · Plain proof screen
+- Owner: frontend-coder
+- Depends on: T-10
+- Context: LLD §15 · files: App.tsx, src/ui/Root.tsx, src/ui/proof/*, tests/ui/Root.test.tsx, src/app/container.ts (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] One screen sets a test reminder at 2, 7 or 60 minutes, with a Crew tone or a chosen sound file
+  - [ ] It can replace the chosen sound file
+  - [ ] It lists recorded actions with their times and shows the reminder permissions, each with a button
+- Result: —
+
+### T-12 · APK build script
+- Owner: backend-coder
+- Depends on: —
+- Context: SPEC F-12 (Included packs), §10 (Build) · LLD §0.5, §11.2, §11.5, §13.2 (Manifest) · files: scripts/build-apk.sh, scripts/android-env.sh, plugins/*, app.config.ts, modules/backlog-native/android/consumer-rules.pro, modules/backlog-native/android/build.gradle, tests/scripts/build-apk.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The script follows the six steps in §11.2 and passes both Gradle flags
+  - [ ] Without `character-pack/` it prints "Building with The Crew only". With a wrong file there it stops and names the file
+  - [ ] Without the signing values it stops, and never uses the debug key
+  - [ ] No command prints, opens or searches the owner's Gradle properties file
+  - [ ] `SYSTEM_ALERT_WINDOW` is blocked (D-27). The script compares the built APK's permissions with the LLD's (§13.2, and the blocked ones in §0.5), and stops and names any that differ
+- Result: —
+
+### T-13 · M1 phone checklist
+- Owner: docs
+- Depends on: T-11, T-12
+- Context: LLD §0.5, §11.2, §11.5, §15 · SPEC §10 (Distribution) · files: docs/phone/build-and-install.md, docs/phone/m1-checklist.md, scripts/build-apk.sh (read), src/ui/proof/* (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Numbered steps cover the signing key and its second copy, the four signing values, USB debugging, building, installing, updating and uninstalling
+  - [ ] It says how to check Android developer verification for the owner's country, before P5
+  - [ ] P1 to P4 and P6 each have steps, what a pass looks like and a box to tick, including the restart, silent mode and Do Not Disturb cases
+  - [ ] It contains no real path, name, password or key
+- Result: —
+
+### T-14 · Owner step: signing key and USB debugging
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-13
+- Context: LLD §0.5, §11.5 · files: docs/phone/build-and-install.md (read), .results/T-14/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The owner created the signing key outside the repo and keeps a second copy somewhere safe
+  - [ ] The owner typed the four signing values into the user-level Gradle file. No agent opened it
+  - [ ] USB debugging is on, and `adb devices` lists the phone
+  - [ ] The developer verification status for the owner's country is recorded
+- Result: —
+
+### T-15 · Owner step: first signed APK (P5)
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-14
+- Context: LLD §11.2, §15 (P5) · files: docs/phone/m1-checklist.md (read), .results/T-15/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The owner ran `scripts/build-apk.sh` in the main checkout, and a signed APK is in `dist/`
+  - [ ] It builds both with and without `character-pack/`
+  - [ ] It installs on the phone with `adb install -r`, and installs again over itself
+- Result: —
+
+### T-16 · Owner step: run the phone proofs (gate for M2)
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-15
+- Context: SPEC US-08, US-22, US-29 · LLD §15 · files: docs/phone/m1-checklist.md (read), .results/T-16/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] P1: all three buttons work with the app swiped away and airplane mode on
+  - [ ] P2 and P3: reminders arrive within 1 minute, and still arrive after a restart
+  - [ ] P4: tick and undo work on the widget with the app closed
+  - [ ] P6: a Crew tone and a file added after install both play, and silent mode and Do Not Disturb silence them
+  - [ ] Every failed proof has an alternative the owner agreed to, and a new task for it. M2 does not start before that
+- Result: —
+
+---
+
+## M2 · The app on its own
+
+Starts after T-16. The scroll effect comes first. Can start with it: T-19, T-23, T-25, T-26, T-28, T-86.
+Once T-33 is done, T-34 to T-39 can run together.
+
+### T-17 · Scroll effect on a trial screen
+- Owner: frontend-coder
+- Depends on: T-16
+- Context: SPEC US-23, F-6 · LLD §9.1 (`useLayout`), §9.6, §9.7 · files: src/ui/today/*, src/ui/theme/*, src/ui/hooks/useLayout.ts, src/ui/Root.tsx, src/ui/proof/* (delete), tests/ui/today/*, tests/ui/Root.test.tsx, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The §9.6 formulas are pure functions with tests at 320, 390, 600 and 1200 wide
+  - [ ] The trial screen uses sample rows and a plain-shape stand-in built with the same layers as The Crew, in a wide, a square and a tall version
+  - [ ] The slide finishes even with one row, and scrolling back reverses it
+  - [ ] Only `transform` and `opacity` change per frame, and reduced motion keeps the character at the top
+  - [ ] The proof screen is gone
+- Result: —
+
+### T-18 · Owner step: scroll effect on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-17
+- Context: SPEC US-23 · LLD §9.6 (Accept in M2), §15 (last paragraph) · files: docs/phone/build-and-install.md (read), .results/T-18/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The M1 test app is uninstalled, and the trial build is installed
+  - [ ] The owner sees no stutter with slow, fast and back-and-forth scrolling, in all three stand-in shapes
+  - [ ] If it stutters, the fixes in §9.6 are tried in order, and the last one is the owner's decision
+- Result: —
+
+### T-19 · Crew art generator
+- Owner: backend-coder
+- Depends on: T-16
+- Context: SPEC F-6 (The Crew) · LLD §8.6 · files: scripts/build-crew.mjs, scripts/check.sh, tests/scripts/build-crew.test.ts, docs/design/prototype.html (read, `CREW` only)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] From test shapes it writes the whole, back and front SVG and the Android vector
+  - [ ] The view box touches the drawing's edges, strokes included
+  - [ ] `--check` fails when a generated file is out of date, and `check.sh` runs it
+- Result: —
+
+### T-20 · The Crew's art in the app
+- Owner: frontend-coder
+- Depends on: T-17, T-19
+- Context: SPEC F-6 (The Crew) · LLD §8.6, §9.6 (The Crew only) · files: assets/crew/crew.json, assets/crew/generated/*, res/drawable/crew_*, src/ui/crew/*, tests/ui/crew/*, scripts/build-crew.mjs (read, run), docs/design/prototype.html (read, `CREW` only)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] All six drawings are ported with every shape, colour and number unchanged. Nothing is redrawn
+  - [ ] `build-crew.mjs --check` passes
+  - [ ] Eyes move, blink and lean as in §9.6, and stay still with reduced motion
+- Result: —
+
+### T-21 · Contrast measuring page
+- Owner: backend-coder
+- Depends on: T-20
+- Context: SPEC §9 (Accessibility), F-6 (See-through) · LLD §9.6 · files: scripts/contrast.html, assets/crew/generated/* (read), src/ui/theme/tokens.ts (read), docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Opened in a browser on the PC, it takes The Crew's SVG files or a pack file chosen by hand
+  - [ ] For each state and each text colour used in a row, it shows the lowest contrast over the see-through card and pass or fail for AA
+  - [ ] It works offline, sends and saves nothing, and shows only state names and numbers
+  - [ ] A plain white and a plain black test picture give the values worked out by hand
+- Result: —
+
+### T-22 · Owner step: text contrast over all characters
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-18, T-21
+- Context: SPEC §9 (Accessibility), F-6 · LLD §9.6 (Accept in M2) · files: scripts/contrast.html (read), .results/T-22/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The numbers for The Crew's six pictures and the owner's six are recorded, as state names and numbers only
+  - [ ] If any is below AA, the owner gets options with a picture of each, using The Crew, and decides. No agent changes the approved look alone
+  - [ ] The decision is recorded before T-34 starts
+- Result: —
+
+### T-23 · Words for M2
+- Owner: backend-coder
+- Depends on: T-16
+- Context: SPEC US-07, F-3, F-6, F-11, F-12 · LLD §1.5, §4.1, §4.5, §9.5 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words"), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every text the M2 screens and toasts need is here, so no screen holds its own wording
+  - [ ] Tests check the wording of each spec example, with Friday and one other day
+  - [ ] Dates use fixed English names whatever the phone's language is
+- Result: —
+
+### T-24 · Task rules: ranking, days and character state
+- Owner: backend-coder
+- Depends on: T-23
+- Context: SPEC US-05, US-06, US-07, US-12, US-24, US-25, F-6, F-11 · LLD §1, §12.2, §16 · files: src/domain/{task,rank,dates,day,character}.ts, tests/domain/*, tests/fixtures/shared/ranking-cases.json
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `ranking-cases.json` covers overdue, same deadline, no deadline, time and done, and Jest passes it
+  - [ ] Every state and line in §1.5 has a test, including late, more than 5 today and nothing planned
+  - [ ] Tasks more than 6 days ahead are in `laterOf`, by day and then rank
+  - [ ] 4 of 5 done gives "Nearly there"
+- Result: —
+
+### T-25 · Pun labels
+- Owner: backend-coder
+- Depends on: T-16
+- Context: SPEC US-09, F-7 · LLD §2 · files: src/domain/labels.ts, src/domain/punMatches.ts, tests/domain/labels.test.ts, docs/design/prototype.html (read, `PUN` only)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The 17 word groups match the prototype, in the same order, and all pass the label rules
+  - [ ] "Brace yourself" as a tomorrow label becomes "Move to tomorrow"
+  - [ ] Plain labels win over everything. "Call the hospital" typed in the app gives "Called it"
+- Result: —
+
+### T-26 · Full local store
+- Owner: backend-coder
+- Depends on: T-16
+- Context: SPEC F-8 step 1, §6 · LLD §3, §16 · files: src/ports/store.ts, src/adapters/sqlite/*, tests/adapters/sqlite/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] All tables and indexes in §3.3 exist through numbered migrations
+  - [ ] Outbox rules hold: one row per task, order kept, create then trash removes the row
+  - [ ] A busy database gives `StoreBusyError`, and a failed migration changes nothing
+  - [ ] Loading 5,000 tasks takes under 200 ms in the test on the PC
+- Result: —
+
+### T-27 · Task actions
+- Owner: backend-coder
+- Depends on: T-24, T-25, T-26
+- Context: SPEC US-03, US-04, US-13, US-15, US-27, F-3 · LLD §4 · files: src/services/{taskActions,publisher,drain}.ts, tests/services/*, tests/fakes/*, modules/backlog-native/android/src/main/AndroidManifest.xml
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every method in §4.1 has a test for its change and its message, including "Moved. Friday now has 6 tasks"
+  - [ ] Remind me in 1h leaves the task in Backlog with its reminder time
+  - [ ] Call it a day and Keep going after all reverse each other, and the flag ends at midnight
+  - [ ] Until M4 the published plan has no alarms. Until M5 the widget is not offered by Android
+- Result: —
+
+### T-28 · Pictures and pack reading in Kotlin
+- Owner: backend-coder
+- Depends on: T-16
+- Context: SPEC F-6 (Adding a picture), F-12 · LLD §8.2, §8.5, §13.1, §13.2 (Pictures) · files: native/pictures/*, native/module/*, src/ports/native.ts, src/adapters/native/*, ktest/**, tests/adapters/native/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Pictures are trimmed and scaled to 1000 px at most, and a cut-off or solid background is reported
+  - [ ] A pack file is read as a stream. Wrong format, damaged or over 40 MB is refused
+  - [ ] Sounds in a pack are checked and stored now. A bad sound is dropped and counted
+  - [ ] Test packs are built in code. No pack file is in the repo
+- Result: —
+
+### T-29 · Android date and time dialogs
+- Owner: backend-coder
+- Depends on: T-28
+- Context: SPEC F-3 · LLD §0.1 (Pickers), §13.1 (`SystemDialogs`) · files: native/module/*, src/ports/native.ts, src/adapters/native/*, tests/adapters/native/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Both dialogs return the chosen value, or null when cancelled
+  - [ ] The date dialog does not offer days before the minimum
+- Result: —
+
+### T-30 · Characters service
+- Owner: backend-coder
+- Depends on: T-26, T-28
+- Context: SPEC US-14, F-6, F-12 · LLD §8.1, §8.2, §8.5, §8.7 (Which sound) · files: src/domain/packs.ts, src/services/characters.ts, tests/domain/packs.test.ts, tests/services/characters.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Included packs are added once. The first is selected on the very first start
+  - [ ] A missing picture falls back to The Crew. A missing sound falls back to the phone's default
+  - [ ] Edited or deleted packs are never replaced or added again
+- Result: —
+
+### T-31 · Wiring for M2
+- Owner: backend-coder
+- Depends on: T-27, T-29, T-30
+- Context: LLD §0.3, §0.5, §4.4 (drain triggers), §11.5, §15 (Thrown away) · files: src/app/*, index.ts, app.config.ts, jest.config.js, src/services/* (remove proof code only)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `container.ts` creates every M2 service, and it is the only place that creates adapters
+  - [ ] No proof code or proof exception is left outside the plain widget
+  - [ ] `versionCode` is raised, and the layer check passes
+  - [ ] `app.config.ts` uses the launcher icon files in `assets/icon/` when they are there (T-86), and the build still works without them
+- Result: —
+
+### T-32 · Fonts and shared components
+- Owner: frontend-coder
+- Depends on: T-17
+- Context: SPEC US-27, F-7 (rules), §9 (Accessibility) · LLD §0.4 (Fonts), §9.7 · files: src/ui/components/*, assets/fonts/*, modules/backlog-native/android/src/main/assets/fonts/*, tests/ui/components/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Bricolage Grotesque 800 and Figtree 500, 600 and 700 load by file name, with their licence files in `assets/fonts/`
+  - [ ] `Press`, `PunButton`, tick, task row, day picker, switch row and toast follow the prototype
+  - [ ] Pun buttons show the plain action under the pun, and screen readers get the plain action with the task title
+  - [ ] Touch targets are at least 44 dp, and rows grow at 200% text size
+- Result: —
+
+### T-33 · App shell: tabs, sheets and live data
+- Owner: frontend-coder
+- Depends on: T-31, T-32
+- Context: SPEC §7 · LLD §0.5 (Links), §9.1, §9.2 · files: App.tsx, src/ui/Root.tsx, src/ui/nav/*, src/ui/hooks/{useTasks,useNow}.ts, src/ui/screens/*, src/ui/sheets/*, tests/ui/nav/*, tests/ui/fakes/*, tests/ui/Root.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Three tabs work, and every screen and sheet in §9.1 has its own placeholder file, so later tasks edit only their own
+  - [ ] Android back closes the top sheet, then goes to Today, then leaves the app
+  - [ ] The links in §0.5 open the right place
+  - [ ] A change in the store shows on screen without a reload, and the day changes at midnight
+- Result: —
+
+### T-34 · Today
+- Owner: frontend-coder
+- Depends on: T-20, T-22, T-33
+- Context: SPEC US-05, US-12, US-13, US-23, F-5 (Skipped), F-6 · LLD §1.1, §4.1, §8.1, §9.6 · files: src/ui/today/*, tests/ui/today/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Shows the character, line, "2 of 5 done" and tasks in ranked order with finished ones last
+  - [ ] Ticking a task changes the picture and line as in F-6
+  - [ ] Call it a day shows the "Given up" picture, and Keep going after all reverses it
+  - [ ] Tasks from earlier days show in the "left over" block and do not count toward the 5
+  - [ ] The scroll effect uses the chosen pack, with the contrast decision from T-22
+- Result: —
+
+### T-35 · Backlog
+- Owner: frontend-coder
+- Depends on: T-33
+- Context: SPEC US-25, US-27, F-3, F-7 · LLD §2.1, §4.1, §9.2 · files: src/ui/screens/BacklogScreen.tsx, src/ui/screens/backlog/*, tests/ui/screens/BacklogScreen.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Each task shows its due date and four pun buttons, and each button works
+  - [ ] Adding a deadline to the last task moves it above all tasks without one
+  - [ ] After Remind me in 1h the task stays, with "Reminder at 3:10 PM"
+- Result: —
+
+### T-36 · Week with the "Later" group
+- Owner: frontend-coder
+- Depends on: T-33
+- Context: SPEC US-04, US-06, F-3 step 3, F-11 · LLD §1.1, §9.2 · files: src/ui/screens/WeekScreen.tsx, src/ui/screens/week/*, tests/ui/screens/WeekScreen.test.tsx, .results/T-36/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Shows today plus 6 days with their tasks. Tapping a task opens it
+  - [ ] A task 7 or more days ahead shows under "Later" with its date, by day and then rank
+  - [ ] When its day comes within the 7, it moves under that day
+  - [ ] To draw: the owner approved the drawing of "Later"
+- Result: —
+
+### T-37 · New task and Pick a day
+- Owner: frontend-coder
+- Depends on: T-33
+- Context: SPEC US-03, US-04, US-07, US-24, F-3 · LLD §1.1, §4.1, §9.5 · files: src/ui/sheets/{AddSheet,PickSheet}.tsx, src/ui/sheets/schedule/*, tests/ui/sheets/{AddSheet,PickSheet}.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] After Add the sheet stays open and empty. With an empty title, Add is disabled
+  - [ ] A 6th task shows "Friday already has 5 tasks" with Pick another day and Add anyway
+  - [ ] A passed time is refused. A day after the deadline is allowed, with the message
+  - [ ] Later opens the date dialog, and the title counter shows from 180
+- Result: —
+
+### T-38 · Task and Delete
+- Owner: frontend-coder
+- Depends on: T-33
+- Context: SPEC US-15, US-16, US-24 · LLD §4.1, §4.5, §9.2, §9.5 · files: src/ui/sheets/{TaskSheet,DeleteSheet}.tsx, tests/ui/sheets/{TaskSheet,DeleteSheet}.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Title, notes, deadline, day and done can be changed, and the change shows in every list
+  - [ ] "Delete this task?" names the task, and Cancel changes nothing
+  - [ ] If saving fails, the typed text stays, with "That didn't save. Try again."
+- Result: —
+
+### T-39 · Settings and Character: switch packs
+- Owner: frontend-coder
+- Depends on: T-20, T-33
+- Context: SPEC US-14, F-12 step 1 · LLD §8.1, §9.2 · files: src/ui/sheets/{SettingsSheet,CharacterSheet}.tsx, src/ui/sheets/characters/*, tests/ui/sheets/{SettingsSheet,CharacterSheet}.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Character lists every pack with three of its pictures, and one tap switches Today
+  - [ ] Settings shows only rows that already work. No row leads nowhere
+- Result: —
+
+### T-40 · Speed test build
+- Owner: backend-coder
+- Depends on: T-31
+- Context: SPEC §9 (Latency) · LLD §3.5, §11.2 · files: scripts/build-apk.sh, app.config.ts, src/app/*, tests/scripts/build-apk.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] `build-apk.sh --speed-test` makes a separately named APK that fills an empty store with 5,000 made-up tasks
+  - [ ] It never adds tasks to a store that already has any
+  - [ ] A normal build contains no made-up tasks, proved by a test
+- Result: —
+
+### T-86 · App icon (D-26)
+- Owner: frontend-coder
+- Depends on: T-16
+- Context: SPEC F-6 (The Crew), §10 (Where sounds come from, Repo) · LLD §8.6, §13.2 (Notification buttons, Channels) · files: assets/icon/*, res/drawable/ic_*, .results/T-86/*, docs/DESIGN.md (read), docs/design/prototype.html (read, `CREW` only)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] An original design in the app's dark gray and orange that fits The Crew's style. It is not based on any existing character, brand or app icon
+  - [ ] It has a foreground, a background and a one-colour version, plus a matching one-colour notification icon that replaces the plain one from T-03
+  - [ ] A preview in `.results/T-86/` shows it at phone size in round and square masks. It stays clear and nothing important is cut off
+  - [ ] The owner sees the preview and approves it before the files are added to `assets/icon/` or `res/`
+- Result: —
+
+### T-41 · M2 phone checklist
+- Owner: docs
+- Depends on: T-34, T-35, T-36, T-37, T-38, T-39, T-40
+- Context: SPEC US-03 to US-07, US-12 to US-16, US-23 to US-25, US-27 · LLD §8.6 (VERIFY), §9.6 (VERIFY, Accept in M2) · files: docs/phone/m2-checklist.md, docs/phone/build-and-install.md
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Each story above has a step and what the owner should see
+  - [ ] It starts with the speed test build, how to time the start, and uninstalling it
+  - [ ] It checks that The Crew's drawings are sharp and an animated picture plays once
+- Result: —
+
+### T-42 · Owner step: M2 on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-41, T-86
+- Context: SPEC US-14, US-23, §9 (Latency) · files: docs/phone/m2-checklist.md (read), .results/T-42/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The approved icon shows on the home screen and in a notification
+  - [ ] With 5,000 made-up tasks, the app opens to Today in under 2 seconds. That build is then uninstalled
+  - [ ] The six included characters are there on first start and change with progress
+  - [ ] The real Today screen scrolls without stutter
+  - [ ] Every checklist step passed, or has a new task
+- Result: —
+
+---
+
+## M3 · Talk to Claude
+
+Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44, T-46, T-53. T-51 and T-52 can run together.
+
+### T-43 · Owner step: yes to the Notion database
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-42
+- Context: SPEC §6, F-7 step 4 · LLD §12.5 · files: .results/T-43/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The owner said yes before anything was created in Notion
+  - [ ] The Backlog database has exactly the columns and types in SPEC §6
+  - [ ] Its ID is in no tracked file, log or result
+- Result: —
+
+### T-44 · Words for M3
+- Owner: backend-coder
+- Depends on: T-43
+- Context: SPEC US-17, F-8 · LLD §5.3, §5.5, §9.2 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words")
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every sync state, connection result and question in §5.3 and §5.5 has its text
+  - [ ] Tests check "Connected, 16 tasks", "Offline. 3 changes waiting." and the missing column text
+- Result: —
+
+### T-46 · Column mapping and conflict rules
+- Owner: backend-coder
+- Depends on: T-43
+- Context: SPEC F-8 · LLD §5.1, §5.2 (Column mapping), §5.3 A, §16 · files: src/domain/sync/*, tests/domain/sync/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every row of the table in §5.3 A has a test, including a tie in the same minute
+  - [ ] Approved puns from Notion are kept when the phone's change wins
+  - [ ] Travelling to another time zone does not move a task
+- Result: —
+
+### T-45 · Notion client and key storage
+- Owner: backend-coder
+- Depends on: T-46
+- Context: SPEC US-17, §8, §9 (Security) · LLD §3.1 (`KeyVault`), §5.1, §5.2, §5.3 D, §5.5, §16 · files: src/ports/notion.ts, src/adapters/notion/*, src/adapters/secure/*, tests/adapters/notion/*, tests/fakes/FakeNotion.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] All seven calls work against recorded-shape answers made in code. No test uses the real Notion
+  - [ ] Requests are at least 350 ms apart, and `Retry-After` is respected
+  - [ ] The key is only in the `Authorization` header and secure storage, never in an error or log
+  - [ ] `FakeNotion` can produce every failure named in §16
+- Result: —
+
+### T-47 · Read from Notion
+- Owner: backend-coder
+- Depends on: T-44, T-45
+- Context: SPEC US-02, F-8 · LLD §5.1, §5.3 A to C, §5.4 · files: src/services/sync/{syncService,pull}.ts, tests/services/sync/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every row of the table in §5.3 B has a test. An incomplete read never removes a task
+  - [ ] When Notion returns nothing, the app asks first and changes nothing
+  - [ ] Two syncs never overlap
+- Result: —
+
+### T-48 · Send to Notion
+- Owner: backend-coder
+- Depends on: T-47
+- Context: SPEC US-15, F-8 · LLD §4.1 (`SyncRequester`), §5.3 D, §5.4 · files: src/services/sync/{syncService,push}.ts, tests/services/sync/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Offline changes are sent later in the order they began
+  - [ ] A create that timed out after Notion saved it does not make a second row
+  - [ ] An edit made during sending is kept and sent next
+  - [ ] Every row of the table in §5.3 D has a test
+- Result: —
+
+### T-49 · Connect, change and disconnect
+- Owner: backend-coder
+- Depends on: T-48
+- Context: SPEC US-17, F-8 · LLD §5.1, §5.5 · files: src/services/sync/{syncService,connect}.ts, tests/services/sync/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A wrong key gives the plain error and saves nothing
+  - [ ] A database with a missing or wrong column is refused, naming the column
+  - [ ] Tasks made before connecting are sent once after it
+  - [ ] Disconnect removes the key and keeps the tasks
+- Result: —
+
+### T-50 · Background sync and wiring for M3
+- Owner: backend-coder
+- Depends on: T-49
+- Context: SPEC US-02, F-8 step 2 · LLD §0.3, §4.4 (drain triggers), §5.4 · files: src/app/*, index.ts, app.config.ts, tests/app/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Sync runs on open, after a change, on Sync now and in the background about every 15 minutes
+  - [ ] The background run works without a screen
+  - [ ] `versionCode` is raised
+- Result: —
+
+### T-51 · Connect Notion screen
+- Owner: frontend-coder
+- Depends on: T-50
+- Context: SPEC US-17, F-8 · LLD §5.1, §5.5, §9.2 · files: src/ui/sheets/ConnectSheet.tsx, src/ui/sheets/connect/*, tests/ui/sheets/ConnectSheet.test.tsx, .results/T-51/*, docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Paste the key, pick the database, see "Connected, 16 tasks"
+  - [ ] The key is hidden while typing and never shown again
+  - [ ] Every error in §5.5 shows in plain words, and the owner can try again
+  - [ ] To draw: the owner approved the drawing
+- Result: —
+
+### T-52 · Sync status, Sync now and "Added from chat"
+- Owner: frontend-coder
+- Depends on: T-50
+- Context: SPEC US-02, F-8 · LLD §5.1 (`SyncState`), §5.3 C, §5.5 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/components/SyncNotice.tsx, src/ui/screens/BacklogScreen.tsx, src/ui/screens/backlog/*, src/ui/Root.tsx, tests/ui/sheets/SettingsSheet.test.tsx, tests/ui/screens/BacklogScreen.test.tsx, tests/ui/components/SyncNotice.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Settings shows the state, the last sync, Sync now and the way to Connect Notion
+  - [ ] When Notion returns no tasks, Keep and Remove appear, and nothing goes before a choice
+  - [ ] A chat task is marked "Added from chat" while it is in Backlog
+- Result: —
+
+### T-53 · Claude skill: tie rule and final check
+- Owner: backend-coder
+- Depends on: T-43
+- Context: SPEC US-01, US-09, US-24, US-26, F-1, F-2, F-7, F-11 · LLD §5.2 (Column mapping), §12 · files: skill/backlog/SKILL.md, tests/fixtures/shared/ranking-cases.json (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] It says that equal deadlines are ordered by time, then oldest first
+  - [ ] Column names, "Chat", 21 characters, "1h" and "tomorrow" match §5.2 and §2.5
+  - [ ] Every rule and edge case in F-1 and F-2 is in the skill
+  - [ ] It still contains `REPLACE_DURING_SETUP`, and the private content check passes
+- Result: —
+
+### T-54 · M3 guide and phone checklist
+- Owner: docs
+- Depends on: T-51, T-52, T-53
+- Context: SPEC US-01, US-02, US-09, US-15, US-17, US-24, US-26, F-1, F-2 · LLD §5.2 (VERIFY), §12.2 · files: docs/phone/m3-checklist.md, docs/phone/notion-and-skill.md, tests/fixtures/shared/ranking-cases.json (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Steps cover making a Notion key that sees only the Backlog database, entering it in the app, and installing the skill with the real ID in the installed copy only
+  - [ ] The checklist has the chat sentences to say, including two tasks in one sentence, a likely deadline, a sensitive task and a full day
+  - [ ] It includes the ranking cases to give Claude, and the three VERIFY points of §5.2
+- Result: —
+
+### T-55 · Owner step: Notion key, skill and M3 on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-54
+- Context: SPEC US-01, US-02, US-09, US-15, US-17, US-26, §12 · files: docs/phone/m3-checklist.md (read), docs/phone/notion-and-skill.md (read), .results/T-55/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The owner made the key and entered it in the app. No agent saw it
+  - [ ] The owner installed the skill copy with the real ID
+  - [ ] Two tasks told in one sentence are in the app within 5 seconds of opening it, with the approved puns
+  - [ ] A task ticked in the app is known as done in chat
+  - [ ] Claude's order matches the ranking cases
+- Result: —
+
+---
+
+## M4 · Reminders and evening review
+
+Starts after T-55. Can start together: T-56, T-57. T-60, T-61 and T-62 can run together.
+
+### T-56 · Reminder plan and words for M4
+- Owner: backend-coder
+- Depends on: T-55
+- Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, F-4, F-5 · LLD §6.1, §6.2, §6.5, §9.5 · files: src/domain/alarmPlan.ts, src/domain/text.ts, tests/domain/{alarmPlan,text}.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The morning text gives today's count, the top ranked task and "1 due today" when there is one
+  - [ ] The evening text is "2 tasks left. Decide where they go and plan Friday" on a Thursday
+  - [ ] Called it a day removes today's task reminders and keeps the evening one
+  - [ ] Reminders off gives an empty plan
+- Result: —
+
+### T-57 · Finish native reminders
+- Owner: backend-coder
+- Depends on: T-55
+- Context: SPEC US-08, US-29, F-4, F-12 step 1 · LLD §13.2, §13.5, §13.6 · files: native/notify/*, native/alarms/*, native/sounds/*, native/logic/{AlarmRules,ActionRules,SoundRules}.kt, ktest/**
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Morning, evening and test notifications work, with the chosen character's picture
+  - [ ] The sound is chosen when the notification fires: set at 0 of 5 done and fired at 4 of 5 done, it uses "Nearly there"
+  - [ ] Several missed reminders shown together make one sound
+  - [ ] Unused sound channels are removed, and the owner's own channel settings are kept
+- Result: —
+
+### T-58 · Reminder service and setup status
+- Owner: backend-coder
+- Depends on: T-56
+- Context: SPEC US-13, US-15, US-19, US-20, US-29 · LLD §4.4, §6, §8.7 (Which sound), §13.1 · files: src/services/{reminders,publisher}.ts, tests/services/{reminders,publisher}.test.ts, tests/fakes/FakeNative.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every edit, tick, move and sync publishes the new plan and the chosen pack's sounds
+  - [ ] A new morning or evening time already past today does not ring
+  - [ ] `status()` reports all four permissions, and the test reminder is set for 10 seconds later
+- Result: —
+
+### T-59 · Wiring for M4
+- Owner: backend-coder
+- Depends on: T-57, T-58
+- Context: LLD §0.3, §13.1 · files: src/app/*, src/adapters/native/*, app.config.ts, tests/adapters/native/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The real reminder plan reaches Kotlin after each change, sync and app start
+  - [ ] `versionCode` is raised, and checks pass
+- Result: —
+
+### T-60 · Reminder rows in Settings, with Character sounds
+- Owner: frontend-coder
+- Depends on: T-59
+- Context: SPEC US-20, US-29, F-4 step 4 · LLD §3.1 (`Settings`), §6.5, §9.2 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, .results/T-60/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Morning time, evening time and the Reminders switch can be changed
+  - [ ] The Character sounds switch is on at first, and off means the phone's default sound
+  - [ ] To draw: the owner approved the drawing of the Character sounds row
+- Result: —
+
+### T-61 · Reminder setup screen
+- Owner: frontend-coder
+- Depends on: T-59
+- Context: SPEC US-19, F-4 · LLD §6.1, §6.5, §9.2 · files: src/ui/sheets/ReminderSetupSheet.tsx, tests/ui/sheets/ReminderSetupSheet.test.tsx, .results/T-61/*, docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Four rows show On, or a Turn on button that opens the right Android page
+  - [ ] Coming back from Android's settings updates the rows
+  - [ ] Send a test reminder works, and the text explains force stop
+  - [ ] To draw: the owner approved the drawing
+- Result: —
+
+### T-62 · Evening review and Plan tomorrow
+- Owner: frontend-coder
+- Depends on: T-59
+- Context: SPEC US-11, F-5 · LLD §4.1, §9.1, §9.5 · files: src/ui/sheets/{ReviewSheet,PlanSheet}.tsx, src/ui/sheets/review/*, src/ui/today/*, tests/ui/sheets/{ReviewSheet,PlanSheet}.test.tsx, tests/ui/today/*, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Each unfinished task offers tomorrow, Another day, Back to backlog, done and Delete
+  - [ ] Closing halfway keeps the choices already made
+  - [ ] Then backlog tasks can be tapped into tomorrow. With nothing unfinished it goes straight there
+  - [ ] Opened after midnight from the notification, it does not offer the new day's tasks, and headings name the day
+  - [ ] Today has the Review the day button
+- Result: —
+
+### T-63 · M4 phone checklist
+- Owner: docs
+- Depends on: T-60, T-61, T-62
+- Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, US-29, F-4, F-5 · LLD §13.6 (Cases) · files: docs/phone/m4-checklist.md
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Each story above has a step and what the owner should see or hear
+  - [ ] It covers airplane mode, a restart, silent mode, Do Not Disturb and a full tomorrow
+- Result: —
+
+### T-64 · Owner step: M4 on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-63
+- Context: SPEC US-08, US-11, US-29, §12 · files: docs/phone/m4-checklist.md (read), .results/T-64/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A real task's reminder arrives within 1 minute with its puns, and all three buttons work with the app closed and offline
+  - [ ] With The Crew chosen, it plays the tone for the current state
+  - [ ] The 9:00 PM notification opens the review, and every unfinished task gets a choice
+  - [ ] After a restart, tomorrow's reminders still arrive
+- Result: —
+
+---
+
+## M5 · Home screen widget
+
+Starts after T-64. One chain, because each part needs the one before.
+
+### T-65 · Widget data and the hidden-name line
+- Owner: backend-coder
+- Depends on: T-64
+- Context: SPEC US-21, F-6 (late line), F-10 · LLD §1.5, §7.1, §7.2, §16 · files: src/domain/{widgetSnapshot,text}.ts, src/services/{widgetSnapshot,publisher}.ts, tests/domain/{widgetSnapshot,text}.test.ts, tests/services/{widgetSnapshot,publisher}.test.ts, tests/fixtures/shared/widget-cases.json
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] With names hidden, the late line is "One task is still waiting." and no task name is anywhere in the widget's data
+  - [ ] The data covers today and the next 7 days, so midnight needs no JavaScript
+  - [ ] Jest passes every case in `widget-cases.json`
+- Result: —
+
+### T-66 · Final widget rules in Kotlin
+- Owner: backend-coder
+- Depends on: T-65
+- Context: SPEC US-21, US-22, F-10 · LLD §7.2, §7.5, §13.2 (Widget drawing), §13.5 · files: native/logic/WidgetModel.kt, ktest/**, tests/fixtures/shared/widget-cases.json (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] JUnit passes the same cases as Jest, including 3 of 5 to 4 of 5 with "Nearly there"
+  - [ ] The model covers nothing planned, not connected, called it a day and more than 5 tasks
+  - [ ] Names hidden always gives the walk, at every size
+- Result: —
+
+### T-67 · Draw the walk and the full list
+- Owner: frontend-coder
+- Depends on: T-66
+- Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.2 (Widget drawing), §13.5 · files: native/widget/ui/*, res/layout/*, res/drawable/*, res/values/*, res/xml/*, docs/design/widgets.html (read), docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The walk and the full list match `widgets.html`, and the plain M1 layout is gone
+  - [ ] The character's place is done ÷ total, from the start to the flag
+  - [ ] The full list shows up to 5 tasks, then "2 more"
+  - [ ] A missing picture draws The Crew, never a broken widget
+- Result: —
+
+### T-68 · Turn the widget on
+- Owner: backend-coder
+- Depends on: T-67
+- Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.1 (`WidgetHost`), §13.2 · files: native/widget/*.kt, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, src/ports/native.ts, src/adapters/native/*, src/app/*, app.config.ts, tests/adapters/native/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Android offers the widget again, and resizing switches the layout
+  - [ ] It redraws on every trigger listed in §7.5
+  - [ ] Tapping opens Today, Backlog or setup as in §7.5
+  - [ ] The app can ask the launcher to add the widget, and `versionCode` is raised
+- Result: —
+
+### T-69 · Widget rows in Settings
+- Owner: frontend-coder
+- Depends on: T-68
+- Context: SPEC F-10 · LLD §3.1 (`Settings`), §7.2, §13.1 (`WidgetHost`) · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Add widget shows only where the launcher allows it
+  - [ ] Hide task names on widget changes the widget at once
+- Result: —
+
+### T-70 · M5 phone checklist
+- Owner: docs
+- Depends on: T-69
+- Context: SPEC US-21, US-22, F-10 · files: docs/phone/m5-checklist.md
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Steps cover adding, both sizes, tick and undo, hidden names, a late task, midnight and a restart
+  - [ ] Each step says what the owner should see
+- Result: —
+
+### T-71 · Owner step: M5 on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-70
+- Context: SPEC US-21, US-22, §12 · files: docs/phone/m5-checklist.md (read), .results/T-71/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Ticking a task with the app closed and offline changes the character and the count
+  - [ ] A change in the app shows on the widget within 5 seconds
+  - [ ] With names hidden, a late task shows "One task is still waiting."
+- Result: —
+
+---
+
+## M6 · Packs, backup and finish
+
+Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later T-78 and T-79.
+
+### T-72 · Words for M6
+- Owner: backend-coder
+- Depends on: T-71
+- Context: SPEC US-18, US-28, F-6 (Adding a picture), F-9, F-12 · LLD §8.7, §10.2, §10.4, §10.5 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words")
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every message in F-9 and F-12, and in §8.7 and §10.5, has its text
+  - [ ] Tests check one and several for "1 sound couldn't be used" and "These 2 tasks will be removed"
+- Result: —
+
+### T-73 · Save a pack file and play a sound in Kotlin
+- Owner: backend-coder
+- Depends on: T-71
+- Context: SPEC F-12 steps 4 and 6 · LLD §8.2, §8.7 (Play, Export), §13.1 · files: native/pictures/*, native/sounds/*, native/module/*, src/ports/native.ts, src/adapters/native/*, ktest/**, tests/adapters/native/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A saved pack file can be imported again with the same pictures, mirrors and sounds
+  - [ ] Play uses notification volume, stops on request and reports a silent phone
+- Result: —
+
+### T-74 · Pack editing service
+- Owner: backend-coder
+- Depends on: T-72, T-73
+- Context: SPEC US-14, US-28, US-29, F-12 · LLD §8.1, §8.2, §8.5, §8.7 · files: src/services/characters.ts, src/domain/packs.ts, src/adapters/files/pickers.ts, tests/services/characters.test.ts, tests/domain/packs.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
+  - [ ] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
+  - [ ] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
+  - [ ] A changed picture or sound is published to the widget and notifications
+- Result: —
+
+### T-75 · Daily backup
+- Owner: backend-coder
+- Depends on: T-72
+- Context: SPEC US-18, F-9, §13 · LLD §10.1, §10.2, §10.5 · files: src/domain/backup/format.ts, src/services/backup.ts, src/ports/files.ts, src/adapters/files/folderAccess.ts, tests/domain/backup/*, tests/services/backup.test.ts
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] 24 Dec 2026 gives `backlog-2026-12-24.json`. A second run that day writes nothing
+  - [ ] Only the newest 7 matching files are kept, and other files are never deleted
+  - [ ] The file has no key, database ID, picture or sound
+  - [ ] A missing or full folder records "Last backup failed on 24 Dec"
+- Result: —
+
+### T-76 · Restore with a removal list
+- Owner: backend-coder
+- Depends on: T-75
+- Context: SPEC US-18, F-9 · LLD §5.2 (outbox `full`), §10.1, §10.4, §10.5 · files: src/domain/backup/restorePlan.ts, src/services/backup.ts, src/services/sync/push.ts, tests/domain/backup/*, tests/services/backup.test.ts, tests/services/sync/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The plan lists every task that would be removed. Nothing changes before a yes
+  - [ ] If the list changed since it was shown, nothing is restored and the new list is returned
+  - [ ] A safety copy is made first. If it fails, the restore stops
+  - [ ] Done tasks outside the backup's range are never touched
+  - [ ] A task in Notion's trash is taken out of it, not made twice
+- Result: —
+
+### T-77 · Wiring for M6
+- Owner: backend-coder
+- Depends on: T-74, T-76
+- Context: LLD §0.3, §5.4 (Background), §10.2 step 1 · files: src/app/*, app.config.ts, tests/app/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The daily backup runs when the app opens and in the background
+  - [ ] `versionCode` is raised, and checks pass
+- Result: —
+
+### T-78 · Pack editor with sounds
+- Owner: frontend-coder
+- Depends on: T-77
+- Context: SPEC US-14, US-28, US-29, F-6 (Adding a picture), F-12 · LLD §8.1, §8.7, §9.2 · files: src/ui/sheets/{CharacterSheet,DeletePackSheet}.tsx, src/ui/sheets/characters/*, tests/ui/sheets/{CharacterSheet,DeletePackSheet}.test.tsx, .results/T-78/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Make, import, rename, save and delete a pack work, and delete asks first
+  - [ ] Each state has Change and Mirror, plus Add sound, or Play, Replace and Remove. The Crew has Play only
+  - [ ] A 14-second file shows "That sound is too long. Choose one of 10 seconds or less." and the old sound stays
+  - [ ] A cut-off or solid-background picture gives a choice to keep it or choose another
+  - [ ] To draw: the owner approved the drawing of the sound controls
+- Result: —
+
+### T-79 · Backup rows and Restore screen
+- Owner: frontend-coder
+- Depends on: T-77
+- Context: SPEC US-18, F-9 · LLD §9.2, §10.1, §10.4, §10.5 · files: src/ui/sheets/{SettingsSheet,RestoreSheet}.tsx, src/ui/sheets/{settings,restore}/*, tests/ui/sheets/{SettingsSheet,RestoreSheet}.test.tsx, .results/T-79/*, docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Settings shows the folder, the last backup and any failure
+  - [ ] Restore shows the file's date and count, then every title that would be removed, with Restore and Cancel
+  - [ ] A wrong file shows "This isn't a backup from this app. Nothing was changed."
+  - [ ] To draw: the owner approved the drawings of the rows and the Restore screen
+- Result: —
+
+### T-80 · Wide layouts and accessibility
+- Owner: frontend-coder
+- Depends on: T-78, T-79
+- Context: SPEC US-23, §9 (Responsive, Accessibility) · LLD §9.6 (Widths, Reduced motion), §9.7 · files: src/ui/**, tests/ui/**, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] From 1200 wide, Today, Backlog and Week are side by side. Below it there is one column, at most 600 wide
+  - [ ] Nothing scrolls sideways at 320, and every screen is usable at 200% text size
+  - [ ] Every button and tick has a screen reader label, and reduced motion stops all animation
+- Result: —
+
+### T-81 · Whole-app test pass
+- Owner: tester
+- Depends on: T-80
+- Context: SPEC §5, §12 · LLD §16 · files: tests/**, .results/T-81/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Every example in SPEC §5 that needs no phone or chat has a passing test
+  - [ ] Checks pass with full coverage limits and no skipped step
+  - [ ] `check-private.mjs --history` finds nothing
+- Result: —
+
+### T-82 · M6 phone checklist
+- Owner: docs
+- Depends on: T-80
+- Context: SPEC US-14, US-18, US-28, US-29, F-9, F-12, §12 · files: docs/phone/m6-checklist.md
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Steps cover a second pack, one-tap switching, a sound added to a state, a backup and a restore with a removal list
+  - [ ] It warns that a restore also changes Notion, and uses made-up tasks for that test
+  - [ ] It has a one-week log with one line per evening
+- Result: —
+
+### T-83 · Owner step: M6 on the phone
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-81, T-82
+- Context: SPEC US-18, US-28, US-29, §9, §12 · files: docs/phone/m6-checklist.md (read), .results/T-83/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] A second pack is imported and switched to in one tap
+  - [ ] A sound added to a state plays with the next notification in that state, with the app closed
+  - [ ] Today's backup file is in the chosen folder and can be restored
+  - [ ] The app opens in under 2 seconds with the owner's real tasks, and Today scrolls without stutter
+- Result: —
+
+### T-84 · Owner step: one week of use
+- Owner: tester (records the result) · **Owner step**
+- Depends on: T-83
+- Context: SPEC §12 · files: docs/phone/m6-checklist.md (read), .results/T-84/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] For 7 evenings, every unfinished task was offered in the review
+  - [ ] Every line of SPEC §12 is ticked, or has a new task
+- Result: —
+
+---
+
+## After M6 · Handover
+
+### T-85 · README and handover guide
+- Owner: docs
+- Depends on: T-83
+- Context: SPEC §1, §9, §10, §13 · LLD §0.2, §0.5, §11, §12.2 · files: README.md, docs/phone/*, docs/HANDOVER.md, scripts/* (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] The README says what the app does, how to build and install it, and how to run the checks
+  - [ ] The guide covers updating the app, a new phone, a lost phone, restoring, changing the Notion key, and what is lost without the signing key
+  - [ ] It says never to share an APK that contains a pack
+  - [ ] It has no personal details, and the private content check passes
+- Result: —
+
+---
+
+## Coverage
+
+86 tasks: M1 16, M2 27, M3 13, M4 9, M5 7, M6 13, handover 1.
+From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27).
+
+| Story | Tasks |
+|---|---|
+| US-01 Add by chat | T-53, T-55 |
+| US-02 See chat tasks | T-47, T-50, T-52, T-55 |
+| US-03 Add by title | T-27, T-37 |
+| US-04 Give a day and time | T-27, T-36, T-37 |
+| US-05 Today | T-24, T-34 |
+| US-06 Week and "Later" | T-24, T-36 |
+| US-07 Full-day warning | T-24, T-37 |
+| US-08 Act on a reminder | T-06, T-07, T-10, T-16, T-57, T-64 |
+| US-09 Approved puns | T-25, T-32, T-46, T-53, T-55 |
+| US-10 Morning summary | T-56, T-57, T-64 |
+| US-11 Evening review | T-56, T-57, T-62, T-64 |
+| US-12 Character follows progress | T-20, T-24, T-34 |
+| US-13 Call it a day | T-27, T-34, T-56, T-58 |
+| US-14 Own pictures | T-28, T-30, T-39, T-42, T-74, T-78 |
+| US-15 Edit, done, not done | T-27, T-38, T-48, T-58 |
+| US-16 Ask before deleting | T-38 |
+| US-17 Connect Notion | T-43, T-45, T-49, T-51, T-55 |
+| US-18 Backup and restore | T-75, T-76, T-79, T-83 |
+| US-19 Reminder setup | T-07, T-58, T-61, T-64 |
+| US-20 Change times, reminders off | T-56, T-58, T-60 |
+| US-21 Progress widget | T-65, T-66, T-67, T-68, T-71 |
+| US-22 Tick on the widget | T-08, T-16, T-66, T-67, T-68, T-71 |
+| US-23 Character moves on scroll | T-17, T-18, T-22, T-34, T-80 |
+| US-24 Deadlines | T-24, T-37, T-38, T-53 |
+| US-25 Ranking | T-24, T-35 |
+| US-26 Claude checks the ranking | T-53, T-55 |
+| US-27 Actions from Backlog | T-27, T-32, T-35 |
+| US-28 More packs | T-73, T-74, T-78, T-83 |
+| US-29 Character sounds | T-05, T-09, T-16, T-57, T-58, T-60, T-74, T-78, T-83 |
+
+| Flow | Tasks |
+|---|---|
+| F-1 Add by chat | T-53, T-55 |
+| F-2 Manage by chat | T-53, T-55 |
+| F-3 Add and schedule | T-24, T-27, T-29, T-36, T-37 |
+| F-4 Reminder | T-06, T-07, T-09, T-56, T-57, T-58, T-60, T-61 |
+| F-5 Evening review and plan | T-34, T-56, T-62 |
+| F-6 Character | T-05, T-17, T-20, T-24, T-30, T-34 |
+| F-7 Pun buttons | T-25, T-32, T-35, T-53 |
+| F-8 Sync | T-26, T-44 to T-52 |
+| F-9 Backup and restore | T-75, T-76, T-79 |
+| F-10 Widget | T-02, T-03, T-08, T-65 to T-69 |
+| F-11 Ranking | T-24, T-35, T-36, T-53 |
+| F-12 Character packs | T-12, T-28, T-30, T-39, T-73, T-74, T-78 |

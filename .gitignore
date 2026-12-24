@@ -14,3 +14,23 @@ character-pack/
 node_modules/
 *.apk
 *.aab
+
+# build output
+/android/
+/ios/
+/dist/
+.expo/
+coverage/
+*.p12
+modules/*/android/build/
+
+# sounds: only The Crew's generated tones may be committed
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.oga
+*.opus
+*.flac
+*.wav
+!modules/backlog-native/android/src/main/res/raw/crew_*.wav

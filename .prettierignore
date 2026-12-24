@@ -1,0 +1,15 @@
+# Documents and state files are written by hand or owned by the Orchestrator
+**/*.md
+docs/
+.devteam/
+# Generated or private
+node_modules/
+android/
+ios/
+dist/
+coverage/
+.expo/
+.results/
+character-pack/
+package-lock.json
+assets/crew/generated/
