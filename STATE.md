@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (6/16 tasks) |
+| Milestone | M1 · Prove it on the phone (7/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M1 as-built sync, LLD §13.3 gets the D-32 sentence.
+- T-10: handle `ERR_BAD_PAYLOAD` (a broken publish is refused whole). The plan builder (LLD §6) must leave out past days, because clean-up depends on it.
+- No build is installed on the phone before T-07 is merged: until then a fired alarm shows nothing.
 - T-08: add the `BacklogWidgetProvider` receiver to the manifest, pass `heightDp = null` (not 0) when Android gives no height, read the widget state in one transaction.
 - T-07 or T-08 (backend-coder): declare `tests/fixtures/shared` as an input of the Kotlin test task in `build.gradle`.
 - T-13, T-16: the widget lists tasks only from about 116 dp height, so the owner has to make it taller than 4 × 2 for the tick proof.

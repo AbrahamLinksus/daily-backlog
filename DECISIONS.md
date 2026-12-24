@@ -33,6 +33,7 @@
 | D-28 | 2026-12-25 | Library permissions | Allow ACCESS_NETWORK_STATE, FOREGROUND_SERVICE and the app-private receiver permission; block USE_BIOMETRIC and USE_FINGERPRINT. Saving the Notion key is tested on the phone (M3) | allow all five | T-12 |
 | D-30 | 2026-12-25 | Reading a setting | `TaskStore.setting(key)` reads one saved setting without raising `store_seq` or notifying | settings readable only inside `mutate` | T-01 |
 | D-31 | 2026-12-25 | No second ring after undo | A task or snooze reminder that has already rung and was due under 60 minutes ago is kept as held when it leaves the plan, so an undo or reopen never rings it again | ring again | T-02 |
+| D-32 | 2026-12-25 | Remembering armed alarms | `kv` also holds `armed`, the ids last handed to Android, so that alarms that left the plan can be cancelled | not stored | T-06 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

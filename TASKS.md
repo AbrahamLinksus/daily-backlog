@@ -83,19 +83,19 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-02
 - Context: SPEC US-08, F-4 · LLD §13.1, §13.2, §13.3, §13.4, §13.5 · files: native/alarms/*, native/store/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] `publish` arms the nearest 50 alarms, and one value switches between the two alarm styles
-  - [ ] Restart, app update, clock change, zone change and permission change each arm the alarms again
-  - [ ] The manifest has the permissions in §13.2, and its receivers are not exported
-  - [ ] Checks pass, including Kotlin tests and lint
-- Result: —
+  - [x] `publish` arms the nearest 50 alarms, and one value switches between the two alarm styles
+  - [x] Restart, app update, clock change, zone change and permission change each arm the alarms again
+  - [x] The manifest has the permissions in §13.2, and its receivers are not exported
+  - [x] Checks pass, including Kotlin tests and lint
+- Result: ✅ 100 Kotlin tests, second review 0 major; arming and re-arming proven only on a phone in T-16 · 0856794
 
 ### T-07 · Notifications and their buttons
 - Owner: backend-coder
 - Depends on: T-03, T-06
 - Context: SPEC US-08, US-19, F-4 · LLD §4.4, §6.1, §13.1, §13.2, §13.4, §13.5 · files: native/notify/*, native/alarms/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] A fired alarm shows one notification per task with three buttons
   - [ ] Each button saves its action first, then updates the screen, then starts the drain, with no network use
