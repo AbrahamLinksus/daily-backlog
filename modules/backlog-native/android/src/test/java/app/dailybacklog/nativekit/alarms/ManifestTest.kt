@@ -69,6 +69,17 @@ class ManifestTest {
     }
 
     @Test
+    fun onlyTheSoundProviderIsExported() {
+        val provider = elements("provider").single()
+
+        assertEquals("app.dailybacklog.nativekit.sounds.SoundProvider", provider.name())
+        assertEquals("\${applicationId}.sounds", provider.getAttribute("android:authorities"))
+        assertEquals("true", provider.getAttribute("android:exported"))
+        assertEquals("true", provider.getAttribute("android:grantUriPermissions"))
+        Class.forName(provider.name(), false, javaClass.classLoader)
+    }
+
+    @Test
     fun everyBroadcastInTheManifestIsHandledByItsReceiver() {
         val source =
             File(folder, "java/${PACKAGE.replace('.', '/')}/SystemEventReceiver.kt").readText()

@@ -74,7 +74,29 @@ class TickReminderTest {
     }
 
     @Test
-    fun aReminderThatRangStaysQuietThroughAPublishAndAnUndo() {
+    fun aReminderThatRangMinutesAgoNeverRingsAgainAfterAPublishAndAnUndo() {
+        phone.store.fire("r1", phone.time(NOON + 30 * MINUTE))
+        val at = 31 * MINUTE
+        phone.tap(1, drawnDone = false, afterMs = at)
+        val tick = phone.store.actions().single()
+        phone.publish(done(1), ack = listOf(tick.id), seen = tick.seq, atMs = NOON + at + 1_000)
+
+        phone.tap(1, drawnDone = true, afterMs = at + 2_000)
+
+        assertEquals(mapOf("r1" to AlarmState.SHOWN), phone.states())
+        assertNull(phone.store.fire("r1", phone.time(NOON + at + 3_000)))
+        val reopen = phone.store.actions().single()
+        phone.publish(
+            alarms = listOf(reminder),
+            ack = listOf(reopen.id),
+            seen = reopen.seq,
+            atMs = NOON + at + 4_000,
+        )
+        assertEquals(mapOf("r1" to AlarmState.SHOWN), phone.states())
+    }
+
+    @Test
+    fun aReminderThatRangLongAgoIsDroppedAndAnUndoArmsNothing() {
         phone.store.fire("r1", phone.time(NOON + 30 * MINUTE))
         val at = 2 * 3_600_000L
         phone.tap(1, drawnDone = false, afterMs = at)

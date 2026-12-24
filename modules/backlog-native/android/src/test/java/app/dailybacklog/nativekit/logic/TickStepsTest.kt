@@ -36,6 +36,24 @@ class TickStepsTest {
     }
 
     @Test
+    fun aFailedDrawingStillArmsAndDrains() {
+        assertThrows(IllegalStateException::class.java) {
+            TickSteps.run({ saved }, { error("draw") }, { note("arm") }, { note("drain") })
+        }
+
+        assertEquals(listOf("arm", "drain"), steps)
+    }
+
+    @Test
+    fun aFailedArmingStillDrains() {
+        assertThrows(IllegalStateException::class.java) {
+            TickSteps.run({ saved }, { note("draw") }, { error("arm") }, { note("drain") })
+        }
+
+        assertEquals(listOf("draw", "drain"), steps)
+    }
+
+    @Test
     fun aFailedSaveDrawsNothing() {
         assertThrows(IllegalStateException::class.java) {
             TickSteps.run({ error("save") }, { note("draw") }, { note("arm") }, { note("drain") })

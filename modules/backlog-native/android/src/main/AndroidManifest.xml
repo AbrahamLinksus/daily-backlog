@@ -55,6 +55,16 @@
             android:name="app.dailybacklog.nativekit.widget.TickReceiver"
             android:exported="false" />
 
+        <!--
+            Lets Android's sound player read a pack's sound (docs/LLD.md section 13.6). Exported,
+            read only, and it answers only this app, Android and System UI.
+        -->
+        <provider
+            android:name="app.dailybacklog.nativekit.sounds.SoundProvider"
+            android:authorities="${applicationId}.sounds"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+
     </application>
 
 </manifest>

@@ -10,6 +10,7 @@ import app.dailybacklog.nativekit.logic.BridgeJson
 import app.dailybacklog.nativekit.logic.PayloadException
 import app.dailybacklog.nativekit.logic.PublishSteps
 import app.dailybacklog.nativekit.logic.ScheduleRules
+import app.dailybacklog.nativekit.sounds.SoundChannels
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
 import app.dailybacklog.nativekit.widget.WidgetRedraw
@@ -40,6 +41,7 @@ internal class ReminderCommands(
     private val scheduler: AlarmScheduler,
     private val notices: ReminderNotices,
     private val widget: WidgetRedraw,
+    private val channels: SoundChannels,
 ) {
     fun readActions(): String = BridgeJson.writeActions(store.actions())
 
@@ -50,7 +52,13 @@ internal class ReminderCommands(
             PublishSteps.run(
                 save = { store.publish(payload, phoneTime()) },
                 cancel = notices::cancel,
-                after = { ArmSteps.run(arm = scheduler::reschedule, draw = widget::redraw) },
+                after = {
+                    try {
+                        ArmSteps.run(arm = scheduler::reschedule, draw = widget::redraw)
+                    } finally {
+                        channels.update(payload.soundsJson)
+                    }
+                },
             )
         return BridgeJson.writeResult(result)
     }
@@ -68,6 +76,7 @@ internal class ReminderCommands(
                 AlarmScheduler.of(context),
                 ReminderNotices.of(context),
                 WidgetRedraw.of(context),
+                SoundChannels.of(context),
             )
     }
 }

@@ -4,11 +4,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import app.dailybacklog.nativekit.logic.ArmSteps
+import app.dailybacklog.nativekit.logic.MissedSounds
 import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.notify.ReminderNotifier
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
 import app.dailybacklog.nativekit.widget.WidgetRedraw
+
+/** One for the process: missed reminders arrive one broadcast after another. */
+private val missed = MissedSounds()
 
 /** An alarm fired: save that it rang, then arm the next ones. */
 class AlarmReceiver : BroadcastReceiver() {
@@ -23,7 +27,10 @@ class AlarmReceiver : BroadcastReceiver() {
             try {
                 val notifier = ReminderNotifier.of(context)
                 NoticeLock.hold {
-                    store.fire(alarmId, phoneTime())?.let { notifier.show(it.plan) }
+                    val time = phoneTime()
+                    store.fire(alarmId, time)?.let {
+                        notifier.show(it.plan, missed.quiet(it.plan, time))
+                    }
                 }
             } finally {
                 // Only 50 are armed, so the next one moves up, even if showing this one failed.

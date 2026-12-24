@@ -66,7 +66,7 @@ class TapStepsTest {
     }
 
     @Test
-    fun aTickRunsSaveScreenAlarmsThenDrain() {
+    fun aTapRunsSaveScreenAlarmsThenDrain() {
         TapSteps.run({ saved.also { steps += "save" } }, { steps += "screen" }, { steps += "drain" }) {
             steps += "arm"
         }

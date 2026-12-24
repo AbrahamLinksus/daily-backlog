@@ -4,22 +4,31 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.util.Log
 import app.dailybacklog.nativekit.R
 import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.logic.ActionKind
 import app.dailybacklog.nativekit.logic.AlarmPlan
 import app.dailybacklog.nativekit.logic.NoticeRules
+import app.dailybacklog.nativekit.sounds.SoundChannels
 
+private const val TAG = "BacklogNative"
+private const val MISSED_GROUP = "missed"
 private const val CONFIRMATION_MS = 5_000L
 
 /** Puts reminders and their confirmations on screen, one per tag. */
 internal class ReminderNotifier(
     private val context: Context,
     private val manager: NotificationManager,
+    private val soundChannel: () -> String? = { null },
 ) {
-    fun show(plan: AlarmPlan) {
+    /** [quiet] is for all but the first of several missed reminders shown together. */
+    fun show(
+        plan: AlarmPlan,
+        quiet: Boolean = false,
+    ) {
         val notice =
-            builder(channelFor())
+            builder(soundChannel() ?: ReminderChannels.REMINDERS)
                 .setContentTitle(plan.title)
                 .setContentText(plan.text)
                 .setCategory(Notification.CATEGORY_REMINDER)
@@ -28,7 +37,12 @@ internal class ReminderNotifier(
         NoticeRules.buttons(plan).forEach { (kind, label) ->
             notice.addAction(button(plan, kind, label))
         }
-        post(plan.notificationTag, notice)
+        if (quiet) {
+            // A child of a group that lets only its summary alert, and there is no summary.
+            notice.setGroup(MISSED_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+        }
+        // Only a reminder is retried with the default sound: a confirmation is always silent.
+        post(plan.notificationTag, notice, retryOn = ReminderChannels.REMINDERS)
     }
 
     /** Replaces the tapped reminder with [text] for 5 seconds, silently; null just closes it. */
@@ -61,9 +75,6 @@ internal class ReminderNotifier(
         if (stale) manager.cancel(tag, ReminderNotices.ID)
     }
 
-    // TODO(T-09): the channel of the character state's sound (docs/LLD.md section 13.6).
-    private fun channelFor(): String = ReminderChannels.REMINDERS
-
     private fun builder(channel: String): Notification.Builder {
         ReminderChannels.ensure(context, manager)
         return Notification.Builder(context, channel).setSmallIcon(R.drawable.ic_notification)
@@ -73,9 +84,18 @@ internal class ReminderNotifier(
     private fun post(
         tag: String,
         notice: Notification.Builder,
+        retryOn: String? = null,
     ) {
         manager.cancel(tag, ReminderNotices.ID)
-        manager.notify(tag, ReminderNotices.ID, notice.build())
+        try {
+            manager.notify(tag, ReminderNotices.ID, notice.build())
+        } catch (error: RuntimeException) {
+            if (retryOn == null) throw error
+            // Android refuses a channel whose sound it may not read: use the phone's default.
+            Log.w(TAG, "posted without its sound: ${error.javaClass.simpleName}")
+            val plain = notice.setChannelId(retryOn).build()
+            manager.notify(tag, ReminderNotices.ID, plain)
+        }
     }
 
     private fun button(
@@ -96,7 +116,10 @@ internal class ReminderNotifier(
     companion object {
         fun of(context: Context): ReminderNotifier {
             val app = context.applicationContext
-            return ReminderNotifier(app, app.getSystemService(NotificationManager::class.java))
+            return ReminderNotifier(
+                app,
+                app.getSystemService(NotificationManager::class.java),
+            ) { SoundChannels.of(app).current() }
         }
     }
 }
