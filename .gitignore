@@ -1,0 +1,16 @@
+# private: never commit
+character-pack/
+*.pack.json
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key
+
+.results/
+.venv/
+node_modules/
+*.apk
+*.aab
