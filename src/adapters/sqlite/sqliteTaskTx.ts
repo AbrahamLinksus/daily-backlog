@@ -1,0 +1,65 @@
+import type { Settings } from '../../domain/settings';
+import type { ClockPort } from '../../ports/clock';
+import type { SqlTx } from '../../ports/sql';
+import type { StoredTask, TaskTx } from '../../ports/store';
+import { decodeSetting } from './settingsCodec';
+import { toTask, upsertTask, type Row } from './taskRow';
+
+export async function readSetting<K extends keyof Settings>(
+  from: Pick<SqlTx, 'read'>,
+  key: K,
+): Promise<Settings[K]> {
+  const [row] = await from.read<{ value_json: string }>(
+    'SELECT value_json FROM settings WHERE key = ?',
+    [key],
+  );
+  return decodeSetting(key, row?.value_json);
+}
+
+/** The store's operations inside one transaction. */
+export class SqliteTaskTx implements TaskTx {
+  constructor(
+    private readonly tx: SqlTx,
+    private readonly clock: ClockPort,
+  ) {}
+
+  async get(id: string): Promise<StoredTask | null> {
+    const [row] = await this.tx.read<Row>('SELECT * FROM tasks WHERE id = ?', [id]);
+    return row ? toTask(row) : null;
+  }
+
+  async all(): Promise<StoredTask[]> {
+    return (await this.tx.read<Row>('SELECT * FROM tasks')).map(toTask);
+  }
+
+  async put(t: StoredTask): Promise<void> {
+    const { sql, args } = upsertTask(t);
+    await this.tx.run(sql, args);
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.tx.run('DELETE FROM tasks WHERE id = ?', [id]);
+  }
+
+  async markActionApplied(actionId: string): Promise<boolean> {
+    const found = await this.tx.read('SELECT 1 FROM applied_actions WHERE id = ?', [actionId]);
+    if (found.length > 0) return false;
+    await this.tx.run('INSERT INTO applied_actions (id, at) VALUES (?, ?)', [
+      actionId,
+      this.clock.now().ms,
+    ]);
+    return true;
+  }
+
+  getSetting<K extends keyof Settings>(k: K): Promise<Settings[K]> {
+    return readSetting(this.tx, k);
+  }
+
+  async setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void> {
+    await this.tx.run(
+      `INSERT INTO settings (key, value_json) VALUES (?, ?)
+        ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`,
+      [k, JSON.stringify(v)],
+    );
+  }
+}
