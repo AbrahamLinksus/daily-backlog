@@ -35,6 +35,7 @@
 | D-31 | 2026-12-25 | No second ring after undo | A task or snooze reminder that has already rung and was due under 60 minutes ago is kept as held when it leaves the plan, so an undo or reopen never rings it again | ring again | T-02 |
 | D-32 | 2026-12-25 | Remembering armed alarms | `kv` also holds `armed`, the ids last handed to Android, so that alarms that left the plan can be cancelled | not stored | T-06 |
 | D-33 | 2026-12-25 | React Native in the native module | `build.gradle` names `com.facebook.react:react-android`, already in the app; no new package, no version change | none | T-07 |
+| D-34 | 2026-12-25 | Working while the owner is away (one night) | Low and medium decisions, including approving tasks that pass every check and review, take the recommended choice and are listed for the owner. High-stakes ones wait: new packages or permissions, stored data format, security and privacy, deleting data, scope changes, keys, Notion, the phone proofs | wait for every approval | all |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

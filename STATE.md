@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Night of 2026-12-25 (D-34): tasks approved under this rule are marked "approved under D-34" in TASKS.md. The rule ends when the owner is back; then every card goes to the owner again.
+- The M1 phone gate (T-16) stays. Nothing from M2 is merged before it.
 - T-10: register `BacklogDrain`; until then a tap is saved but starts a task that does nothing.
 - Known and accepted: a very fast double tap can remove the confirmation; a reminder due while notifications are off is not shown later; reminders show the task title even when names are hidden on the widget (SPEC F-10 covers the widget only).
 - M1 as-built sync, LLD §13.3 gets the D-32 sentence.
