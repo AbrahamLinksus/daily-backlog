@@ -77,7 +77,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
   - [x] Each is at most 60 KB, and `build-crew-sounds.mjs --check` passes
   - [x] A keep rule stops the release build from removing them
   - [x] The private content check accepts these six and no other audio file
-- Result: ✅ approved by the owner after listening, review 0 major; keep rule first proven in T-15 · 101f849
+- Result: ✅ approved by the owner, review 0 major; keep rule first proven in T-15 · 101f849
 
 ### T-06 · Alarms and publish
 - Owner: backend-coder
