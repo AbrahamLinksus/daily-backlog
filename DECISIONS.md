@@ -30,7 +30,9 @@
 | D-25 | 2026-12-24 | Plan | 85 tasks in 6 milestones plus handover approved; milestone 1 starts | start later; request changes | plan |
 | D-26 | 2026-12-24 | App icon | An original icon in dark gray and orange that matches The Crew; the owner approves it before use | default icon | plan |
 | D-27 | 2026-12-24 | Draw over other apps | SYSTEM_ALERT_WINDOW is removed from the app | keep the template default | plan |
+| D-28 | 2026-12-25 | Library permissions | Allow ACCESS_NETWORK_STATE, FOREGROUND_SERVICE and the app-private receiver permission; block USE_BIOMETRIC and USE_FINGERPRINT. Saving the Notion key is tested on the phone (M3) | allow all five | T-12 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
 |---|---|---|---|---|---|
+| D-29 | 2026-12-25 | A fade shorter than one sample is refused, not lengthened | refuse with a message | debugger | T-04 |

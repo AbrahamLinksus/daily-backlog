@@ -25,7 +25,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC F-8 step 1 · LLD §1.1, §3.1, §3.3, §3.4, §13.1, §15 · files: src/domain/task.ts, src/domain/dates.ts, src/ports/*, src/adapters/sqlite/*, src/adapters/system/*, tests/domain/dates.test.ts, tests/adapters/sqlite/*
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Tasks, applied actions, settings and `store_seq` are saved and read back through `TaskStore`
   - [ ] A test with two connections writing at once loses no change
@@ -37,7 +37,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC US-08, US-22 · LLD §4.2, §6.2, §7.1, §7.2, §13.1, §13.2, §13.3, §16 · files: native/store/*, native/logic/*, ktest/**, tests/fixtures/shared/alarm-ids.json, tests/fixtures/shared/widget-cases.json
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] JUnit tests cover all publish rules in §13.2: newer actions, older store, known id, late id, removed id
   - [ ] JUnit tests cover done, snooze, tomorrow, reopen and a repeated tap
@@ -60,18 +60,18 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC F-6 (The Crew) · LLD §8.7 (The Crew's six tones) · files: scripts/build-crew-sounds.mjs, scripts/check.sh, tests/scripts/build-crew-sounds.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] From test notes it writes WAV files that meet the format, length and size rules in §8.7
-  - [ ] The same input gives the same bytes twice
-  - [ ] `--check` fails on a changed file and on an extra file, and `check.sh` runs it
-- Result: —
+  - [x] From test notes it writes WAV files that meet the format, length and size rules in §8.7
+  - [x] The same input gives the same bytes twice
+  - [x] `--check` fails on a changed file and on an extra file, and `check.sh` runs it
+- Result: ✅ 44 tests, review 0 major; one bug (silent tone) fixed · aefe9a2
 
 ### T-05 · The Crew's six original tones
 - Owner: frontend-coder
 - Depends on: T-04
 - Context: SPEC F-6 (The Crew), §10 (Where sounds come from) · LLD §8.7 · files: assets/crew/crew-sounds.json, res/raw/*, scripts/build-crew-sounds.mjs (read, run)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Six files `crew_<name>.wav` exist, one per state, made only from the notes in the §8.7 table
   - [ ] Each is at most 60 KB, and `build-crew-sounds.mjs --check` passes
@@ -153,7 +153,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC F-12 (Included packs), §10 (Build) · LLD §0.5, §11.2, §11.5, §13.2 (Manifest) · files: scripts/build-apk.sh, scripts/android-env.sh, plugins/*, app.config.ts, modules/backlog-native/android/consumer-rules.pro, modules/backlog-native/android/build.gradle, tests/scripts/build-apk.test.ts
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] The script follows the six steps in §11.2 and passes both Gradle flags
   - [ ] Without `character-pack/` it prints "Building with The Crew only". With a wrong file there it stops and names the file

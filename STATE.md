@@ -7,10 +7,10 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (0/16 tasks) |
+| Milestone | M1 · Prove it on the phone (1/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
-| Last updated | 2026-12-24 |
+| Last updated | 2026-12-25 |
 
 ## Team
 | Agent | Model | Why on this project |
@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- LLD §0.5 and §13.2 need the D-28 permissions at the M1 as-built sync.
+- New worktrees need `node_modules` copied from the main checkout, without build output (`android/build`, `.cxx`).
+- Main checkout runs `check.sh` with `CHECK_NO_COVERAGE=1` until `src/services` has code (T-10).
 - No devops agent and no CI (D-12): at handover, skip the devops step. Checks run locally with `scripts/check.sh`.
 - The spec and design were finished and approved by the owner before setup. No interview and no wireframes: `docs/design/prototype.html` replaces them.
 - The repo is public. Never commit `character-pack/`, the Notion key, or the Notion database ID. The real ID goes only in the owner's installed copy of the skill; the repo copy keeps `REPLACE_DURING_SETUP`.
