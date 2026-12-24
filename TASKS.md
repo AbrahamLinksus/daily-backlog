@@ -107,18 +107,18 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-07
 - Context: SPEC US-22, F-10 · LLD §7.4, §7.5, §13.1, §13.2, §13.4 · files: native/widget/*.kt, native/alarms/*, native/module/*, native/widget/ui/* (read), modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] A tick is saved at once and the widget redraws with a filled tick
-  - [ ] A second tap within 5 seconds reverses it. After 5 seconds the row settles
-  - [ ] The widget redraws after a publish, an action, a restart and at midnight
-- Result: —
+  - [x] A tick is saved at once and the widget redraws with a filled tick
+  - [x] A second tap within 5 seconds reverses it. After 5 seconds the row settles
+  - [x] The widget redraws after a publish, an action, a restart and at midnight
+- Result: ✅ 208 Kotlin tests, reviews 0 major; the widget itself is proven only in T-16 · approved under D-34 · b9e1ea1
 
 ### T-09 · Custom notification sounds
 - Owner: backend-coder
 - Depends on: T-05, T-08
 - Context: SPEC US-29, F-4 · LLD §8.7 (Choose, Store, Replace), §13.1, §13.6 · files: native/sounds/*, native/logic/SoundRules.kt, native/notify/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] JUnit tests cover the channel choice for every state, a missing sound and the switch off
   - [ ] A chosen file is checked in the §8.7 order and copied into the app's own folder

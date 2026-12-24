@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (8/16 tasks) |
+| Milestone | M1 · Prove it on the phone (9/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M1 as-built sync, LLD 7.4 and 13.2: D-36; a publish keeps a held reminder during the undo time; Snooze or Tomorrow on a done task only closes the reminder.
+- Known and accepted (T-08): after midnight a tick cannot be undone if the new day lacks the task; a clock set back ends the undo time early; a reminder on screen stays after a widget tick until T-10 publishes.
 - Night of 2026-12-25 (D-34): tasks approved under this rule are marked "approved under D-34" in TASKS.md. The rule ends when the owner is back; then every card goes to the owner again.
 - The M1 gate (T-16) is first run on the emulator (D-35). M2 is merged only after it passes there. Results are marked "emulator only"; T-14 to T-16 stay open for the owner's phone.
 - T-10: register `BacklogDrain`; until then a tap is saved but starts a task that does nothing.
