@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only words Kotlin owns (docs/CONVENTIONS.md section 1). All others arrive from TypeScript. -->
+<resources>
+    <string name="widget_setup">Open the app to finish setup</string>
+    <string name="widget_nothing_planned">Nothing planned today</string>
+    <string name="widget_count" translatable="false">%1$d of %2$d</string>
+    <string name="widget_more">%1$d more</string>
+    <string name="reminder_snoozed">I\'ll remind you in an hour</string>
+
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_confirmations">Confirmations</string>
+    <string name="channel_group_sounds">Character sounds</string>
+    <string name="channel_sound_nothing_done">Reminders: nothing done</string>
+    <string name="channel_sound_started">Reminders: started</string>
+    <string name="channel_sound_over_halfway">Reminders: over halfway</string>
+    <string name="channel_sound_nearly_there">Reminders: nearly there</string>
+    <string name="channel_sound_all_done">Reminders: all done</string>
+    <string name="channel_sound_given_up">Reminders: given up</string>
+</resources>
