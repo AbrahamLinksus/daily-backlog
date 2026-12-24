@@ -25,13 +25,13 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: —
 - Context: SPEC F-8 step 1 · LLD §1.1, §3.1, §3.3, §3.4, §13.1, §15 · files: src/domain/task.ts, src/domain/dates.ts, src/ports/*, src/adapters/sqlite/*, src/adapters/system/*, tests/domain/dates.test.ts, tests/adapters/sqlite/*
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Tasks, applied actions, settings and `store_seq` are saved and read back through `TaskStore`
-  - [ ] A test with two connections writing at once loses no change
-  - [ ] Marking the same action applied twice returns false the second time, and the change happens once
-  - [ ] Checks pass
-- Result: —
+  - [x] Tasks, applied actions, settings and `store_seq` are saved and read back through `TaskStore`
+  - [x] A test with two connections writing at once loses no change
+  - [x] Marking the same action applied twice returns false the second time, and the change happens once
+  - [x] Checks pass
+- Result: ✅ 220 tests, second review 0 major; stale reads fixed; phone database still to prove in T-16 · a70a639
 
 ### T-02 · Native database and pure Kotlin rules
 - Owner: backend-coder

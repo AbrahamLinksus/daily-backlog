@@ -31,6 +31,7 @@
 | D-26 | 2026-12-24 | App icon | An original icon in dark gray and orange that matches The Crew; the owner approves it before use | default icon | plan |
 | D-27 | 2026-12-24 | Draw over other apps | SYSTEM_ALERT_WINDOW is removed from the app | keep the template default | plan |
 | D-28 | 2026-12-25 | Library permissions | Allow ACCESS_NETWORK_STATE, FOREGROUND_SERVICE and the app-private receiver permission; block USE_BIOMETRIC and USE_FINGERPRINT. Saving the Notion key is tested on the phone (M3) | allow all five | T-12 |
+| D-30 | 2026-12-25 | Reading a setting | `TaskStore.setting(key)` reads one saved setting without raising `store_seq` or notifying | settings readable only inside `mutate` | T-01 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

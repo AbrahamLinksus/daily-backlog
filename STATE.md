@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (1/16 tasks) |
+| Milestone | M1 · Prove it on the phone (2/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- LLD §3.1 needs `TaskStore.setting` (D-30) at the M1 as-built sync.
+- T-10: open the task store once only, or overlapping reads can be stale again; inside `mutate` use `tx.getSetting`.
 - LLD §0.5 and §13.2 need the D-28 permissions at the M1 as-built sync.
 - New worktrees need a full `node_modules` copy from the main checkout. Do not skip folders named `build`: many packages ship their code there. Only `android/build` and `android/.cxx` are build output.
 - Main checkout runs `check.sh` with `CHECK_NO_COVERAGE=1` until `src/services` has code (T-10).
