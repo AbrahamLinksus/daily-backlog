@@ -125,7 +125,7 @@ There is one user. The PC view of the backlog is Notion itself.
   - The list is always tall enough to finish the slide, even with one task. Scrolling back up reverses everything.
   - The Crew also looks toward the tasks, leans up to 7° with the scroll speed, and blinks when scrolling stops.
   - With reduced motion on, the character stays at the top and the list stays solid.
-- **Facing the tasks:** on the right side, a character should face, lean or point left, toward the tasks. Settings, Character has a **Mirror** button for each of the owner's pictures. The choice is saved per picture and used everywhere, including the widget. In the the owner's own pack pack the fox is mirrored from the start; the other five already face the right way.
+- **Facing the tasks:** on the right side, a character should face, lean or point left, toward the tasks. Settings, Character has a **Mirror** button for each of the owner's pictures. The choice is saved per picture and used everywhere, including the widget. In the owner's own pack, one picture is mirrored.
 - **Adding a picture:** if the character touches the picture's top, left or right edge, the app says "Part of this picture is cut off" and lets the owner keep it or choose another.
 - A pack also accepts an animated GIF or WebP that the owner already has. It plays once when the state changes and while Today scrolls. With reduced motion on, only its first frame shows.
 - **Where the pictures come from:** the character pack chosen in Settings (F-12).
