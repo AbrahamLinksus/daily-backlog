@@ -1,0 +1,3251 @@
+{
+  "snapshots": {
+    "fiveOpen": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "threeDone": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "oneLeft": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": true,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "sixOpen": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 6,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000006",
+              "order": 6,
+              "title": "Charge the bike light",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Charge the bike light” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Four done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": "That's a lot for one day. Move something?",
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "gaveUp": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": "2026-12-24",
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "gaveUpYesterday": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": "2026-12-23",
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": true,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "Finish chapter 3 notes",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Finish chapter 3 notes” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "Return the library books",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Return the library books” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "Sort the recycling",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Sort the recycling” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "nothingPlanned": {
+      "version": 1,
+      "connected": true,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 0,
+          "rows": [],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "notConnected": {
+      "version": 1,
+      "connected": false,
+      "hideNames": false,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 0,
+          "rows": [],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "Water the plants",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "“Water the plants” is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "Book dentist appointment",
+              "meta": "5:30 PM",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "“Book dentist appointment” is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    },
+    "hiddenNames": {
+      "version": 1,
+      "connected": true,
+      "hideNames": true,
+      "gaveUpOn": null,
+      "art": {
+        "nothing_done": {
+          "file": null,
+          "crew": "nothing_done",
+          "mirror": false
+        },
+        "started": {
+          "file": null,
+          "crew": "started",
+          "mirror": false
+        },
+        "over_halfway": {
+          "file": null,
+          "crew": "over_halfway",
+          "mirror": false
+        },
+        "nearly_there": {
+          "file": null,
+          "crew": "nearly_there",
+          "mirror": false
+        },
+        "all_done": {
+          "file": null,
+          "crew": "all_done",
+          "mirror": false
+        },
+        "given_up": {
+          "file": null,
+          "crew": "given_up",
+          "mirror": false
+        }
+      },
+      "days": [
+        {
+          "day": "2026-12-24",
+          "dayName": "Thursday",
+          "total": 5,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "One task is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "One task is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000003",
+              "order": 3,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "One task is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000004",
+              "order": 4,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "One task is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000005",
+              "order": 5,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "One task is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "started",
+              "line": "One down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "started",
+              "line": "Two down. I barely moved.",
+              "shortLine": "I barely moved."
+            },
+            {
+              "state": "over_halfway",
+              "line": "Three done. Smooth work.",
+              "shortLine": "Smooth work."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Thursday"
+        },
+        {
+          "day": "2026-12-25",
+          "dayName": "Friday",
+          "total": 2,
+          "rows": [
+            {
+              "taskId": "00000000-0000-4000-8000-000000000001",
+              "order": 1,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": null,
+              "lateLine": "One task is still waiting."
+            },
+            {
+              "taskId": "00000000-0000-4000-8000-000000000002",
+              "order": 2,
+              "title": "",
+              "meta": "",
+              "metaHot": false,
+              "done": false,
+              "time": "17:30",
+              "lateLine": "One task is still waiting."
+            }
+          ],
+          "faces": [
+            {
+              "state": "nothing_done",
+              "line": "We have all day. Technically.",
+              "shortLine": "We have all day."
+            },
+            {
+              "state": "nearly_there",
+              "line": "One to go. Don't stop now.",
+              "shortLine": "One to go."
+            },
+            {
+              "state": "all_done",
+              "line": "All clear. Enjoy your evening.",
+              "shortLine": "All clear."
+            }
+          ],
+          "givenUp": {
+            "line": "That's enough for today.",
+            "shortLine": "That's enough for today."
+          },
+          "tooMany": null,
+          "movedLine": "Moved to Friday"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "five open tasks show the first face",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "an open task past its time names itself",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798133460000,
+        "day": "2026-12-24",
+        "time": "17:31"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "“Book dentist appointment” is still waiting.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "a task is not late in its own minute",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798133400000,
+        "day": "2026-12-24",
+        "time": "17:30"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "a tick inside the undo time keeps its place",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [
+        {
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "untilMs": 1798102805000
+        }
+      ],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": true
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "a tick after the undo time moves to the bottom",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [
+        {
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "untilMs": 1798102800000
+        }
+      ],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "undo leaves the day as it was",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "seq": 2,
+          "kind": "reopen",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "the same tick applied twice counts once",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "seq": 2,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "actions are applied by seq",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "seq": 2,
+          "kind": "reopen",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "three of five becomes four of five, nearly there",
+      "snapshot": "threeDone",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [
+        {
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "untilMs": 1798102800001
+        }
+      ],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nearly_there",
+        "line": "One to go. Don't stop now.",
+        "shortLine": "One to go.",
+        "done": 4,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": true
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "ticking the last task is all done",
+      "snapshot": "oneLeft",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000005",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "all_done",
+        "line": "All clear. Enjoy your evening.",
+        "shortLine": "All clear.",
+        "done": 5,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "tomorrow removes the row",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 4,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "moving the only open task uses the last face",
+      "snapshot": "oneLeft",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000005",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "all_done",
+        "line": "All clear. Enjoy your evening.",
+        "shortLine": "All clear.",
+        "done": 4,
+        "total": 4,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "snooze changes nothing",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "snooze",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "more than five tasks asks to move one",
+      "snapshot": "sixOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "That's a lot for one day. Move something?",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 6,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000006",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "a late task comes before the too many line",
+      "snapshot": "sixOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798135200000,
+        "day": "2026-12-24",
+        "time": "18:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "“Book dentist appointment” is still waiting.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 6,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000006",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "moving down to five drops the too many line",
+      "snapshot": "sixOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000006",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "called it a day shows given up",
+      "snapshot": "gaveUp",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798135200000,
+        "day": "2026-12-24",
+        "time": "18:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "given_up",
+        "line": "That's enough for today.",
+        "shortLine": "That's enough for today.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "called it a day ends with the date",
+      "snapshot": "gaveUpYesterday",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "finishing everything ends given up",
+      "snapshot": "gaveUp",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000902",
+          "seq": 2,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000903",
+          "seq": 3,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000003",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000904",
+          "seq": 4,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000004",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000905",
+          "seq": 5,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000005",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "all_done",
+        "line": "All clear. Enjoy your evening.",
+        "shortLine": "All clear.",
+        "done": 5,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": true,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "nothing planned",
+      "snapshot": "nothingPlanned",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "nothing_planned",
+        "openUrl": "dailybacklog://backlog",
+        "state": "nothing_done",
+        "line": "",
+        "shortLine": "",
+        "done": 0,
+        "total": 0,
+        "walkOnly": false,
+        "rows": [],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "not connected asks to finish setup",
+      "snapshot": "notConnected",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "setup",
+        "openUrl": "dailybacklog://setup",
+        "state": "nothing_done",
+        "line": "",
+        "shortLine": "",
+        "done": 0,
+        "total": 0,
+        "walkOnly": false,
+        "rows": [],
+        "movedLine": null
+      }
+    },
+    {
+      "name": "a date with no entry asks to finish setup",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1800435600000,
+        "day": "2027-01-20",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "setup",
+        "openUrl": "dailybacklog://setup",
+        "state": "nothing_done",
+        "line": "",
+        "shortLine": "",
+        "done": 0,
+        "total": 0,
+        "walkOnly": false,
+        "rows": [],
+        "movedLine": null
+      }
+    },
+    {
+      "name": "after midnight the next day is shown",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798156800000,
+        "day": "2026-12-25",
+        "time": "00:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 2,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Friday"
+      }
+    },
+    {
+      "name": "hidden names always give the walk",
+      "snapshot": "hiddenNames",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": true,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "hidden names keep the late line nameless",
+      "snapshot": "hiddenNames",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798135200000,
+        "day": "2026-12-24",
+        "time": "18:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "One task is still waiting.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": true,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "moving every task leaves nothing planned",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "edge-1",
+          "seq": 1,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-2",
+          "seq": 2,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-3",
+          "seq": 3,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000003",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-4",
+          "seq": 4,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000004",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-5",
+          "seq": 5,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000005",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "nothing_planned",
+        "openUrl": "dailybacklog://backlog",
+        "state": "nothing_done",
+        "line": "",
+        "shortLine": "",
+        "done": 0,
+        "total": 0,
+        "walkOnly": false,
+        "rows": [],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "an action for a task not on the day changes nothing",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "edge-1",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000099",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-2",
+          "seq": 2,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000098",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "the same move delivered twice removes one row",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "edge-1",
+          "seq": 1,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-2",
+          "seq": 2,
+          "kind": "tomorrow",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 4,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "only the task inside its undo time keeps its place",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "edge-1",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        },
+        {
+          "id": "edge-2",
+          "seq": 2,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [
+        {
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "untilMs": 1798102800001
+        }
+      ],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "Two down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 2,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": true
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "a ticked task is no longer late",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "edge-1",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000002",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [],
+      "now": {
+        "ms": 1798135200000,
+        "day": "2026-12-24",
+        "time": "18:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    },
+    {
+      "name": "an undo time more than five seconds ahead is ignored",
+      "snapshot": "fiveOpen",
+      "actions": [
+        {
+          "id": "00000000-0000-4000-8000-000000000901",
+          "seq": 1,
+          "kind": "complete",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "at": 1798102800000,
+          "tapDay": "2026-12-24",
+          "from": "widget"
+        }
+      ],
+      "undo": [
+        {
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "untilMs": 1798102805001
+        }
+      ],
+      "now": {
+        "ms": 1798102800000,
+        "day": "2026-12-24",
+        "time": "09:00"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "started",
+        "line": "One down. I barely moved.",
+        "shortLine": "I barely moved.",
+        "done": 1,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": true,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved to Thursday"
+      }
+    }
+  ]
+}

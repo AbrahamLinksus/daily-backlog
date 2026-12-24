@@ -1,0 +1,131 @@
+package app.dailybacklog.nativekit.store
+
+import android.database.sqlite.SQLiteDatabase
+import app.dailybacklog.nativekit.logic.ActionDecision
+import app.dailybacklog.nativekit.logic.ActionRules
+import app.dailybacklog.nativekit.logic.ActionSource
+import app.dailybacklog.nativekit.logic.Alarm
+import app.dailybacklog.nativekit.logic.AlarmRules
+import app.dailybacklog.nativekit.logic.AlarmState
+import app.dailybacklog.nativekit.logic.AlarmStyleChoice
+import app.dailybacklog.nativekit.logic.NativeState
+import app.dailybacklog.nativekit.logic.PhoneTime
+import app.dailybacklog.nativekit.logic.PublishDecision
+import app.dailybacklog.nativekit.logic.PublishPayload
+import app.dailybacklog.nativekit.logic.PublishResult
+import app.dailybacklog.nativekit.logic.RecordedAction
+import app.dailybacklog.nativekit.logic.UndoChange
+import app.dailybacklog.nativekit.logic.byWire
+
+private const val SNAPSHOT = "snapshot"
+private const val SOUNDS = "sounds"
+private const val STORE_SEQ = "store_seq"
+private const val STYLE = "style"
+
+/** A tap on a widget tick. Which [ActionKind] it means is decided with the saved undo time. */
+data class WidgetTap(
+    val id: String,
+    val taskId: String,
+    val rowDone: Boolean,
+)
+
+/** Reads the rows a rule needs, asks the rule, and writes its answer in the same transaction. */
+class NativeStore(
+    private val db: NativeDb,
+) {
+    fun actions(): List<RecordedAction> = db.write { it.actions() }
+
+    fun alarms(): List<Alarm> = db.write { it.alarms() }
+
+    fun undoTimes(): Map<String, Long> = db.write { it.undoTimes() }
+
+    fun snapshotJson(): String? = db.write { it.value(SNAPSHOT) }
+
+    fun soundsJson(): String? = db.write { it.value(SOUNDS) }
+
+    fun alarmStyle(): AlarmStyleChoice =
+        db.write { rows -> rows.value(STYLE)?.let { byWire<AlarmStyleChoice>(it) } }
+            ?: AlarmStyleChoice.ALARM_CLOCK
+
+    /** Saves a single alarm, for the test reminder. */
+    fun save(alarm: Alarm) = db.write { it.putAlarm(alarm) }
+
+    /** Marks an armed alarm shown and returns it; null if it must not ring. */
+    fun fire(alarmId: String): Alarm? =
+        db.write { rows ->
+            val alarm = rows.alarms().firstOrNull { it.plan.id == alarmId }
+            alarm
+                ?.takeIf { it.state == AlarmState.ARMED }
+                ?.let(AlarmRules::fired)
+                ?.also(rows::putAlarm)
+        }
+
+    fun publish(
+        payload: PublishPayload,
+        time: PhoneTime,
+    ): PublishDecision =
+        db.write { rows ->
+            val state =
+                NativeState(rows.actions(), rows.value(STORE_SEQ)?.toLong(), rows.alarms())
+            AlarmRules.publish(state, payload, time).also {
+                if (it.result == PublishResult.OK) rows.accept(payload, it)
+            }
+        }
+
+    /** Null: the tap only opens the app. */
+    fun widgetTap(
+        tap: WidgetTap,
+        time: PhoneTime,
+        today: String,
+    ): ActionDecision? =
+        db.write { rows ->
+            val until = rows.undoTimes()[tap.taskId]
+            ActionRules.widgetKind(tap.rowDone, until, time.nowMs)?.let { kind ->
+                val action =
+                    RecordedAction(
+                        id = tap.id,
+                        seq = 0,
+                        kind = kind,
+                        taskId = tap.taskId,
+                        at = time.nowMs,
+                        tapDay = today,
+                        from = ActionSource.WIDGET,
+                    )
+                ActionRules.widgetTap(action, rows.alarms(), time).also { rows.record(it) }
+            }
+        }
+
+    /** Null: the tap is ignored. */
+    fun notificationTap(
+        action: RecordedAction,
+        alarmId: String,
+    ): ActionDecision? =
+        db.write { rows ->
+            ActionRules.notificationTap(action, alarmId, rows.alarms())?.also { rows.record(it) }
+        }
+
+    private fun SQLiteDatabase.accept(
+        payload: PublishPayload,
+        decision: PublishDecision,
+    ) {
+        deleteActions(payload.ackActionIds)
+        replaceAlarms(decision.alarms)
+        putValue(SNAPSHOT, payload.snapshotJson)
+        putValue(SOUNDS, payload.soundsJson)
+        putValue(STORE_SEQ, payload.storeSeq.toString())
+        putValue(STYLE, payload.alarmStyle.wire)
+    }
+
+    private fun SQLiteDatabase.record(decision: ActionDecision) {
+        decision.action?.let {
+            deleteExpiredUndo(it.at)
+            insertAction(it)
+        }
+        decision.alarms.forEach(::putAlarm)
+        when (val undo = decision.undo) {
+            is UndoChange.Start -> putUndo(undo.taskId, undo.untilMs)
+            is UndoChange.Clear -> deleteUndo(undo.taskId)
+            UndoChange.None -> Unit
+        }
+    }
+}
