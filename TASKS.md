@@ -49,12 +49,12 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: frontend-coder
 - Depends on: T-02
 - Context: SPEC F-4, F-10 · LLD §13.2 (Widget drawing), §13.6 (channel names), §15 · files: res/values/*, res/drawable/ic_*, res/layout/*, res/xml/*, native/widget/ui/*, native/logic/WidgetModel.kt (read)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] `strings.xml` holds the fixed Kotlin texts named in CONVENTIONS §1 and every channel name
-  - [ ] The widget info file declares 4 × 2, resizable both ways, no timed updates
-  - [ ] `WidgetRenderer` draws a plain list with ticks and a count from a `WidgetModel`, and the module compiles
-- Result: —
+  - [x] `strings.xml` holds the fixed Kotlin texts named in CONVENTIONS §1 and every channel name
+  - [x] The widget info file declares 4 × 2, resizable both ways, no timed updates
+  - [x] `WidgetRenderer` draws a plain list with ticks and a count from a `WidgetModel`, and the module compiles
+- Result: ✅ 77 Kotlin and 367 Jest tests, review 0 major; drawing first seen in T-16 · f136e3a
 
 ### T-04 · Tone generator
 - Owner: backend-coder
