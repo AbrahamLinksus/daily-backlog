@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (7/16 tasks) |
+| Milestone | M1 · Prove it on the phone (8/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-10: register `BacklogDrain`; until then a tap is saved but starts a task that does nothing.
+- Known and accepted: a very fast double tap can remove the confirmation; a reminder due while notifications are off is not shown later; reminders show the task title even when names are hidden on the widget (SPEC F-10 covers the widget only).
 - M1 as-built sync, LLD §13.3 gets the D-32 sentence.
 - T-10: handle `ERR_BAD_PAYLOAD` (a broken publish is refused whole). The plan builder (LLD §6) must leave out past days, because clean-up depends on it.
 - No build is installed on the phone before T-07 is merged: until then a fired alarm shows nothing.

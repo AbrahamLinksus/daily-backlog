@@ -95,19 +95,19 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-03, T-06
 - Context: SPEC US-08, US-19, F-4 · LLD §4.4, §6.1, §13.1, §13.2, §13.4, §13.5 · files: native/notify/*, native/alarms/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] A fired alarm shows one notification per task with three buttons
-  - [ ] Each button saves its action first, then updates the screen, then starts the drain, with no network use
-  - [ ] If the drain cannot start, the action stays saved
-  - [ ] The app can read each reminder permission and open its Android settings page
-- Result: —
+  - [x] A fired alarm shows one notification per task with three buttons
+  - [x] Each button saves its action first, then updates the screen, then starts the drain, with no network use
+  - [x] If the drain cannot start, the action stays saved
+  - [x] The app can read each reminder permission and open its Android settings page
+- Result: ✅ 153 Kotlin tests, reviews 0 major; showing and tapping proven only on a phone in T-16 · 8a46959
 
 ### T-08 · Widget tick and undo
 - Owner: backend-coder
 - Depends on: T-07
 - Context: SPEC US-22, F-10 · LLD §7.4, §7.5, §13.1, §13.2, §13.4 · files: native/widget/*.kt, native/alarms/*, native/module/*, native/widget/ui/* (read), modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] A tick is saved at once and the widget redraws with a filled tick
   - [ ] A second tap within 5 seconds reverses it. After 5 seconds the row settles

@@ -34,6 +34,7 @@
 | D-30 | 2026-12-25 | Reading a setting | `TaskStore.setting(key)` reads one saved setting without raising `store_seq` or notifying | settings readable only inside `mutate` | T-01 |
 | D-31 | 2026-12-25 | No second ring after undo | A task or snooze reminder that has already rung and was due under 60 minutes ago is kept as held when it leaves the plan, so an undo or reopen never rings it again | ring again | T-02 |
 | D-32 | 2026-12-25 | Remembering armed alarms | `kv` also holds `armed`, the ids last handed to Android, so that alarms that left the plan can be cancelled | not stored | T-06 |
+| D-33 | 2026-12-25 | React Native in the native module | `build.gradle` names `com.facebook.react:react-android`, already in the app; no new package, no version change | none | T-07 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
