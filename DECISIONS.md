@@ -38,6 +38,7 @@
 | D-34 | 2026-12-25 | Working while the owner is away (one night) | Low and medium decisions, including approving tasks that pass every check and review, take the recommended choice and are listed for the owner. High-stakes ones wait: new packages or permissions, stored data format, security and privacy, deleting data, scope changes, keys, Notion, the phone proofs | wait for every approval | all |
 | D-35 | 2026-12-25 | Test on a virtual phone | Google emulator 37.3.10 and the plain Android 36 x86_64 image (no Play Store, no account) on the build PC. Test builds use a throwaway key and never include the owner's pack. Emulator results stand in for the owner's phone steps, so later work can go on. The owner's own phone still has to pass them before the app is relied on: battery limits, sound and touch differ there | wait for the owner's phone | T-14 to T-16 and later phone steps |
 | D-36 | 2026-12-25 | Fast double tap on the widget (under D-34, owner to confirm) | A second tap undoes a tick only once the filled tick is drawn; before that it is ignored | any second tap undoes | T-08 |
+| D-37 | 2026-12-25 | Slow or stuck sound files (under D-34, owner to confirm) | Copying a chosen sound stops after 15 seconds, says the file is not usable and keeps the old sound; at most 3 stuck files, then sounds cannot be added until the app restarts | no limit | T-09 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

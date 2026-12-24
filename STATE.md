@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (9/16 tasks) |
+| Milestone | M1 · Prove it on the phone (10/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-10/T-11: a character sound needs a published snapshot with `connected: true`, today's entry and `sounds`; otherwise the default sound plays (matters for proof P6).
+- T-57: the three minors left from T-09 (no limit on preview `prepare()`, a failed close is not logged, one test reads source text).
+- Emulator (D-35): `backlog-test`, Android 16. Start it only when no Gradle build runs, because memory is tight: `emulator -avd backlog-test -no-window -no-audio -no-snapshot -no-metrics -port 5554`; stop with `adb -s emulator-5554 emu kill`.
 - M1 as-built sync, LLD 7.4 and 13.2: D-36; a publish keeps a held reminder during the undo time; Snooze or Tomorrow on a done task only closes the reminder.
 - Known and accepted (T-08): after midnight a tick cannot be undone if the new day lacks the task; a clock set back ends the undo time early; a reminder on screen stays after a widget tick until T-10 publishes.
 - Night of 2026-12-25 (D-34): tasks approved under this rule are marked "approved under D-34" in TASKS.md. The rule ends when the owner is back; then every card goes to the owner again.

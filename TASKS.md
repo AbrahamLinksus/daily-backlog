@@ -118,19 +118,19 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-05, T-08
 - Context: SPEC US-29, F-4 · LLD §8.7 (Choose, Store, Replace), §13.1, §13.6 · files: native/sounds/*, native/logic/SoundRules.kt, native/notify/*, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, ktest/**
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] JUnit tests cover the channel choice for every state, a missing sound and the switch off
-  - [ ] A chosen file is checked in the §8.7 order and copied into the app's own folder
-  - [ ] Any sound problem posts the notification with the phone's default sound
-  - [ ] `SoundProvider` is read only and refuses callers other than the app, Android and System UI
-- Result: —
+  - [x] JUnit tests cover the channel choice for every state, a missing sound and the switch off
+  - [x] A chosen file is checked in the §8.7 order and copied into the app's own folder
+  - [x] Any sound problem posts the notification with the phone's default sound
+  - [x] `SoundProvider` is read only and refuses callers other than the app, Android and System UI
+- Result: ✅ 289 Kotlin tests, last review 0 major; real playback, channels and Do Not Disturb are proven in T-16 · approved under D-34 · 6daea76
 
 ### T-10 · From a recorded tap to the task store
 - Owner: backend-coder
 - Depends on: T-01, T-09
 - Context: SPEC US-08 · LLD §3.4, §4.1, §4.2, §4.4, §4.5, §6.2, §7.1, §15 · files: src/services/*, src/domain/alarmPlan.ts, src/domain/widgetSnapshot.ts, src/adapters/native/*, src/adapters/files/*, src/app/*, index.ts, tests/services/*, tests/fakes/*, tests/domain/alarmPlan.test.ts
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Each recorded action changes the stored task once, even when replayed after a crash
   - [ ] A publish refused with `newer_actions` drains again, 3 times at most
@@ -910,6 +910,7 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Acceptance criteria:
   - [ ] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
   - [ ] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
+  - [ ] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
   - [ ] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
   - [ ] A changed picture or sound is published to the widget and notifications
 - Result: —
