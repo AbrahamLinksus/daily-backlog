@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Crew's tones are opened by name (LLD 8.7, 13.6), so the release build must not remove them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/crew_*" />

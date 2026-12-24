@@ -1,0 +1,113 @@
+{
+  "nothing_done": [
+    {
+      "start": 0,
+      "length": 0.7,
+      "from": 196,
+      "to": 196,
+      "wave": "triangle",
+      "loudness": 1,
+      "fade": 0.3
+    }
+  ],
+  "started": [
+    {
+      "start": 0,
+      "length": 0.12,
+      "from": 233,
+      "to": 233,
+      "wave": "triangle",
+      "loudness": 1,
+      "fade": 0.05
+    },
+    {
+      "start": 0.28,
+      "length": 0.12,
+      "from": 233,
+      "to": 233,
+      "wave": "triangle",
+      "loudness": 1,
+      "fade": 0.05
+    }
+  ],
+  "over_halfway": [
+    {
+      "start": 0,
+      "length": 0.25,
+      "from": 294,
+      "to": 294,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.08
+    },
+    {
+      "start": 0.25,
+      "length": 0.25,
+      "from": 262,
+      "to": 262,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.08
+    }
+  ],
+  "nearly_there": [
+    {
+      "start": 0,
+      "length": 0.15,
+      "from": 311,
+      "to": 311,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.05
+    },
+    {
+      "start": 0.15,
+      "length": 0.15,
+      "from": 349,
+      "to": 349,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.05
+    },
+    {
+      "start": 0.3,
+      "length": 0.15,
+      "from": 311,
+      "to": 311,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.05
+    }
+  ],
+  "all_done": [
+    {
+      "start": 0,
+      "length": 0.9,
+      "from": 262,
+      "to": 262,
+      "wave": "sine",
+      "loudness": 1,
+      "fade": 0.4
+    },
+    {
+      "start": 0,
+      "length": 0.9,
+      "from": 392,
+      "to": 392,
+      "wave": "sine",
+      "loudness": 0.8,
+      "fade": 0.4
+    }
+  ],
+  "given_up": [
+    {
+      "start": 0,
+      "length": 0.9,
+      "from": 220,
+      "to": 165,
+      "wave": "triangle",
+      "loudness": 1,
+      "fade": 0.3
+    }
+  ]
+}
