@@ -125,7 +125,7 @@ There is one user. The PC view of the backlog is Notion itself.
   - The list is always tall enough to finish the slide, even with one task. Scrolling back up reverses everything.
   - The Crew also looks toward the tasks, leans up to 7° with the scroll speed, and blinks when scrolling stops.
   - With reduced motion on, the character stays at the top and the list stays solid.
-- **Facing the tasks:** on the right side, a character should face, lean or point left, toward the tasks. Settings, Character has a **Mirror** button for each of the owner's pictures. The choice is saved per picture and used everywhere, including the widget. In the Zootopia mix pack the fox is mirrored from the start; the other five already face the right way.
+- **Facing the tasks:** on the right side, a character should face, lean or point left, toward the tasks. Settings, Character has a **Mirror** button for each of the owner's pictures. The choice is saved per picture and used everywhere, including the widget. In the the owner's own pack pack the fox is mirrored from the start; the other five already face the right way.
 - **Adding a picture:** if the character touches the picture's top, left or right edge, the app says "Part of this picture is cut off" and lets the owner keep it or choose another.
 - A pack also accepts an animated GIF or WebP that the owner already has. It plays once when the state changes and while Today scrolls. With reduced motion on, only its first frame shows.
 - **Where the pictures come from:** the character pack chosen in Settings (F-12).
@@ -202,7 +202,7 @@ A pack is a name and up to six pictures, one for each state in F-6.
 | Pack | Where it comes from |
 |---|---|
 | The Crew | Built in. Can't be changed or deleted |
-| Zootopia mix | The owner's six pictures: sloth, possum, fox, rabbit, yak, and the Peanuts dog for "given up". Included in the owner's own build and selected on first start |
+| The owner's own pack | Six pictures the owner supplied. Included in the owner's own build and selected on first start |
 | Later packs | Imported or made in the app |
 
 1. **Switch:** Settings, Character lists every pack with three of its pictures. One tap switches Today, the widget and the notification picture.
@@ -210,12 +210,12 @@ A pack is a name and up to six pictures, one for each state in F-6.
 3. **Make a pack:** starts empty, using The Crew until pictures are added. Each state has Add or Change, and Mirror. The name can be edited, 30 characters at most.
 4. **Save pack as a file:** writes the same format, to keep a copy or move it to another phone.
 5. **Delete pack:** asks first, then switches to The Crew. The Crew has no Delete.
-- **Pack file format:** one JSON file, for example `{"format": 1, "name": "Zootopia mix", "states": {"over_halfway": {"image": "data:image/webp;base64,…", "mirror": true}}}`. States: `nothing_done`, `started`, `over_halfway`, `nearly_there`, `all_done`, `given_up`. Images: PNG, WebP, JPEG or GIF, inside the file. No web links, so a pack never needs the internet.
+- **Pack file format:** one JSON file, for example `{"format": 1, "name": "My pack", "states": {"over_halfway": {"image": "data:image/webp;base64,…", "mirror": true}}}`. States: `nothing_done`, `started`, `over_halfway`, `nearly_there`, `all_done`, `given_up`. Images: PNG, WebP, JPEG or GIF, inside the file. No web links, so a pack never needs the internet.
 - **Included packs:** at build time, every `.pack.json` in `character-pack/` is put in the app. The folder is not in the repo, so the build must run on the owner's PC. If the folder is missing, the build still works with The Crew only, and the pack can be imported on the phone. A pack added to the folder later is added at the next update; packs already on the phone, and the owner's changes to them, are kept.
-- **Personal files:** the pictures in Zootopia mix belong to their studios and are for the owner's own phone. Packs are never committed, uploaded to a build service, published, or added to Notion. An app file that contains the pack is not shared with anyone.
+- **Personal files:** the pictures in the owner's own pack are for the owner's own phone. Packs are never committed, uploaded to a build service, published, or added to Notion. An app file that contains the pack is not shared with anyone.
 - Errors / edge cases:
   - Not a pack, damaged, no pictures, or over 40 MB: "That file isn't a character pack". Nothing changes.
-  - Same name as another pack: it becomes "Zootopia mix 2".
+  - Same name as another pack: it becomes "My pack 2".
   - A picture without a see-through background works, but shows as a rectangle. The app says so and offers to choose another.
 
 ## 5. Inputs and outputs (concrete examples)
