@@ -15,7 +15,16 @@ android {
   }
 }
 
+// The tests read these JSON files, so changing one must rerun them.
+tasks.withType(Test).configureEach {
+  inputs.dir("${projectDir}/../../../tests/fixtures/shared")
+    .withPropertyName('sharedFixtures')
+    .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
+  // React Native itself, already in the app: DrainService is its HeadlessJsTaskService.
+  implementation 'com.facebook.react:react-android'
   testImplementation 'junit:junit:4.13.2'
   testImplementation 'org.json:json:20261213'
 }

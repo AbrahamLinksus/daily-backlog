@@ -16,6 +16,16 @@
             android:name="app.dailybacklog.nativekit.alarms.AlarmReceiver"
             android:exported="false" />
 
+        <!-- The three buttons of a reminder. -->
+        <receiver
+            android:name="app.dailybacklog.nativekit.notify.ActionReceiver"
+            android:exported="false" />
+
+        <!-- Runs the JavaScript task that applies a recorded tap. -->
+        <service
+            android:name="app.dailybacklog.nativekit.module.DrainService"
+            android:exported="false" />
+
         <!-- Only Android itself sends these, and it reaches receivers that are not exported. -->
         <receiver
             android:name="app.dailybacklog.nativekit.alarms.SystemEventReceiver"

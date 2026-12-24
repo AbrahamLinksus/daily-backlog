@@ -56,7 +56,7 @@ class AlarmRulesTest {
 
     @Test
     fun knownShownAlarmStaysShownAndDoesNotRingAgain() {
-        val old = Alarm(plan("a", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+        val old = rangAlarm(plan("a", due = NOON - MINUTE))
 
         val result = only(publish(payload(listOf(plan("a", due = NOON + MINUTE))), listOf(old)))
 
@@ -107,7 +107,7 @@ class AlarmRulesTest {
 
     @Test
     fun removedShownAlarmHasItsNotificationCancelled() {
-        val old = Alarm(plan("a"), AlarmState.SHOWN, rung = true)
+        val old = rangAlarm(plan("a"))
 
         val decision = publish(payload(), listOf(old))
 
@@ -125,8 +125,8 @@ class AlarmRulesTest {
 
     @Test
     fun notificationStaysWhileAnotherShownAlarmUsesItsTag() {
-        val first = Alarm(plan("a"), AlarmState.SHOWN, rung = true)
-        val snoozed = Alarm(plan("b"), AlarmState.SHOWN, rung = true)
+        val first = rangAlarm(plan("a"))
+        val snoozed = rangAlarm(plan("b"))
 
         val decision = publish(payload(listOf(snoozed.plan)), listOf(first, snoozed))
 
@@ -143,7 +143,7 @@ class AlarmRulesTest {
     @Test
     fun nearestGivesTheFiftyEarliestArmedAlarms() {
         val armed = (60 downTo 1).map { Alarm(plan("$it", due = NOON + it), AlarmState.ARMED) }
-        val shown = Alarm(plan("shown", due = NOON), AlarmState.SHOWN, rung = true)
+        val shown = rangAlarm(plan("shown", due = NOON))
 
         val nearest = AlarmRules.nearest(armed + shown, AT_NOON.zone)
 
@@ -161,8 +161,8 @@ class AlarmRulesTest {
 
     @Test
     fun notificationLeavesWhenItsOwnAlarmDoesEvenIfAnOlderOneStays() {
-        val first = Alarm(plan("a", due = NOON - 2 * MINUTE), AlarmState.SHOWN, rung = true)
-        val onScreen = Alarm(plan("b", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+        val first = rangAlarm(plan("a", due = NOON - 2 * MINUTE))
+        val onScreen = rangAlarm(plan("b", due = NOON - MINUTE))
 
         val decision = publish(payload(listOf(first.plan)), listOf(first, onScreen))
 
@@ -171,7 +171,7 @@ class AlarmRulesTest {
 
     @Test
     fun anAlarmThatNeverRangDoesNotProtectANotification() {
-        val onScreen = Alarm(plan("a", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+        val onScreen = rangAlarm(plan("a", due = NOON - MINUTE))
         val held = Alarm(plan("b", due = NOON + MINUTE), AlarmState.HELD)
 
         assertEquals(setOf(TASK), publish(payload(), listOf(onScreen, held)).cancelTags)
@@ -181,7 +181,7 @@ class AlarmRulesTest {
     fun aRungAlarmThatComesBackWithinTheHourStaysQuiet() {
         listOf(AlarmKind.TASK, AlarmKind.SNOOZE).forEach {
             val rung =
-                Alarm(plan("a", due = NOON - MINUTE, kind = it), AlarmState.SHOWN, rung = true)
+                rangAlarm(plan("a", due = NOON - MINUTE, kind = it))
 
             val dropped = publish(payload(), listOf(rung)).alarms
             val back = only(publish(payload(listOf(rung.plan)), dropped))
@@ -192,13 +192,33 @@ class AlarmRulesTest {
 
     @Test
     fun aDroppedRungAlarmIsCleanedUpAfterTheHour() {
-        val recent = Alarm(plan("a", due = NOON - 60 * MINUTE + 1), AlarmState.SHOWN, rung = true)
+        val recent = rangAlarm(plan("a", due = NOON - 60 * MINUTE + 1))
         val old = Alarm(plan("b", due = NOON - 60 * MINUTE), AlarmState.HELD, rung = true)
         val summary =
-            Alarm(plan("c", due = NOON, kind = AlarmKind.MORNING), AlarmState.SHOWN, rung = true)
+            rangAlarm(plan("c", due = NOON, kind = AlarmKind.MORNING))
 
         val kept = publish(payload(), listOf(recent, old, summary)).alarms
 
         assertEquals(listOf(AlarmRules.hold(recent)), kept)
+    }
+
+    @Test
+    fun theNotificationOfAnEarlierTimeThatRangLaterLeavesWithItsAlarm() {
+        val first = rangAlarm(plan("a", due = NOON - MINUTE), rungAt = NOON - MINUTE)
+        val moved = rangAlarm(plan("b", due = NOON - 30 * MINUTE), rungAt = NOON)
+
+        val decision = publish(payload(), listOf(AlarmRules.hold(first), moved))
+
+        assertEquals(setOf(TASK), decision.cancelTags)
+    }
+
+    @Test
+    fun aSilentlyPassedAlarmDoesNotProtectAnOlderNotification() {
+        val snoozed = rangAlarm(plan("a", due = NOON - 2 * MINUTE))
+        val silent = Alarm(plan("b", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+
+        val decision = publish(payload(listOf(silent.plan)), listOf(snoozed, silent))
+
+        assertEquals(setOf(TASK), decision.cancelTags)
     }
 }

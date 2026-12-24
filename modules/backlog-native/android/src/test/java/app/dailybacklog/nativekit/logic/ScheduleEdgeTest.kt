@@ -70,7 +70,8 @@ class ScheduleEdgeTest {
             assertEquals(minOf(50, 60 - rang.size), armed.size)
             val next = armedIds(schedule).first()
             rang += next
-            stored = stored.map { if (it.plan.id == next) AlarmRules.fired(it) else it }
+            stored =
+                stored.map { if (it.plan.id == next) AlarmRules.fired(it, NOON) else it }
         }
 
         assertEquals((1..60).map { "$it" }.toSet(), rang.toSet())
@@ -144,7 +145,9 @@ class ScheduleEdgeTest {
     fun aClockSetBackNeverRingsAShownAlarmAgain() {
         val plans = listOf(plan("rang", due = NOON - MINUTE), plan("ahead", due = NOON + MINUTE))
         val stored =
-            publish(plans).alarms.map { if (it.plan.id == "rang") AlarmRules.fired(it) else it }
+            publish(plans).alarms.map {
+                if (it.plan.id == "rang") AlarmRules.fired(it, NOON) else it
+            }
         val earlier = PhoneTime(NOON - 3 * HOUR, AT_NOON.zone)
 
         val schedule = ScheduleRules.schedule(stored, setOf("ahead"), earlier)
@@ -160,7 +163,8 @@ class ScheduleEdgeTest {
         val later = PhoneTime(NOON + 26 * HOUR, AT_NOON.zone)
         val due = ScheduleRules.schedule(stored, setOf("a"), later)
 
-        val after = ScheduleRules.schedule(due.arm.map(AlarmRules::fired), setOf("a"), later)
+        val rung = due.arm.map { AlarmRules.fired(it, later.nowMs) }
+        val after = ScheduleRules.schedule(rung, setOf("a"), later)
 
         assertEquals(listOf("a"), armedIds(due))
         assertEquals(emptyList<Alarm>(), after.arm)

@@ -42,7 +42,7 @@ object ScheduleRules {
         val late = time.nowMs - alarm.plan.due.triggerAt(time.zone)
         val tooOld = late > AlarmRules.LATE_LIMIT_MS && isOfPastDay(alarm.plan, time)
         val rings = alarm.state == AlarmState.ARMED && late >= 0 && !tooOld
-        return if (rings) AlarmRules.fired(alarm) else null
+        return if (rings) AlarmRules.fired(alarm, time.nowMs) else null
     }
 
     /** A morning or evening summary belongs to its own day. */

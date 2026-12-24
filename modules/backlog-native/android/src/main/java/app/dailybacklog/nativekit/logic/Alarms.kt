@@ -62,12 +62,14 @@ data class AlarmPlan(
 
 /**
  * A planned alarm and what happened to it. [rung] records that it was already shown (or passed
- * silently), so a held alarm that comes back does not ring a second time.
+ * silently), so a held alarm that comes back does not ring a second time. [rungAt] is when it
+ * really rang, null if it never did: only such an alarm can have a notification on screen.
  */
 data class Alarm(
     val plan: AlarmPlan,
     val state: AlarmState,
     val rung: Boolean = false,
+    val rungAt: Long? = null,
 )
 
 data class PhoneTime(

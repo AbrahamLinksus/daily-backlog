@@ -39,13 +39,16 @@ object AlarmRules {
         val known = state.alarms.associateBy { it.plan.id }
         val planned = payload.alarms.map { replace(known[it.id], it, payload.quietPast, time) }
         val alarms = planned + pendingTests(state.alarms, planned)
-        val cancel = cancelTags(state.alarms, alarms, time.zone)
+        val cancel = cancelTags(state.alarms, alarms)
         val remembered = recentlyRung(state.alarms, alarms, time)
         return PublishDecision(PublishResult.OK, alarms + remembered, cancel)
     }
 
     /** The alarm has just rung. */
-    fun fired(alarm: Alarm): Alarm = alarm.copy(state = AlarmState.SHOWN, rung = true)
+    fun fired(
+        alarm: Alarm,
+        atMs: Long,
+    ): Alarm = alarm.copy(state = AlarmState.SHOWN, rung = true, rungAt = atMs)
 
     fun hold(alarm: Alarm): Alarm = alarm.copy(state = AlarmState.HELD)
 
@@ -91,7 +94,8 @@ object AlarmRules {
     ): Alarm =
         when {
             old == null -> fresh(plan, quietPast, time)
-            old.state == AlarmState.SHOWN || old.rung -> Alarm(plan, AlarmState.SHOWN, rung = true)
+            old.state == AlarmState.SHOWN || old.rung ->
+                Alarm(plan, AlarmState.SHOWN, rung = true, rungAt = old.rungAt)
             old.state == AlarmState.ARMED && old.plan.due == plan.due -> Alarm(plan, AlarmState.ARMED)
             else -> fresh(plan, quietPast, time)
         }
@@ -129,20 +133,18 @@ object AlarmRules {
     }
 
     /**
-     * A tag's notification belongs to the alarm that rang with the latest due time (a planned one
-     * if two tie). It is removed only if that alarm is still shown and has left the plan; a
-     * tapped one is held, so its confirmation stays.
+     * A tag's notification belongs to the alarm that rang last (a planned one if two tie). It is
+     * removed only if that alarm is still shown and has left the plan; a tapped one is held, so
+     * its confirmation stays.
      */
     private fun cancelTags(
         old: List<Alarm>,
         planned: List<Alarm>,
-        zone: ZoneId,
     ): Set<String> {
         val ids = planned.map { it.plan.id }.toSet()
-        val latest =
-            compareBy<Alarm> { it.plan.due.triggerAt(zone) }.thenBy { it.plan.id in ids }
+        val latest = compareBy<Alarm> { it.rungAt }.thenBy { it.plan.id in ids }
         return old
-            .filter { it.rung }
+            .filter { it.rungAt != null }
             .groupBy { it.plan.notificationTag }
             .filterValues { alarms ->
                 val onScreen = alarms.maxWith(latest)

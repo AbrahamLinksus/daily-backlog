@@ -6,7 +6,7 @@ import org.junit.Test
 
 /** Repeated, out of order and calendar edge taps (docs/LLD.md sections 7.4, 13.2). */
 class TapEdgeTest {
-    private val shown = Alarm(plan("tapped", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+    private val shown = rangAlarm(plan("tapped", due = NOON - MINUTE))
 
     private fun merged(
         alarms: List<Alarm>,

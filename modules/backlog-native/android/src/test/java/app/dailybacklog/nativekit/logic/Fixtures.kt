@@ -48,3 +48,9 @@ fun action(
     taskId: String = TASK,
     at: Long = NOON,
 ) = RecordedAction("action-$seq", seq, kind, taskId, at, "2026-12-24", ActionSource.NOTIFICATION)
+
+/** An alarm that rang and is on screen. */
+fun rangAlarm(
+    plan: AlarmPlan,
+    rungAt: Long = plan.due.triggerAt(ZoneOffset.UTC),
+) = Alarm(plan, AlarmState.SHOWN, rung = true, rungAt = rungAt)

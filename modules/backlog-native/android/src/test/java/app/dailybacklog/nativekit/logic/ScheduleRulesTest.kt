@@ -55,7 +55,7 @@ class ScheduleRulesTest {
         val inTime = PhoneTime(midnight + 55 * MINUTE, AT_NOON.zone)
         val tooLate = PhoneTime(midnight + 55 * MINUTE + 1, AT_NOON.zone)
 
-        assertEquals(AlarmRules.fired(evening), ScheduleRules.ring(evening, inTime))
+        assertEquals(AlarmRules.fired(evening, inTime.nowMs), ScheduleRules.ring(evening, inTime))
         assertEquals(null, ScheduleRules.ring(evening, tooLate))
     }
 
@@ -65,7 +65,7 @@ class ScheduleRulesTest {
         val task = Alarm(plan("task", due = NOON - DAY), AlarmState.ARMED)
 
         listOf(today, task).forEach {
-            assertEquals(AlarmRules.fired(it), ScheduleRules.ring(it, AT_NOON))
+            assertEquals(AlarmRules.fired(it, NOON), ScheduleRules.ring(it, AT_NOON))
         }
     }
 

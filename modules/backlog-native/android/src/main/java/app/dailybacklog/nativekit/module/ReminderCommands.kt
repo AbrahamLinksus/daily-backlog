@@ -6,6 +6,7 @@ import app.dailybacklog.nativekit.alarms.AlarmScheduler
 import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.alarms.phoneTime
 import app.dailybacklog.nativekit.logic.BridgeJson
+import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.logic.PayloadException
 import app.dailybacklog.nativekit.logic.PublishResult
 import app.dailybacklog.nativekit.logic.ScheduleRules
@@ -23,6 +24,15 @@ internal class BadPayloadException(
     reason: String?,
 ) : CodedException("ERR_BAD_PAYLOAD", reason, null)
 
+/** Reads what TypeScript sent, and turns an unreadable value into the module's error. */
+internal fun <T> accepted(read: () -> T): T =
+    try {
+        read()
+    } catch (error: PayloadException) {
+        Log.e(TAG, "payload refused")
+        throw BadPayloadException(error.message)
+    }
+
 /** What TypeScript asks of the reminders: each takes and gives JSON text. */
 internal class ReminderCommands(
     private val store: NativeStore,
@@ -34,11 +44,13 @@ internal class ReminderCommands(
     /** Saves in one transaction, then changes what is on the phone. */
     fun publish(json: String): String {
         val payload = accepted { BridgeJson.readPublish(json) }
-        val decision = store.publish(payload, phoneTime())
-        if (decision.result == PublishResult.OK) {
-            notices.cancel(decision.cancelTags)
-            scheduler.reschedule()
-        }
+        val decision =
+            NoticeLock.hold {
+                store.publish(payload, phoneTime()).also {
+                    if (it.result == PublishResult.OK) notices.cancel(it.cancelTags)
+                }
+            }
+        if (decision.result == PublishResult.OK) scheduler.reschedule()
         return BridgeJson.writeResult(decision.result)
     }
 
@@ -47,14 +59,6 @@ internal class ReminderCommands(
         store.save(ScheduleRules.testAlarm(plan))
         scheduler.reschedule()
     }
-
-    private fun <T> accepted(read: () -> T): T =
-        try {
-            read()
-        } catch (error: PayloadException) {
-            Log.e(TAG, "payload refused")
-            throw BadPayloadException(error.message)
-        }
 
     companion object {
         fun of(context: Context): ReminderCommands =

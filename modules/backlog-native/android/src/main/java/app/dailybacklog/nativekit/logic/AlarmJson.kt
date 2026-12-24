@@ -20,7 +20,10 @@ object AlarmJson {
             taskTime = json.stringOrNull("taskTime")?.also(::requireClock),
         )
 
-    fun write(alarm: Alarm): String = writePlan(alarm.plan).put("rung", alarm.rung).toString()
+    fun write(alarm: Alarm): String = writePlan(alarm.plan)
+            .put("rung", alarm.rung)
+            .put("rungAt", alarm.rungAt ?: JSONObject.NULL)
+            .toString()
 
     fun read(
         text: String,
@@ -28,7 +31,8 @@ object AlarmJson {
     ): Alarm =
         reading {
             val json = JSONObject(text)
-            Alarm(readPlan(json), state, json.getBoolean("rung"))
+            val rungAt = if (json.isNull("rungAt")) null else json.getLong("rungAt")
+            Alarm(readPlan(json), state, json.getBoolean("rung"), rungAt)
         }
 
     /** Null for a row that cannot be read, so that one bad row never blocks the others. */

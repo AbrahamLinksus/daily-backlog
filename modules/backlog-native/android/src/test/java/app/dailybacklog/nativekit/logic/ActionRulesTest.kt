@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ActionRulesTest {
-    private val rung = Alarm(plan("tapped", due = NOON - MINUTE), AlarmState.SHOWN, rung = true)
+    private val rung = rangAlarm(plan("tapped", due = NOON - MINUTE))
     private val waiting = Alarm(plan("waiting"), AlarmState.ARMED)
     private val other = Alarm(plan("other", taskId = OTHER), AlarmState.ARMED)
     private val all = listOf(rung, waiting, other)
@@ -75,7 +75,7 @@ class ActionRulesTest {
 
     @Test
     fun aTestReminderOnlyCloses() {
-        val test = Alarm(plan("test", taskId = null), AlarmState.SHOWN, rung = true)
+        val test = rangAlarm(plan("test", taskId = null))
 
         val decision = tap(ActionKind.COMPLETE, listOf(test), "test")
 

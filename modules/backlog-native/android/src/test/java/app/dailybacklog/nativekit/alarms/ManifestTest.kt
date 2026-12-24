@@ -47,14 +47,20 @@ class ManifestTest {
     }
 
     @Test
-    fun bothReceiversExistAndAreNotExported() {
-        val receivers = elements("receiver")
+    fun theReceiversAndTheServiceExistAndAreNotExported() {
+        val components = elements("receiver") + elements("service")
+        val kit = PACKAGE.removeSuffix(".alarms")
 
         assertEquals(
-            listOf("$PACKAGE.AlarmReceiver", "$PACKAGE.SystemEventReceiver"),
-            receivers.map { it.name() },
+            listOf(
+                "$PACKAGE.AlarmReceiver",
+                "$kit.notify.ActionReceiver",
+                "$PACKAGE.SystemEventReceiver",
+                "$kit.module.DrainService",
+            ),
+            components.map { it.name() },
         )
-        receivers.forEach {
+        components.forEach {
             assertEquals(it.name(), "false", it.getAttribute("android:exported"))
             Class.forName(it.name(), false, javaClass.classLoader)
         }

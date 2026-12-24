@@ -26,7 +26,7 @@ private fun publish(
 class PublishEdgeTest {
     @Test
     fun newerActionsAreReportedBeforeAnOlderStoreAndNothingChanges() {
-        val old = Alarm(plan("a"), AlarmState.SHOWN, rung = true)
+        val old = rangAlarm(plan("a"))
 
         val decision =
             publish(payload(storeSeq = 1), listOf(old), listOf(action(ActionKind.COMPLETE, 1)))
@@ -36,7 +36,7 @@ class PublishEdgeTest {
 
     @Test
     fun anOlderStoreChangesNothing() {
-        val old = Alarm(plan("a"), AlarmState.SHOWN, rung = true)
+        val old = rangAlarm(plan("a"))
 
         val decision = publish(payload(storeSeq = 4), listOf(old))
 
@@ -54,7 +54,7 @@ class PublishEdgeTest {
 
     @Test
     fun theSamePublishTwiceGivesTheSameAlarmsAndCancelsOnce() {
-        val gone = Alarm(plan("gone", taskId = OTHER), AlarmState.SHOWN, rung = true)
+        val gone = rangAlarm(plan("gone", taskId = OTHER))
         val next = payload(listOf(plan("a"), plan("late", due = NOON - 2 * HOUR)))
 
         val first = publish(next, listOf(gone))
@@ -126,7 +126,7 @@ class PublishEdgeTest {
     @Test
     fun aShownTestReminderCanStillBeClosedAfterAPublish() {
         val test =
-            Alarm(plan("test", taskId = null, kind = AlarmKind.TEST), AlarmState.SHOWN, rung = true)
+            rangAlarm(plan("test", taskId = null, kind = AlarmKind.TEST))
 
         val published = publish(payload(), listOf(test))
         val tap =
@@ -141,7 +141,7 @@ class PublishEdgeTest {
     @Test
     fun aShownTestReminderStaysQuietAndLeavesOnceClosed() {
         val test =
-            Alarm(plan("test", taskId = null, kind = AlarmKind.TEST), AlarmState.SHOWN, rung = true)
+            rangAlarm(plan("test", taskId = null, kind = AlarmKind.TEST))
 
         val kept = publish(payload(), listOf(test)).alarms
         val closed =

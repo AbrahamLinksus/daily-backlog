@@ -37,6 +37,15 @@ object BridgeJson {
             .put("result", result.wire)
             .toString()
 
+    fun writeStatus(status: ReminderStatus): String =
+        JSONObject()
+            .put("version", PayloadVersion.CURRENT)
+            .put("notifications", status.notifications)
+            .put("channelOn", status.channelOn)
+            .put("exactAlarms", status.exactAlarms)
+            .put("batteryUnrestricted", status.batteryUnrestricted)
+            .toString()
+
     /** [seq] is the highest one in [actions], 0 when there is none. */
     fun writeActions(actions: List<RecordedAction>): String {
         val list = JSONArray()
