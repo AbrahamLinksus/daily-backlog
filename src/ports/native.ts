@@ -88,6 +88,16 @@ export interface ImportedPack {
   soundsDropped: number;
 }
 
+/**
+ * What goes into a pack file; a domain `Pack` is one. Each `file` is a stored picture or sound,
+ * relative to the app's private folder.
+ */
+export interface PackManifest {
+  name: string;
+  pictures: Partial<Record<CharacterState, { file: string; mirror: boolean }>>;
+  sounds: Partial<Record<CharacterState, { file: string }>>;
+}
+
 export interface PictureTools {
   /** Rejects with `PictureRejectedError`. */
   inspect(uri: string): Promise<PictureReport>;
@@ -98,6 +108,11 @@ export interface PictureTools {
    * `includedPacks`. Rejects with `NotAPackError`, and leaves nothing behind.
    */
   importPack(uri: string, folder: string): Promise<ImportedPack>;
+  /**
+   * Writes the pack as `fileName` into the chosen folder `folderUri`, without replacing a file
+   * there. Rejects if it cannot, and leaves no file that looks like a whole pack.
+   */
+  exportPack(manifest: PackManifest, folderUri: string, fileName: string): Promise<void>;
   /** The names of the pack files that came with the app. */
   includedPacks(): Promise<string[]>;
 }

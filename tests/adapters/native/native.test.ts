@@ -25,6 +25,7 @@ const native: NativeModuleApi = {
   inspectPicture: reply('inspect'),
   savePicture: (_uri, _folder, name) => reply('picture')(name),
   importPack: (_uri, folder) => reply('pack')(folder),
+  exportPack: async (manifest) => void sent.push(manifest),
   includedPacks: reply('included'),
   pickDate: reply('day'),
   pickTime: reply('time'),

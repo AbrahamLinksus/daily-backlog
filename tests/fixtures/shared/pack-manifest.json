@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "Shapes",
+  "pictures": {
+    "started": {
+      "file": "packs/00000000-0000-4000-8000-000000000001/started.webp",
+      "mirror": true
+    }
+  },
+  "sounds": {
+    "all_done": {
+      "file": "packs/00000000-0000-4000-8000-000000000001/sounds/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav"
+    }
+  }
+}

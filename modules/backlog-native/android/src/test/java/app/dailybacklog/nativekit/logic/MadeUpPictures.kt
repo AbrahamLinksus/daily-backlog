@@ -49,15 +49,23 @@ internal fun dataUrl(
     type: String = "image/png",
 ): String = "data:$type;base64,${Base64.getEncoder().encodeToString(bytes)}"
 
+/** Where a made-up picture's size is: in a WebP, at the start of its image chunk. */
+private fun sizeAt(bytes: ByteArray): Int? {
+    val text = String(bytes, Charsets.ISO_8859_1)
+    if (!text.startsWith("RIFF")) return 32
+    return text.indexOf("VP8L").takeIf { it >= 0 }?.plus(8)
+}
+
 /** Writes what it was asked to draw, so that a test can read it back. */
 internal class MadeUpCodec : PictureCodec {
     val samples = mutableListOf<Int>()
 
     override fun bounds(file: File): PictureSize? {
         val bytes = file.readBytes()
-        if (bytes.size < 40) return null
+        val start = sizeAt(bytes) ?: return null
+        if (bytes.size < start + 8) return null
         fun number(at: Int) = (at until at + 4).fold(0) { sum, i -> sum * 256 + (bytes[i].toInt() and 0xFF) }
-        return PictureSize(number(32), number(36))
+        return PictureSize(number(start), number(start + 4))
     }
 
     override fun decode(
@@ -67,7 +75,8 @@ internal class MadeUpCodec : PictureCodec {
         samples += sample
         val size = bounds(file) ?: return null
         val bytes = file.readBytes()
-        if (bytes.size - 40 < size.width * size.height) return null
+        val alphaAt = requireNotNull(sizeAt(bytes)) + 8
+        if (bytes.size - alphaAt < size.width * size.height) return null
         return object : Raster {
             override val width = size.width / sample
             override val height = size.height / sample
@@ -77,7 +86,7 @@ internal class MadeUpCodec : PictureCodec {
                 row: IntArray,
             ) {
                 for (x in 0 until width) {
-                    val alpha = bytes[40 + y * sample * size.width + x * sample].toInt() and 0xFF
+                    val alpha = bytes[alphaAt + y * sample * size.width + x * sample].toInt() and 0xFF
                     row[x] = alpha shl 24
                 }
             }

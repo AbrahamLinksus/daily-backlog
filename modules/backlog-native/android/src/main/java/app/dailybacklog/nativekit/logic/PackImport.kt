@@ -84,7 +84,7 @@ class PackImport(
         val file = staged.image ?: return null
         val saved =
             try {
-                pictures.save(file, folder, state.wire)
+                pictures.save(file, folder, state.wire, fromPack = true)
             } catch (error: PictureRejectedException) {
                 throw PackRefusedException("bad picture", error)
             }
