@@ -76,6 +76,7 @@
 | D-72 | 2026-12-25 | A reminder update that never answers is not retried until the app restarts, and a just-passed new time may ring once if the app is killed before the update | A time limit on every update | Rare, no data lost, as LLD 4.4 says; looked at again if the emulator shows it | T-58 |
 | D-73 | 2026-12-25 | The "not up to date" line is a thin strip above the tabs, shown after 2 seconds behind; drawing chosen by the orchestrator | Wait for the owner to see the drawing (D-65) | D-68; the owner sees the drawing at the end and can change it | T-89 |
 | D-74 | 2026-12-25 | Three additions to LLD 5.1: `NotionApi.skewMs()`, `NotionApi.cancelWaits()`, and `getPage().row` may be null for a moved page | Keep the contract as written | Needed for the conflict rules, for disconnecting and for moved pages | T-45 |
+| D-75 | 2026-12-25 | Plan tomorrow lists the 8 most pressing backlog tasks, as in the prototype; a full tomorrow warns and still adds; "Another day" from the review starts with no day | List the whole backlog (SPEC F-5 wording) | A short list suits the evening; the owner is told and can change it | T-62 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

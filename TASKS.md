@@ -816,14 +816,14 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: frontend-coder
 - Depends on: T-59, T-89
 - Context: SPEC US-11, F-5 · LLD §4.1, §9.1, §9.5 · files: src/ui/sheets/{ReviewSheet,PlanSheet}.tsx, src/ui/sheets/review/*, src/ui/today/*, tests/ui/sheets/{ReviewSheet,PlanSheet}.test.tsx, tests/ui/today/*, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Each unfinished task offers tomorrow, Another day, Back to backlog, done and Delete
-  - [ ] Closing halfway keeps the choices already made
-  - [ ] Then backlog tasks can be tapped into tomorrow. With nothing unfinished it goes straight there
-  - [ ] Opened after midnight from the notification, it does not offer the new day's tasks, and headings name the day
-  - [ ] Today has the Review the day button
-- Result: —
+  - [x] Each unfinished task offers tomorrow, Another day, Back to backlog, done and Delete
+  - [x] Closing halfway keeps the choices already made
+  - [x] Then backlog tasks can be tapped into tomorrow. With nothing unfinished it goes straight there
+  - [x] Opened after midnight from the notification, it does not offer the new day's tasks, and headings name the day
+  - [x] Today has the Review the day button
+- Result: ✅ reviewed twice, 1 major fixed (Another day started on today); 1792 tests; OPEN until the emulator run: 200% text, landscape, the 9 PM link · approved under D-34 · dd72336
 
 ### T-63 · M4 phone checklist
 - Owner: docs
