@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (10/16 tasks) |
+| Milestone | M1 · Prove it on the phone (11/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- `check.sh` now runs without `CHECK_NO_COVERAGE` everywhere.
+- M1 as-built sync: LLD 3.3 (FULL), 6.2 (which alarms take the 400 places), the ports in D-40.
+- Small points left from T-10: T-58 (watchdog at about 15 s, a test that the nearest of 400+ alarms stay, a narrow `quietPast` gap), T-27 (giving up twice around midnight can ring the earlier day's reminder), T-57 (an alarm silenced under a wrong clock stays silent).
 - T-10/T-11: a character sound needs a published snapshot with `connected: true`, today's entry and `sounds`; otherwise the default sound plays (matters for proof P6).
 - T-57: the three minors left from T-09 (no limit on preview `prepare()`, a failed close is not logged, one test reads source text).
 - Emulator (D-35): `backlog-test`, Android 16. Start it only when no Gradle build runs, because memory is tight: `emulator -avd backlog-test -no-window -no-audio -no-snapshot -no-metrics -port 5554`; stop with `adb -s emulator-5554 emu kill`.
@@ -44,10 +47,8 @@
 - Known and accepted (T-08): after midnight a tick cannot be undone if the new day lacks the task; a clock set back ends the undo time early; a reminder on screen stays after a widget tick until T-10 publishes.
 - Night of 2026-12-25 (D-34): tasks approved under this rule are marked "approved under D-34" in TASKS.md. The rule ends when the owner is back; then every card goes to the owner again.
 - The M1 gate (T-16) is first run on the emulator (D-35). M2 is merged only after it passes there. Results are marked "emulator only"; T-14 to T-16 stay open for the owner's phone.
-- T-10: register `BacklogDrain`; until then a tap is saved but starts a task that does nothing.
 - Known and accepted: a very fast double tap can remove the confirmation; a reminder due while notifications are off is not shown later; reminders show the task title even when names are hidden on the widget (SPEC F-10 covers the widget only).
 - M1 as-built sync, LLD §13.3 gets the D-32 sentence.
-- T-10: handle `ERR_BAD_PAYLOAD` (a broken publish is refused whole). The plan builder (LLD §6) must leave out past days, because clean-up depends on it.
 - No build is installed on the phone before T-07 is merged: until then a fired alarm shows nothing.
 - T-08: add the `BacklogWidgetProvider` receiver to the manifest, pass `heightDp = null` (not 0) when Android gives no height, read the widget state in one transaction.
 - T-07 or T-08 (backend-coder): declare `tests/fixtures/shared` as an input of the Kotlin test task in `build.gradle`.
@@ -58,10 +59,8 @@
 - T-15: unset `CHECK_NO_COVERAGE` before the build; it is the first real `npm ci` and end-to-end run.
 - Later: storing `rungAt` in `payload_json` removes two rare cases where an old notification keeps dead buttons (T-02, review 2).
 - LLD §3.1 needs `TaskStore.setting` (D-30) at the M1 as-built sync.
-- T-10: open the task store once only, or overlapping reads can be stale again; inside `mutate` use `tx.getSetting`.
 - LLD §0.5 and §13.2 need the D-28 permissions at the M1 as-built sync.
 - New worktrees need a full `node_modules` copy from the main checkout. Do not skip folders named `build`: many packages ship their code there. Only `android/build` and `android/.cxx` are build output.
-- Main checkout runs `check.sh` with `CHECK_NO_COVERAGE=1` until `src/services` has code (T-10).
 - No devops agent and no CI (D-12): at handover, skip the devops step. Checks run locally with `scripts/check.sh`.
 - The spec and design were finished and approved by the owner before setup. No interview and no wireframes: `docs/design/prototype.html` replaces them.
 - The repo is public. Never commit `character-pack/`, the Notion key, or the Notion database ID. The real ID goes only in the owner's installed copy of the skill; the repo copy keeps `REPLACE_DURING_SETUP`.

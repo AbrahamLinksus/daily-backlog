@@ -130,19 +130,19 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-01, T-09
 - Context: SPEC US-08 · LLD §3.4, §4.1, §4.2, §4.4, §4.5, §6.2, §7.1, §15 · files: src/services/*, src/domain/alarmPlan.ts, src/domain/widgetSnapshot.ts, src/adapters/native/*, src/adapters/files/*, src/app/*, index.ts, tests/services/*, tests/fakes/*, tests/domain/alarmPlan.test.ts
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Each recorded action changes the stored task once, even when replayed after a crash
-  - [ ] A publish refused with `newer_actions` drains again, 3 times at most
-  - [ ] The headless task applies actions without any screen
-  - [ ] TypeScript gives the same alarm ids as `alarm-ids.json`
-- Result: —
+  - [x] Each recorded action changes the stored task once, even when replayed after a crash
+  - [x] A publish refused with `newer_actions` drains again, 3 times at most
+  - [x] The headless task applies actions without any screen
+  - [x] TypeScript gives the same alarm ids as `alarm-ids.json`
+- Result: ✅ 497 jest and 301 Kotlin tests, coverage 97.8%, last review 0 major; a real start with the app closed is proven in T-16 · approved under D-34 · 79f452c
 
 ### T-11 · Plain proof screen
 - Owner: frontend-coder
 - Depends on: T-10
 - Context: LLD §15 · files: App.tsx, src/ui/Root.tsx, src/ui/proof/*, tests/ui/Root.test.tsx, src/app/container.ts (read)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] One screen sets a test reminder at 2, 7 or 60 minutes, with a Crew tone or a chosen sound file
   - [ ] It can replace the chosen sound file
@@ -623,6 +623,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] Sync runs on open, after a change, on Sync now and in the background about every 15 minutes
   - [ ] The background run works without a screen
   - [ ] `versionCode` is raised
+  - [ ] `connected` in the widget snapshot follows the real connection (M1 always sends `true`, marked `TODO(T-50)`)
 - Result: —
 
 ### T-51 · Connect Notion screen

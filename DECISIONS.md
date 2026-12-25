@@ -39,6 +39,9 @@
 | D-35 | 2026-12-25 | Test on a virtual phone | Google emulator 37.3.10 and the plain Android 36 x86_64 image (no Play Store, no account) on the build PC. Test builds use a throwaway key and never include the owner's pack. Emulator results stand in for the owner's phone steps, so later work can go on. The owner's own phone still has to pass them before the app is relied on: battery limits, sound and touch differ there | wait for the owner's phone | T-14 to T-16 and later phone steps |
 | D-36 | 2026-12-25 | Fast double tap on the widget (under D-34, owner to confirm) | A second tap undoes a tick only once the filled tick is drawn; before that it is ignored | any second tap undoes | T-08 |
 | D-37 | 2026-12-25 | Slow or stuck sound files (under D-34, owner to confirm) | Copying a chosen sound stops after 15 seconds, says the file is not usable and keeps the old sound; at most 3 stuck files, then sounds cannot be added until the app restarts | no limit | T-09 |
+| D-38 | 2026-12-25 | Saving to disk (under D-34, owner to confirm) | `synchronous=FULL`, so a power cut cannot lose a tap; no change to the stored format | NORMAL, slightly faster | T-10 |
+| D-39 | 2026-12-25 | Late reminders after midnight (under D-34, owner to confirm) | As LLD §6.2 says: a reminder of an open, unmoved task stays after midnight, and every one missed while the phone was off shows once, however old | drop reminders of past days | T-10 |
+| D-40 | 2026-12-25 | Two small ports (under D-34) | `Logger` (codes only, 200 entries at most, no task text) and `SoundFiles` (lists the sound folder) | call the adapters directly | T-10 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
