@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- D-53 and D-54 are built after T-33 is merged, before T-35 to T-39 use the outline colour. The owner chose the contrast from calculated numbers; the check on the owner's own phone (T-18) is still open.
+- D-51 (a link never closes a sheet with unsaved text) and D-52 (speed test app has its own id) are taken and get recorded with T-33 and T-40.
 - M2 as-built sync: the exact LLD and CONVENTIONS changes for T-31 are in its report, section "Rework 1" (PackReader, SoundFiles removed, publisher uses soundFor).
 - T-74, from the T-31 reviews: `PackReader.forget` drops the whole running read, so a pack imported at that moment can be missing for a short time (remember removed ids and filter them out; test an import during a read); an import that never answers blocks the Characters queue until restart.
 - T-33 adds `actions`, `characters`, `dialogs`, `store` and `clock` to `Services` and catches ERR_DIALOG. T-86 names its files assets/icon/{foreground,background,monochrome}.png.

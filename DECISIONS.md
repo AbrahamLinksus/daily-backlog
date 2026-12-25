@@ -52,6 +52,9 @@
 | D-48 | 2026-12-25 | Order of taps and changes (under D-34, owner to confirm) | A recorded `tomorrow` tap older than the last change of the task changes nothing; a `changed_at` later than now is ignored; an edit cuts only text the owner changed | the older tap wins | T-27 |
 | D-49 | 2026-12-25 | Unused sound code from M1 (under D-34, owner to confirm) | The `SoundFiles` port, `ExpoSoundFiles`, its fake and their tests are removed; the M1 sound folder on the phone stays until the owner decides | keep them for a later task | T-31 |
 | D-50 | 2026-12-25 | Who approves (owner, in chat: "Yes, keep approving") | D-34 stays in force now that the owner is back: the orchestrator approves low and medium risk work that passes every check and review; high-stakes decisions stay with the owner. Replaces the end date in D-43 | every task to the owner | all |
+| D-53 | 2026-12-25 | Text over the character (owner, in chat, from pictures) | The see-through part of the card goes from 50% to 65% solid, and small text and done titles over it are white: at least 5.1 to 1 over any picture, even pure white | 50% with gray text (2.0 on the snail); 50% with white text (3.2 at worst) | T-22, T-34 |
+| D-54 | 2026-12-25 | Outlines of controls (owner, in chat, from pictures) | The switched-off switch and the outlines of buttons and day choices are #757575 in place of #333333 (3.6 to 1 on the card); plain divider lines stay | keep #333333 (1.3) | T-22 |
+| D-55 | 2026-12-25 | App icon design (owner, in chat, from pictures) | C, the peeking snail looking over a task list; the owner still approves the final preview before the files are added | snail with a tick, sleepy snail, shell tick | T-86 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
