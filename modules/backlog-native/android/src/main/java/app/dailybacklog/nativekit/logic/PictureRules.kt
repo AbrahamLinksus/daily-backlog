@@ -18,8 +18,6 @@ private const val MAX_ANIMATED_PIXELS = 4_000_000L
 private const val DECODE_PIXELS = 12_000_000L
 private const val TARGET_SIDE = 1_000
 private const val HEAD = 32
-private const val WEBP_ANIMATED = 0x02
-private const val WEBP_NOTES = 0x0C
 
 enum class PictureKind(
     val extension: String,
@@ -124,10 +122,6 @@ object PictureRules {
         return AlphaScan(box, cutOff, seeThrough)
     }
 
-    /** True if a WebP says it carries EXIF or XMP notes: where, when or how it was made. */
-    fun hasNotes(file: File): Boolean =
-        file.inputStream().buffered().use { hasWebpFlag(it, WEBP_NOTES) }
-
     /** A GIF with a second frame, or a WebP that says it is animated. */
     fun isAnimated(
         file: File,
@@ -136,19 +130,15 @@ object PictureRules {
         file.inputStream().buffered().use {
             when (kind) {
                 PictureKind.GIF -> hasTwoFrames(DataInputStream(it))
-                PictureKind.WEBP -> hasWebpFlag(it, WEBP_ANIMATED)
+                PictureKind.WEBP -> isAnimatedWebp(it)
                 else -> false
             }
         }
 
-    /** The flags of a WebP's VP8X chunk; a plain WebP has none. */
-    private fun hasWebpFlag(
-        input: InputStream,
-        flag: Int,
-    ): Boolean {
+    private fun isAnimatedWebp(input: InputStream): Boolean {
         val head = ByteArray(21)
         if (input.read(head) < head.size) return false
-        return String(head, 12, 4, Charsets.ISO_8859_1) == "VP8X" && head[20].toInt() and flag != 0
+        return String(head, 12, 4, Charsets.ISO_8859_1) == "VP8X" && head[20].toInt() and 0x02 != 0
     }
 
     private fun hasTwoFrames(input: DataInputStream): Boolean {

@@ -9,17 +9,19 @@ import app.dailybacklog.nativekit.logic.PictureJson
 import app.dailybacklog.nativekit.pictures.DocumentFolder
 import expo.modules.kotlin.exception.CodedException
 import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 private const val TAG = "BacklogNative"
 
 /**
- * `PictureTools.exportPack` (docs/LLD.md section 13.1). It runs on the pictures' thread, so no
- * picture changes while it is read.
+ * `PictureTools.exportPack` (docs/LLD.md section 13.1). Saves run one at a time on a thread of
+ * their own: a cloud folder that hangs holds up later saves, and no other picture work. Stored
+ * files are replaced whole, so one read here is never half written.
  */
 internal class PackCommands(
     private val export: PackExport,
     private val folders: (String) -> ChosenFolder,
-    private val queue: Executor = PictureCommands.queue,
+    private val queue: Executor = saveQueue,
 ) {
     fun export(
         json: String,
@@ -37,6 +39,9 @@ internal class PackCommands(
     }
 
     companion object {
+        private val saveQueue =
+            Executors.newSingleThreadExecutor { Thread(it, "pack-saves").apply { isDaemon = true } }
+
         fun of(context: Context): PackCommands {
             val app = context.applicationContext
             val export = PackExport(app.filesDir, app.cacheDir, note = { Log.w(TAG, it) })

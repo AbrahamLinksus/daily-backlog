@@ -139,7 +139,7 @@ class PictureImport(
                 raster.width - box.left - box.width,
                 raster.height - box.top - box.height,
             )
-        return asStored && margins.all { it <= FAINT_EDGE } && !PictureRules.hasNotes(source)
+        return asStored && margins.all { it <= FAINT_EDGE } && WebpFile.isPlain(source)
     }
 
     /** Both files or neither: see [FileSwap]. */

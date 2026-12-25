@@ -69,7 +69,7 @@ internal class PictureCommands(
         }
 
     companion object {
-        /** The one thread of the pictures, shared with [PackCommands]. */
+        /** The one thread of the pictures. */
         val queue: Executor =
             Executors.newSingleThreadExecutor { Thread(it, "pictures").apply { isDaemon = true } }
 

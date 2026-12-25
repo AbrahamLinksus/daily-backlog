@@ -8,7 +8,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 
 private const val SOUND = "packs/00000000-0000-4000-8000-000000000001/sounds/"
 
@@ -45,6 +47,21 @@ class PackCommandsTest {
         assertEquals(listOf("saved"), answers)
         assertEquals(listOf("content://made.up/tree/a"), asked)
         assertEquals(listOf("a.pack.json"), folder.names())
+    }
+
+    @Test
+    fun aSaveDoesNotWaitForOtherPictureWork() {
+        val release = CountDownLatch(1)
+        val done = CountDownLatch(1)
+        PictureCommands.queue.execute { release.await() }
+        val folder = FakeChosenFolder()
+
+        PackCommands(PackExport(temporary.root, temporary.root), { folder })
+            .export(manifest(), "content://made.up/tree/a", "a.pack.json", { done.countDown() }) {}
+
+        val saved = done.await(5, TimeUnit.SECONDS)
+        release.countDown()
+        assertEquals(true, saved)
     }
 
     @Test

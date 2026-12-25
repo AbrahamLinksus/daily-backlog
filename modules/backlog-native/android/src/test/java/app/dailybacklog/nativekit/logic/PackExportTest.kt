@@ -49,7 +49,7 @@ class PackExportTest {
                         .put("sound", dataUrl(tone(), "audio/x-wav")),
                 ).put(
                     "all_done",
-                    JSONObject().put("image", dataUrl(webp(head = webpHead(0x02)), "image/webp")),
+                    JSONObject().put("image", dataUrl(webp(flags = 0x02), "image/webp")),
                 ).put("given_up", JSONObject().put("sound", dataUrl(mp3(), "audio/mpeg")))
         val text = JSONObject().put("format", 1).put("name", name).put("states", states)
         return import(PACK_FOLDER, text.toString().toByteArray())
@@ -214,6 +214,51 @@ class PackExportTest {
         assertThrows(IOException::class.java) { export(manifest) }
 
         assertEquals(listOf("$FILE.part"), folder.names())
+    }
+
+    @Test
+    fun aRefusedRemovalIsNoted() {
+        val notes = mutableListOf<String>()
+        folder.stopsPartWay = true
+        folder.refusesToDelete = true
+
+        assertThrows(IOException::class.java) {
+            PackExport(root, scratch, note = { notes += it })
+                .export(manifestOf(stored()), folder, FILE)
+        }
+
+        assertEquals(listOf("part file left"), notes)
+    }
+
+    @Test
+    fun aPartFileFromAnEarlierSaveIsNotTouched() {
+        folder.files["$FILE.part"] = "old".toByteArray()
+        folder.failsToRename = true
+
+        assertThrows(IOException::class.java) { export(manifestOf(stored())) }
+
+        assertEquals("old", String(requireNotNull(folder.files["$FILE.part"])))
+    }
+
+    @Test
+    fun aStagedCopyLeftByAnAppThatDiedIsCleared() {
+        val left = File(scratch, "backlog-pack-1.tmp").apply { writeText("x") }
+        val other = File(scratch, "other.tmp").apply { writeText("x") }
+
+        export(manifestOf(stored()))
+
+        assertEquals(false, left.exists())
+        assertEquals(true, other.exists())
+    }
+
+    @Test
+    fun theStagedCopyOfARunningSaveIsNotCleared() {
+        folder.onCreate = { StagedPacks.clearLeftovers(scratch) }
+
+        export(manifestOf(stored()))
+
+        assertEquals(listOf(FILE), folder.names())
+        assertEquals(emptyList<String>(), scratch.list().orEmpty().toList())
     }
 
     @Test

@@ -22,7 +22,8 @@ interface NewDocument {
 
     fun rename(newName: String)
 
-    fun delete()
+    /** False if the file is still there. */
+    fun delete(): Boolean
 }
 
 /**
@@ -42,12 +43,13 @@ class PackExport(
         folder: ChosenFolder,
         fileName: String,
     ) {
-        val staged = File.createTempFile("pack-", ".tmp", scratch)
+        StagedPacks.clearLeftovers(scratch)
+        val staged = StagedPacks.create(scratch)
         try {
             PackWriter(root, maxBytes).write(manifest, staged)
             put(staged, folder, NOT_IN_A_NAME.replace(fileName, "_"))
         } finally {
-            staged.delete()
+            StagedPacks.remove(staged)
         }
     }
 
@@ -87,7 +89,7 @@ class PackExport(
     /** The save has already failed, and that is the error to report. */
     private fun discard(document: NewDocument) {
         try {
-            document.delete()
+            if (!document.delete()) note("part file left")
         } catch (error: IOException) {
             note("part file left: ${error.javaClass.simpleName}")
         } catch (error: RuntimeException) {

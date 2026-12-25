@@ -60,7 +60,5 @@ private class PickedDocument(
             ?: throw IOException("file not renamed")
     }
 
-    override fun delete() {
-        DocumentsContract.deleteDocument(resolver, uri)
-    }
+    override fun delete(): Boolean = DocumentsContract.deleteDocument(resolver, uri)
 }

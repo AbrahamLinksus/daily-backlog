@@ -11,14 +11,20 @@ internal class FakeChosenFolder : ChosenFolder {
     var failsOnClose = false
     var failsToRename = false
     var failsToDelete = false
+    var refusesToDelete = false
     var created = 0
+    var onCreate: () -> Unit = {}
 
     override fun names(): List<String> = files.keys.toList()
 
     override fun create(name: String): NewDocument {
+        onCreate()
         created++
-        files[name] = ByteArray(0)
-        return Document(name)
+        // As Android does, a taken name gets a number: no file is ever opened again.
+        val free = generateSequence(1) { it + 1 }.map { "$name ($it)" }
+        val made = (sequenceOf(name) + free).first { it !in files }
+        files[made] = ByteArray(0)
+        return Document(made)
     }
 
     private inner class Document(
@@ -49,9 +55,11 @@ internal class FakeChosenFolder : ChosenFolder {
             name = newName
         }
 
-        override fun delete() {
+        override fun delete(): Boolean {
             if (failsToDelete) throw SecurityException("made up")
+            if (refusesToDelete) return false
             files.remove(name)
+            return true
         }
     }
 }
