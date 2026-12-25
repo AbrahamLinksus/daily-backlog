@@ -246,6 +246,13 @@ export const deleteText = {
   confirm: 'Delete',
 };
 
+/** Asked before a sheet's unsaved text is thrown away (D-59). */
+export const discardText = {
+  title: 'Discard what you typed?',
+  keep: 'Keep writing',
+  discard: 'Discard',
+};
+
 /** Settings and Character. */
 export const characterText = {
   heading: 'Character',

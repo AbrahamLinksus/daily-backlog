@@ -7,6 +7,7 @@ import { titleOf } from '../../../domain/task';
 import { useAction } from '../../hooks/useAction';
 import { useTasks } from '../../hooks/useTasks';
 import { useServices } from '../../services';
+import { useSaving } from '../useSaving';
 import { useUnsaved } from '../useUnsaved';
 import { NO_DAY, useWhen } from './useWhen';
 
@@ -28,13 +29,17 @@ export function useAddForm() {
   }, [saves]);
   const empty = titleOf(title) === null;
   useUnsaved(title !== '' || deadline !== null || choice.day !== null);
+  const [saving, setSaving] = useState(false);
+  useSaving(saving);
 
   const add = async (anyway = false) => {
     if (adding.current || empty || !choice.allows(tasks, anyway)) return;
     adding.current = true;
     const { day, time, later } = choice;
     const input = { title, day, time: day === null ? null : time, deadline };
+    setSaving(true);
     const saved = await run(() => actions.add(input));
+    setSaving(false);
     if (!saved) {
       adding.current = false;
       return;

@@ -8,6 +8,7 @@ import { saveFailedText } from '../../../domain/text';
 import { useAction } from '../../hooks/useAction';
 import { useNav } from '../../nav/NavContext';
 import { useServices } from '../../services';
+import { useSaving } from '../useSaving';
 import { useUnsaved } from '../useUnsaved';
 import { useSettled } from './useSettled';
 
@@ -100,6 +101,7 @@ export function useTaskForm(task: Task) {
   /** The same for the buttons, which are disabled while a call runs. */
   const [busy, setBusy] = useState(false);
   useUnsaved(dirty);
+  useSaving(busy);
   const blank = fields.title !== task.title && titleOf(fields.title) === null;
   // Saving changed notes over the limit would cut them. Untouched ones are saved as they are.
   const tooLong = fields.notes !== task.notes && textLength(fields.notes) > NOTES_MAX;

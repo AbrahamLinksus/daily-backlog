@@ -7,6 +7,7 @@ import { useAction } from '../../hooks/useAction';
 import { useTasks } from '../../hooks/useTasks';
 import { useNav } from '../../nav/NavContext';
 import { useServices } from '../../services';
+import { useSaving } from '../useSaving';
 import { useUnsaved } from '../useUnsaved';
 import { useWhen, type When } from './useWhen';
 
@@ -24,6 +25,8 @@ export function usePickForm(task: Task) {
   const [start] = useState(() => startFrom(task, clock.now().day));
   const choice = useWhen(start);
   useUnsaved(choice.day !== start.day || choice.time !== start.time);
+  const [saving, setSaving] = useState(false);
+  useSaving(saving);
   // The task does not count against itself.
   const others = tasks.filter((t) => t.id !== task.id);
 
@@ -31,7 +34,10 @@ export function usePickForm(task: Task) {
     const { day, time } = choice;
     // A day the task is already on is not made any fuller.
     if (day === null || !choice.allows(day === task.day ? [] : others, anyway)) return;
-    if (await run(() => actions.schedule(task.id, day, time))) nav.close();
+    setSaving(true);
+    const saved = await run(() => actions.schedule(task.id, day, time));
+    setSaving(false);
+    if (saved) nav.close();
   };
 
   return { tasks, others, choice, schedule };

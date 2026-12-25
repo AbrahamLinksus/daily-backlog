@@ -21,7 +21,14 @@ function useRise() {
   return useAnimatedStyle(() => ({ transform: [{ translateY: below.value }] }));
 }
 
-export function SheetCard({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+interface Props {
+  hidden: boolean;
+  /** True for a moment after the discard question, so that a double tap presses nothing here. */
+  still?: boolean;
+  children: ReactNode;
+}
+
+export function SheetCard({ hidden, still = false, children }: Props) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const rise = useRise();
@@ -30,6 +37,7 @@ export function SheetCard({ hidden, children }: { hidden: boolean; children: Rea
     <Animated.View
       accessibilityViewIsModal={!hidden}
       importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+      pointerEvents={still ? 'none' : 'auto'}
       style={[styles.card, floating && styles.floating, hidden && styles.hidden, rise]}
       testID="sheet-card"
     >

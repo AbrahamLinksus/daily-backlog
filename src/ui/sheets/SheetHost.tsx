@@ -11,9 +11,11 @@ import { ToastSlot } from '../nav/ToastSlot';
 import { navFor } from '../nav/useNavigation';
 import type { ToastState } from '../nav/useToastState';
 import { colors } from '../theme/tokens';
+import { DiscardQuestion } from './DiscardQuestion';
 import { SheetCard } from './SheetCard';
-import { SheetOnTop, SheetUnsaved } from './SheetContext';
+import { SheetLeave, SheetOnTop, SheetSaving, SheetUnsaved } from './SheetContext';
 import { SheetContent } from './SheetContent';
+import { useJustAnswered } from './useJustAnswered';
 
 interface Props {
   state: NavState;
@@ -21,36 +23,48 @@ interface Props {
   toast: ToastState;
 }
 
-type LayerProps = Omit<Props, 'toast'> & { entry: Entry; onTop: boolean };
+type LayerProps = Omit<Props, 'toast'> & { entry: Entry; onTop: boolean; still: boolean };
 
-function Layer({ state, dispatch, entry, onTop }: LayerProps) {
+function Layer({ state, dispatch, entry, onTop, still }: LayerProps) {
   const nav = useMemo(() => navFor(state, dispatch, entry.key), [state, dispatch, entry.key]);
   const unsaved = useCallback(
     (value: boolean) => dispatch({ type: 'unsaved', key: entry.key, unsaved: value }),
+    [dispatch, entry.key],
+  );
+  const saving = useCallback(
+    (value: boolean) => dispatch({ type: 'saving', key: entry.key, saving: value }),
+    [dispatch, entry.key],
+  );
+  const leave = useCallback(
+    () => dispatch({ type: 'leave', key: entry.key }),
     [dispatch, entry.key],
   );
   return (
     <NavContext.Provider value={nav}>
       <SheetOnTop.Provider value={onTop}>
         <SheetUnsaved.Provider value={unsaved}>
-          <SheetCard hidden={!onTop}>
-            <SheetContent sheet={entry.sheet} />
-          </SheetCard>
+          <SheetSaving.Provider value={saving}>
+            <SheetLeave.Provider value={leave}>
+              <SheetCard hidden={!onTop} still={still}>
+                <SheetContent sheet={entry.sheet} />
+              </SheetCard>
+            </SheetLeave.Provider>
+          </SheetSaving.Provider>
         </SheetUnsaved.Provider>
       </SheetOnTop.Provider>
     </NavContext.Provider>
   );
 }
 
-/** A tap beside the sheet closes it. A screen reader uses the sheet's Close instead. */
-function Backdrop({ top, onPress }: { top: number | undefined; onPress: () => void }) {
+/** A tap beside the sheet leaves it. A screen reader uses the sheet's Close instead. */
+function Backdrop({ shown, onPress }: { shown: string; onPress: () => void }) {
   // The second tap of a double tap must not close the sheet that the first one brought up.
   const ready = useRef(false);
   useEffect(() => {
     ready.current = false;
     const timer = setTimeout(() => (ready.current = true), DOUBLE_TAP_MS);
     return () => clearTimeout(timer);
-  }, [top]);
+  }, [shown]);
   return (
     <Pressable
       accessible={false}
@@ -67,18 +81,20 @@ export function SheetHost({ state, dispatch, toast }: Props) {
   const insets = useSafeAreaInsets();
   const reduced = useLiveReducedMotion();
   const top = state.sheets.at(-1);
-  const close = () => dispatch({ type: 'close' });
+  const asking = state.asking !== undefined;
+  const still = useJustAnswered(asking);
+  const leave = () => dispatch({ type: 'leave' });
   return (
     <Modal
       animationType={reduced ? 'none' : 'fade'}
       navigationBarTranslucent
-      onRequestClose={close}
+      onRequestClose={leave}
       statusBarTranslucent
       transparent
       visible={top !== undefined}
     >
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-        <Backdrop onPress={close} top={top?.key} />
+        <Backdrop onPress={leave} shown={`${top?.key} ${asking}`} />
         {/* The keyboard makes room by padding, which a toast placed from the bottom ignores. */}
         <View pointerEvents="box-none" style={styles.fill} testID="sheet-room">
           <View pointerEvents="box-none" style={[styles.place, { paddingTop: insets.top }]}>
@@ -87,10 +103,14 @@ export function SheetHost({ state, dispatch, toast }: Props) {
                 dispatch={dispatch}
                 entry={entry}
                 key={entry.key}
-                onTop={entry === top}
+                onTop={entry === top && !asking}
                 state={state}
+                still={still}
               />
             ))}
+            {asking ? (
+              <DiscardQuestion onDiscard={() => dispatch({ type: 'discard' })} onKeep={leave} />
+            ) : null}
           </View>
           <ToastSlot above={insets.bottom} toast={toast} />
         </View>

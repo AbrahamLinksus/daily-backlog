@@ -23,6 +23,8 @@ export interface Entry {
   sheet: Sheet;
   /** Holds typed text that is not saved yet (`useUnsaved`). Links leave such a sheet alone. */
   unsaved?: boolean;
+  /** A save is running (`useSaving`). Until it ends the owner cannot leave the sheet. */
+  saving?: boolean;
 }
 
 export interface NavState {
@@ -30,6 +32,8 @@ export interface NavState {
   /** The last is the one on top. */
   sheets: Entry[];
   nextKey: number;
+  /** The key of the sheet on top while the owner is asked whether its text may go (D-59). */
+  asking?: number | undefined;
 }
 
 export type NavAction =
@@ -38,9 +42,17 @@ export type NavAction =
   /** A link to a tab. Unlike `go` it never closes over unsaved text. */
   | { type: 'linkTab'; tab: Tab }
   | { type: 'unsaved'; key: number; unsaved: boolean }
+  | { type: 'saving'; key: number; saving: boolean }
   /** Without a key: the sheet on top. A key that is gone does nothing. */
   | { type: 'replace'; sheet: Sheet; key?: number | undefined }
   | { type: 'close'; key?: number | undefined }
+  /**
+   * The owner wants out of a sheet: Close, back or a tap beside it. With unsaved text this asks
+   * first, and while it asks it means Keep writing. `close` is for after a save and never asks.
+   */
+  | { type: 'leave'; key?: number | undefined }
+  /** The answer Discard. */
+  | { type: 'discard' }
   /** Android's back button. */
   | { type: 'back' }
   /** `taskIds` are the tasks there are. */
@@ -85,10 +97,12 @@ function open(state: NavState, sheet: Sheet): NavState {
   return { ...state, sheets: [...kept, next], nextKey: state.nextKey + 1 };
 }
 
-function setUnsaved(state: NavState, key: number, unsaved: boolean): NavState {
+type Flag = 'unsaved' | 'saving';
+
+function setFlag(state: NavState, key: number, flag: Flag, on: boolean): NavState {
   const found = state.sheets.find((entry) => entry.key === key);
-  if (!found || (found.unsaved ?? false) === unsaved) return state;
-  const sheets = state.sheets.map((entry) => (entry === found ? { ...entry, unsaved } : entry));
+  if (!found || (found[flag] ?? false) === on) return state;
+  const sheets = state.sheets.map((entry) => (entry === found ? { ...entry, [flag]: on } : entry));
   return { ...state, sheets };
 }
 
@@ -116,7 +130,29 @@ function prune(state: NavState, taskIds: ReadonlySet<string>): NavState {
   );
 }
 
-export function navReducer(state: NavState, action: NavAction): NavState {
+function leave(state: NavState, key = state.sheets.at(-1)?.key): NavState {
+  if (state.asking !== undefined) return { ...state, asking: undefined };
+  const found = state.sheets.find((entry) => entry.key === key);
+  // What is being saved cannot be discarded any more, and closing would hide a failure.
+  if (found?.saving) return state;
+  return found?.unsaved ? { ...state, asking: key } : close(state, key);
+}
+
+type Exit = Extract<NavAction, { type: 'leave' | 'discard' | 'back' }>;
+
+const isExit = (action: NavAction): action is Exit =>
+  action.type === 'leave' || action.type === 'discard' || action.type === 'back';
+
+/** The ways out that are the owner's own. */
+function exit(state: NavState, action: Exit): NavState {
+  if (action.type === 'leave') return leave(state, action.key);
+  if (action.type === 'back') {
+    return state.sheets.length > 0 ? leave(state) : go(state, 'today');
+  }
+  return state.asking === undefined ? state : close(state, state.asking);
+}
+
+function move(state: NavState, action: Exclude<NavAction, Exit>): NavState {
   switch (action.type) {
     case 'go':
       return go(state, action.tab);
@@ -125,14 +161,25 @@ export function navReducer(state: NavState, action: NavAction): NavState {
     case 'open':
       return open(state, action.sheet);
     case 'unsaved':
-      return setUnsaved(state, action.key, action.unsaved);
+      return setFlag(state, action.key, 'unsaved', action.unsaved);
+    case 'saving':
+      return setFlag(state, action.key, 'saving', action.saving);
     case 'replace':
       return replace(state, action.sheet, action.key);
     case 'close':
       return close(state, action.key);
-    case 'back':
-      return state.sheets.length > 0 ? close(state) : go(state, 'today');
     case 'prune':
       return prune(state, action.taskIds);
   }
+}
+
+/** The question stands only while its sheet is on top and still holds text. */
+function settle(state: NavState): NavState {
+  const top = state.sheets.at(-1);
+  if (state.asking === undefined || (top?.key === state.asking && top.unsaved)) return state;
+  return { ...state, asking: undefined };
+}
+
+export function navReducer(state: NavState, action: NavAction): NavState {
+  return settle(isExit(action) ? exit(state, action) : move(state, action));
 }

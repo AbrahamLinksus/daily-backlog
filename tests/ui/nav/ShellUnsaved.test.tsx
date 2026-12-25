@@ -70,6 +70,7 @@ describe('Shell links with unsaved text', () => {
 
     expect(screen.getByText('typed in add')).toBeTruthy();
     await press('sheet-close');
+    await press('discard-confirm');
     expect(screen.getByRole('tab', { name: 'Backlog' })).toBeSelected();
   });
 
@@ -142,12 +143,46 @@ describe('Shell and the link that started the app', () => {
   });
 });
 
+describe('Shell links while it asks about the text', () => {
+  const question = () => heading('Discard what you typed?');
+
+  it('Shell keeps the sheet for a link to a tab, and keeps asking', async () => {
+    const phone = await start();
+    await press('add-task');
+    await press('type-add');
+    await press('sheet-close');
+
+    await phone.open('dailybacklog://backlog');
+
+    expect(question()).toBeTruthy();
+    await press('discard-keep');
+    expect(screen.getByText('typed in add')).toBeTruthy();
+  });
+
+  it('Shell puts the sheet of a link over the question, which is then gone', async () => {
+    const phone = await start();
+    await press('add-task');
+    await press('type-add');
+    await press('sheet-close');
+
+    await phone.open('dailybacklog://review');
+
+    expect(heading('sheet review')).toBeTruthy();
+    expect(question()).toBeNull();
+    await wait(500);
+    await press('sheet-close');
+    expect(question()).toBeNull();
+    expect(screen.getByText('typed in add')).toBeTruthy();
+  });
+});
+
 describe('Shell and a sheet that no longer holds text', () => {
   it('Shell closes a sheet opened anew after its text was closed away', async () => {
     const phone = await start();
     await press('add-task');
     await press('type-add');
     await press('sheet-close');
+    await press('discard-confirm');
     await press('add-task');
 
     await phone.open('dailybacklog://today');

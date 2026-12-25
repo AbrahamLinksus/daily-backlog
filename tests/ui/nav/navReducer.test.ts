@@ -163,3 +163,55 @@ describe('navReducer opening over unsaved text', () => {
     expect(navReducer(state, { type: 'unsaved', key: 99, unsaved: true })).toBe(state);
   });
 });
+
+describe('navReducer leaving', () => {
+  const leave: NavAction = { type: 'leave' };
+  const typed = () => after(add, { type: 'unsaved', key: 1, unsaved: true });
+
+  it('navReducer leave closes a sheet without unsaved text', () => {
+    expect(kinds(after(add, leave))).toEqual([]);
+  });
+
+  it('navReducer leave asks first, and a second leave keeps writing', () => {
+    const asked = navReducer(typed(), leave);
+    const kept = navReducer(asked, leave);
+
+    expect([asked.asking, kinds(asked)]).toEqual([1, ['add']]);
+    expect([kept.asking, kinds(kept)]).toEqual([undefined, ['add']]);
+  });
+
+  it('navReducer discard closes the sheet asked about, and nothing without a question', () => {
+    const asked = navReducer(typed(), { type: 'back' });
+    const gone = navReducer(asked, { type: 'discard' });
+
+    expect([gone.asking, kinds(gone)]).toEqual([undefined, []]);
+    expect(navReducer(typed(), { type: 'discard' }).sheets).toHaveLength(1);
+  });
+
+  it('navReducer drops the question once the text is saved', () => {
+    const saved = navReducer(navReducer(typed(), leave), {
+      type: 'unsaved',
+      key: 1,
+      unsaved: false,
+    });
+
+    expect([saved.asking, kinds(saved)]).toEqual([undefined, ['add']]);
+  });
+
+  it('navReducer close after a save never asks', () => {
+    const closed = navReducer(typed(), { type: 'close' });
+
+    expect([closed.asking, kinds(closed)]).toEqual([undefined, []]);
+  });
+});
+
+describe('navReducer while a sheet saves', () => {
+  it('navReducer leave does nothing, and close after the save still closes', () => {
+    const saving = after(add, { type: 'saving', key: 1, saving: true });
+
+    const left = navReducer(navReducer(saving, { type: 'leave' }), { type: 'back' });
+
+    expect(left).toBe(saving);
+    expect(kinds(navReducer(left, { type: 'close' }))).toEqual([]);
+  });
+});

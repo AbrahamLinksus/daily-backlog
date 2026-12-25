@@ -1,11 +1,12 @@
 /** A sheet's heading and Close, then its content. A screen reader starts at the heading. */
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { commonText } from '../../domain/text';
 import { Press } from '../components/Press';
 import { useNav } from '../nav/NavContext';
 import { colors, LARGE_TEXT, radii, type } from '../theme/tokens';
+import { SheetLeave } from './SheetContext';
 import { useHeadingFocus } from './useHeadingFocus';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 
 export function SheetFrame({ title, close = true, children }: Props) {
   const nav = useNav();
+  const leave = useContext(SheetLeave);
   const heading = useHeadingFocus();
   // Decided here and not by `flexWrap`, which Android can measure one line short (see TabBar).
   const large = useWindowDimensions().fontScale >= LARGE_TEXT;
@@ -35,7 +37,7 @@ export function SheetFrame({ title, close = true, children }: Props) {
           <Press
             face={styles.close}
             label={commonText.close}
-            onPress={nav.close}
+            onPress={leave ?? nav.close}
             style={styles.end}
             testID="sheet-close"
           >
