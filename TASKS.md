@@ -142,12 +142,12 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: frontend-coder
 - Depends on: T-10
 - Context: LLD §15 · files: App.tsx, src/ui/Root.tsx, src/ui/proof/*, tests/ui/Root.test.tsx, src/app/container.ts (read)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] One screen sets a test reminder at 2, 7 or 60 minutes, with a Crew tone or a chosen sound file
-  - [ ] It can replace the chosen sound file
-  - [ ] It lists recorded actions with their times and shows the reminder permissions, each with a button
-- Result: —
+  - [x] One screen sets a test reminder at 2, 7 or 60 minutes, with a Crew tone or a chosen sound file
+  - [x] It can replace the chosen sound file
+  - [x] It lists recorded actions with their times and shows the reminder permissions, each with a button
+- Result: ✅ 628 jest tests, coverage 99.8%, last review 0 major; not run on Android yet · approved under D-34 · 7ce7659
 
 ### T-12 · APK build script
 - Owner: backend-coder
@@ -166,7 +166,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: docs
 - Depends on: T-11, T-12
 - Context: LLD §0.5, §11.2, §11.5, §15 · SPEC §10 (Distribution) · files: docs/phone/build-and-install.md, docs/phone/m1-checklist.md, scripts/build-apk.sh (read), src/ui/proof/* (read)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Numbered steps cover the signing key and its second copy, the four signing values, USB debugging, building, installing, updating and uninstalling
   - [ ] It says how to check Android developer verification for the owner's country, before P5
