@@ -382,13 +382,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-26, T-28
 - Context: SPEC US-14, F-6, F-12 · LLD §8.1, §8.2, §8.5, §8.7 (Which sound) · files: src/domain/packs.ts, src/services/characters.ts, tests/domain/packs.test.ts, tests/services/characters.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Included packs are added once. The first is selected on the very first start
-  - [ ] A missing picture falls back to The Crew. A missing sound falls back to the phone's default
-  - [ ] Edited or deleted packs are never replaced or added again
-  - [ ] A pack folder left by an import that was cut off is removed at the next start (from the T-28 review)
-- Result: —
+  - [x] Included packs are added once. The first is selected on the very first start
+  - [x] A missing picture falls back to The Crew. A missing sound falls back to the phone's default
+  - [x] Edited or deleted packs are never replaced or added again
+  - [x] A pack folder left by an import that was cut off is removed at the next start (from the T-28 review)
+- Result: ✅ included packs added once, safe fallbacks and clean-up; no new stored data; two review rounds · approved under D-34 · fe3f779
 
 ### T-31 · Wiring for M2
 - Owner: backend-coder
