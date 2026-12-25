@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { layoutFor } from '../../../src/ui/hooks/useLayout';
+import { colors } from '../../../src/ui/theme/tokens';
 import {
   bigOpacity,
   buildScene,
@@ -162,10 +163,12 @@ describe('the slide', () => {
 });
 
 describe('the fades', () => {
-  it('the oval fades to half: solid 1 - k over a half-strength middle', () => {
+  it('the oval fades to its token strength: solid 1 - k over a see-through middle', () => {
+    const strength = Number(colors.cardSeeThrough.match(/([\d.]+)\)$/)?.[1]);
+
     for (const k of [0, 0.3, 1]) {
-      const alpha = 1 - (1 - solidOpacity(k, false)) * (1 - 0.5);
-      expect(alpha).toBeCloseTo(1 - 0.5 * k);
+      const alpha = 1 - (1 - solidOpacity(k, false)) * (1 - strength);
+      expect(alpha).toBeCloseTo(1 - (1 - strength) * k);
     }
   });
 

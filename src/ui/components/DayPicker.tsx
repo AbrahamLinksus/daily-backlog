@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 6,
     borderWidth: 2,
-    borderColor: colors.line,
+    borderColor: colors.control,
     borderRadius: radii.button,
   },
   selected: { backgroundColor: colors.accent, borderColor: colors.accent },

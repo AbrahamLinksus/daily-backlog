@@ -1,6 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
+import { existsSync } from 'node:fs';
 
 import { fonts, fontStyle } from '../../../src/ui/theme/fonts';
+import { type } from '../../../src/ui/theme/tokens';
+
+const folder = 'modules/backlog-native/android/src/main/assets/fonts';
 
 describe('fontStyle', () => {
   it.each([
@@ -13,7 +17,16 @@ describe('fontStyle', () => {
     expect(fontStyle(face, false)).toEqual({ fontWeight: weight });
   });
 
-  it('fonts while the files are missing use the system font', () => {
-    expect(Object.values(fonts).every((font) => font.fontFamily === undefined)).toBe(true);
+  it('fonts each name a file that the native module carries', () => {
+    const files = Object.values(fonts).map((font) => `${folder}/${font.fontFamily}.ttf`);
+
+    expect(files.filter((file) => !existsSync(file))).toEqual([]);
+    expect(new Set(files).size).toBe(4);
+  });
+
+  it('type styles each use one of the faces', () => {
+    const families = Object.values(fonts).map((font) => font.fontFamily);
+
+    for (const style of Object.values(type)) expect(families).toContain(style.fontFamily);
   });
 });

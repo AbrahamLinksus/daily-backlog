@@ -2,10 +2,10 @@
 import type { TextStyle } from 'react-native';
 
 /**
- * Set to true once the four .ttf files are in
- * modules/backlog-native/android/src/main/assets/fonts/. Until then text uses the system font.
+ * The four .ttf files are in modules/backlog-native/android/src/main/assets/fonts/. False would
+ * put text back in the system font.
  */
-const FONT_FILES_PRESENT = false;
+const FONT_FILES_PRESENT = true;
 
 /** Each family name is its file name without `.ttf`, which is how Android finds it. */
 const FACES = {

@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: colors.accent,
   },
-  outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.line },
+  outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.control },
   text: { ...type.button, color: colors.bg, textAlign: 'center' },
   outlineText: { color: colors.text },
 });

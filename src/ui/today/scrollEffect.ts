@@ -177,7 +177,10 @@ export function glowStyle(scene: Scene, y: number, size: { width: number; height
   };
 }
 
-/** The solid card colour above the gradient: with it the oval's alpha is exactly `1 - 0.5k`. */
+/**
+ * The solid card colour above the gradient: with it the oval's alpha goes from 1 to the
+ * `cardSeeThrough` token's as `k` goes from 0 to 1.
+ */
 export function solidOpacity(k: number, reduced: boolean): number {
   'worklet';
   return reduced ? 1 : 1 - k;

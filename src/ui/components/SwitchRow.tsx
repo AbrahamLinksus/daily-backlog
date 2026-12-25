@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   note: { ...type.small, color: colors.muted },
   target: { width: 56, height: 48 },
   face: { borderRadius: radii.pill },
-  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.line },
+  track: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.control },
   lit: { borderRadius: 15, backgroundColor: colors.accent },
   knob: {
     position: 'absolute',

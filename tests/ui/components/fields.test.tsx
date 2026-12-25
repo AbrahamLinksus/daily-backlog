@@ -6,6 +6,7 @@ import type { TextInput } from 'react-native';
 import { dayOf, type Day } from '../../../src/domain/dates';
 import { DeadlineField } from '../../../src/ui/components/DeadlineField';
 import { TextField } from '../../../src/ui/components/TextField';
+import { colors } from '../../../src/ui/theme/tokens';
 import { ContainerContext } from '../../../src/ui/services';
 import { FakeServices } from '../fakes/fakeServices';
 import { styleOf } from './support';
@@ -48,13 +49,13 @@ describe('TextField', () => {
     await render(
       <TextField label="Notes" multiline onChangeText={jest.fn()} testID="box" value="" />,
     );
-    const before = styleOf('box').borderColor;
+    expect(styleOf('box').borderColor).toBe(colors.control);
 
     await fireEvent(screen.getByTestId('box'), 'focus');
-    expect(styleOf('box').borderColor).not.toBe(before);
+    expect(styleOf('box').borderColor).toBe(colors.accent);
     await fireEvent(screen.getByTestId('box'), 'blur');
 
-    expect(styleOf('box').borderColor).toBe(before);
+    expect(styleOf('box').borderColor).toBe(colors.control);
   });
 });
 
@@ -82,6 +83,14 @@ describe('TextField for a list of entries', () => {
 });
 
 describe('DeadlineField', () => {
+  it('DeadlineField outlines its date box in the control colour', async () => {
+    await deadline(null, null);
+
+    const drawn = JSON.stringify(screen.toJSON()).match(/"borderColor":"#\w+"/g);
+
+    expect(drawn).toEqual([`"borderColor":"${colors.control}"`]);
+  });
+
   it('DeadlineField without a day offers the dialog and no Clear', async () => {
     const changed = await deadline(null, DUE);
 

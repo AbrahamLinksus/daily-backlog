@@ -27,10 +27,11 @@ interface StrikeProps {
   line: Lines[number];
   crossed: SharedValue<number>;
   rightToLeft: boolean;
+  bright: boolean;
 }
 
 /** Grows from where reading starts. */
-function Strike({ line, crossed, rightToLeft }: StrikeProps) {
+function Strike({ line, crossed, rightToLeft, bright }: StrikeProps) {
   const growing = useAnimatedStyle(() => ({ transform: [{ scaleX: crossed.value }] }));
   const place = {
     left: line.x,
@@ -38,16 +39,19 @@ function Strike({ line, crossed, rightToLeft }: StrikeProps) {
     width: line.width,
     transformOrigin: rightToLeft ? 'right center' : 'left center',
   };
-  return <Animated.View style={[styles.strike, place, growing]} testID="strike" />;
+  const ink = bright && styles.brightStrike;
+  return <Animated.View style={[styles.strike, ink, place, growing]} testID="strike" />;
 }
 
 interface Props {
   title: string;
   done: boolean;
   style?: StyleProp<TextStyle>;
+  /** Over the character a done title stays white, and so does its line. */
+  bright?: boolean;
 }
 
-export function TitleText({ title, done, style }: Props) {
+export function TitleText({ title, done, style, bright = false }: Props) {
   const [lines, setLines] = useState<Lines>([]);
   const crossed = useProgress(done, durations.draw);
   const measure = ({ nativeEvent }: TextLayoutEvent) => setLines(nativeEvent.lines);
@@ -56,7 +60,12 @@ export function TitleText({ title, done, style }: Props) {
       <Text
         onTextLayout={measure}
         // Until the rows are measured the plain underline-style strike stands in.
-        style={[styles.title, style, done && styles.done, done && !lines.length && styles.plain]}
+        style={[
+          styles.title,
+          style,
+          done && !bright && styles.done,
+          done && !lines.length && styles.plain,
+        ]}
       >
         {title}
       </Text>
@@ -67,6 +76,7 @@ export function TitleText({ title, done, style }: Props) {
               line={line}
               crossed={crossed}
               rightToLeft={RIGHT_TO_LEFT.test(title)}
+              bright={bright}
             />
           ))
         : null}
@@ -79,4 +89,5 @@ const styles = StyleSheet.create({
   done: { color: colors.muted },
   plain: { textDecorationLine: 'line-through' },
   strike: { position: 'absolute', height: 2, backgroundColor: colors.muted },
+  brightStrike: { backgroundColor: colors.text },
 });

@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { taskMetaText } from '../../domain/text';
 import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 import { durations, timing } from '../theme/motion';
-import { colors, LARGE_TEXT, radii, type } from '../theme/tokens';
+import { colors, LARGE_TEXT, radii, rowTextShadow, type } from '../theme/tokens';
 import { Press } from './Press';
 import { Tick } from './Tick';
 import { TitleText } from './TitleText';
@@ -50,11 +50,12 @@ function useSlideIn(fresh: boolean) {
   }));
 }
 
-function Meta({ parts, shadowed }: { parts: MetaPart[]; shadowed: boolean }) {
+/** Over the character every word is white, so what is due soon is not orange there. */
+function Meta({ parts, over }: { parts: MetaPart[]; over: boolean }) {
   return (
-    <Text style={[styles.meta, shadowed && styles.shadow]}>
+    <Text style={[styles.meta, over && [styles.shadow, styles.bright]]}>
       {parts.map((part, index) => (
-        <Text key={part.text} style={part.hot && styles.hot}>
+        <Text key={part.text} style={part.hot && !over && styles.hot}>
           {index > 0 ? taskMetaText.separator : ''}
           {part.text}
         </Text>
@@ -67,8 +68,13 @@ function Name({ title, meta = [], done, onOpen, overCharacter = false }: Props) 
   const label = [title, ...meta.map((part) => part.text)].join(', ');
   const words = (
     <>
-      <TitleText title={title} done={done} style={overCharacter && styles.shadow} />
-      {meta.length ? <Meta parts={meta} shadowed={overCharacter} /> : null}
+      <TitleText
+        title={title}
+        done={done}
+        bright={overCharacter}
+        style={overCharacter && styles.shadow}
+      />
+      {meta.length ? <Meta parts={meta} over={overCharacter} /> : null}
     </>
   );
   const face = [styles.name, overCharacter && styles.flushEnd];
@@ -145,11 +151,8 @@ const styles = StyleSheet.create({
   flushEnd: { paddingEnd: 0 },
   meta: { ...type.small, color: colors.muted },
   hot: { color: colors.accent },
-  shadow: {
-    textShadowColor: colors.rowShadow,
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
+  bright: { color: colors.text },
+  shadow: rowTextShadow,
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, paddingBottom: 10 },
   cell: { width: '50%', padding: 4 },
   whole: { width: '100%' },

@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: colors.bg,
     borderWidth: 2,
-    borderColor: colors.line,
+    borderColor: colors.control,
     borderRadius: radii.button,
   },
   tall: { minHeight: 76, textAlignVertical: 'top' },

@@ -1,9 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, type } from '../theme/tokens';
+import { colors, rowTextShadow, type } from '../theme/tokens';
 import type { SampleRow } from './sample';
 
-/** Text and ticks are never see-through. The right fifth stays free of the title. */
+/**
+ * Text and ticks are never see-through, and every word is white, because the character shows
+ * through the card behind it. The right fifth stays free of the title.
+ */
 export function TaskRow({ row, first }: { row: SampleRow; first: boolean }) {
   return (
     <View
@@ -25,12 +28,6 @@ export function TaskRow({ row, first }: { row: SampleRow; first: boolean }) {
   );
 }
 
-const shadow = {
-  textShadowColor: colors.rowShadow,
-  textShadowOffset: { width: 0, height: 1 },
-  textShadowRadius: 3,
-};
-
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 58 },
   divided: { borderTopWidth: 1, borderTopColor: colors.line },
@@ -44,7 +41,7 @@ const styles = StyleSheet.create({
   tick: { width: 26, height: 26, borderRadius: 13, borderWidth: 3, borderColor: colors.muted },
   ticked: { backgroundColor: colors.accent, borderColor: colors.accent },
   name: { flex: 1, paddingVertical: 8, paddingLeft: 6, paddingRight: '20%' },
-  title: { ...type.body, ...shadow, color: colors.text },
-  done: { color: colors.muted, textDecorationLine: 'line-through' },
-  meta: { ...type.small, ...shadow, color: colors.muted },
+  title: { ...type.body, ...rowTextShadow, color: colors.text },
+  done: { textDecorationLine: 'line-through' },
+  meta: { ...type.small, ...rowTextShadow, color: colors.text },
 });

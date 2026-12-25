@@ -5,14 +5,17 @@ export const colors = {
   page: '#0A0A0A',
   bg: '#141414',
   card: '#1F1F1F',
+  /** Plain divider lines. */
   line: '#333333',
+  /** Outlines of buttons, day choices and other controls, and a switched-off switch. */
+  control: '#757575',
   edge: '#3A3A3A',
   text: '#FFFFFF',
   muted: '#ADADAD',
   accent: '#D97757',
   danger: '#FF6B6B',
-  /** `card` at half strength: the middle of the see-through oval. */
-  cardSeeThrough: 'rgba(31,31,31,0.5)',
+  /** `card` at 65%: the middle of the see-through oval. Text over it is `text`, never `muted`. */
+  cardSeeThrough: 'rgba(31,31,31,0.65)',
   rowShadow: 'rgba(0,0,0,0.7)',
   toast: '#2A2A2A',
   /** The round knob of a switch. */
@@ -42,3 +45,10 @@ export const TOUCH_TARGET = 44;
 export const LARGE_TEXT = 1.5;
 
 export const shadows = { card: '0px 12px 32px rgba(0,0,0,0.55)' } as const;
+
+/** Under the words of a row the character may stand behind. */
+export const rowTextShadow = {
+  textShadowColor: colors.rowShadow,
+  textShadowOffset: { width: 0, height: 1 },
+  textShadowRadius: 3,
+} as const;

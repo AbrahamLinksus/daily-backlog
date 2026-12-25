@@ -62,6 +62,6 @@ const faces = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderWidth: 2,
-    borderColor: colors.line,
+    borderColor: colors.control,
   },
 });
