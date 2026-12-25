@@ -511,13 +511,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-16
 - Context: SPEC F-6 (The Crew), §10 (Where sounds come from, Repo) · LLD §8.6, §13.2 (Notification buttons, Channels) · files: assets/icon/*, res/drawable/ic_*, .results/T-86/*, docs/DESIGN.md (read), docs/design/prototype.html (read, `CREW` only)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] An original design in the app's dark gray and orange that fits The Crew's style. It is not based on any existing character, brand or app icon
-  - [ ] It has a foreground, a background and a one-colour version, plus a matching one-colour notification icon that replaces the plain one from T-03
-  - [ ] A preview in `.results/T-86/` shows it at phone size in round and square masks. It stays clear and nothing important is cut off
-  - [ ] The owner sees the preview and approves it before the files are added to `assets/icon/` or `res/`
-- Result: —
+  - [x] An original design in the app's dark gray and orange that fits The Crew's style. It is not based on any existing character, brand or app icon
+  - [x] It has a foreground, a background and a one-colour version, plus a matching one-colour notification icon that replaces the plain one from T-03
+  - [x] A preview in `.results/T-86/` shows it at phone size in round and square masks. It stays clear and nothing important is cut off
+  - [x] The owner sees the preview and approves it before the files are added to `assets/icon/` or `res/`
+- Result: ✅ version B "Big eyes" with one-colour and notification icons; seen in the emulator app list, nothing cut off; themed icon, start screen and notification icon not seen on a device yet · approved under D-34 · dac82da
 
 ### T-41 · M2 phone checklist
 - Owner: docs
