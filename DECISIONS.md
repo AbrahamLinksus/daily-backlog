@@ -42,6 +42,9 @@
 | D-38 | 2026-12-25 | Saving to disk (under D-34, owner to confirm) | `synchronous=FULL`, so a power cut cannot lose a tap; no change to the stored format | NORMAL, slightly faster | T-10 |
 | D-39 | 2026-12-25 | Late reminders after midnight (under D-34, owner to confirm) | As LLD §6.2 says: a reminder of an open, unmoved task stays after midnight, and every one missed while the phone was off shows once, however old | drop reminders of past days | T-10 |
 | D-40 | 2026-12-25 | Two small ports (under D-34) | `Logger` (codes only, 200 entries at most, no task text) and `SoundFiles` (lists the sound folder) | call the adapters directly | T-10 |
+| D-41 | 2026-12-25 | Reminders share one group (under D-34, owner to confirm) | The app groups its reminders under a silent "Reminders" header, because Android 16 silences an app's second loose notification. With several waiting, the buttons are one tap further away | leave them loose, and silent | T-87 |
+| D-42 | 2026-12-25 | Which version the owner tests (under D-34) | Tag `m1-phone-test`: the last version with the M1 test screen, which T-17 removes from main | hold back T-17 until the phone tests | T-14 to T-17 |
+| D-43 | 2026-12-25 | Rule D-34 goes on | The owner, awake again, asked to continue with every task that is not blocked until they return. D-34 stays in force until then | stop | all |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

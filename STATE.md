@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (13/17 tasks) |
+| Milestone | M1 · Prove it on the phone (14/17 tasks; T-14 to T-16 wait for the owner's phone; M2 started under D-35) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M1 as-built sync also needs LLD 13.2, 13.5, 13.6: reminders are one app group with a silent summary, `DismissReceiver`, and "missed" means more than 60 s late (T-87, D-41).
+- M1 proofs passed on the emulator with ca04e7e. Not covered there: a locked phone before its first unlock, a maker's battery saver, how sounds sound.
 - Emulator (D-35) found: Android 16 bundles an app's second loose notification and silences it before it rings, so a reminder is mute while an earlier one is unanswered. Fix is T-87; T-14 to T-16 on the owner's phone wait for it.
 - M1 as-built sync, LLD 15 (P2): Android refuses `force-idle` while an alarm-clock reminder is under an hour away, so P2 is "left alone with the screen off", not forced deep idle.
 - Owner choice open: the three reminder buttons are cut off on Android 16 ("DONE AND D…"); shorter default words are needed. Offer options, do not choose.

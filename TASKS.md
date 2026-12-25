@@ -178,13 +178,13 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: backend-coder
 - Depends on: T-09
 - Context: LLD §7.4 to §7.6, §13.2, §13.6 · found on the emulator (D-35) · files: modules/backlog-native/android/src/main/java/app/dailybacklog/nativekit/{notify,alarms,sounds}/*, their tests
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] With one or more reminders unanswered, the next one still makes its sound on Android 16 (checked on the emulator: `notification_alert` shows a sound, no `FLAG_SILENT`)
-  - [ ] Several missed reminders shown together still make only one sound
-  - [ ] Done, Snooze, Move, a swipe and a tap on the notification leave no empty group header behind, and never remove another reminder
-  - [ ] Each reminder keeps its own three buttons and its own channel sound
-- Result: —
+  - [x] With one or more reminders unanswered, the next one still makes its sound on Android 16 (checked on the emulator: `notification_alert` shows a sound, no `FLAG_SILENT`)
+  - [x] Several missed reminders shown together still make only one sound
+  - [x] Done, Snooze, Move, a swipe and a tap on the notification leave no empty group header behind, and never remove another reminder
+  - [x] Each reminder keeps its own three buttons and its own channel sound
+- Result: ✅ review 0 major; on the emulator three unanswered reminders all rang, two missed ones made one sound · approved under D-34 · ca04e7e
 
 ### T-14 · Owner step: signing key and USB debugging
 - Owner: tester (records the result) · **Owner step**
@@ -220,7 +220,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
   - [ ] P4: tick and undo work on the widget with the app closed
   - [ ] P6: a Crew tone and a file added after install both play, and silent mode and Do Not Disturb silence them
   - [ ] Every failed proof has an alternative the owner agreed to, and a new task for it. M2 does not start before that
-- Result: —
+- Result: passed on the emulator only (D-35), 2026-12-25; still open for the owner's phone, build the tag `m1-phone-test` (D-42)
 
 ---
 
@@ -233,7 +233,7 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-16
 - Context: SPEC US-23, F-6 · LLD §9.1 (`useLayout`), §9.6, §9.7 · files: src/ui/today/*, src/ui/theme/*, src/ui/hooks/useLayout.ts, src/ui/Root.tsx, src/ui/proof/* (delete), tests/ui/today/*, tests/ui/Root.test.tsx, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] The §9.6 formulas are pure functions with tests at 320, 390, 600 and 1200 wide
   - [ ] The trial screen uses sample rows and a plain-shape stand-in built with the same layers as The Crew, in a wide, a square and a tall version
@@ -302,7 +302,7 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC US-07, F-3, F-6, F-11, F-12 · LLD §1.5, §4.1, §4.5, §9.5 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words"), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] Every text the M2 screens and toasts need is here, so no screen holds its own wording
   - [ ] Tests check the wording of each spec example, with Friday and one other day
@@ -325,7 +325,7 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC US-09, F-7 · LLD §2 · files: src/domain/labels.ts, src/domain/punMatches.ts, tests/domain/labels.test.ts, docs/design/prototype.html (read, `PUN` only)
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] The 17 word groups match the prototype, in the same order, and all pass the label rules
   - [ ] "Brace yourself" as a tomorrow label becomes "Move to tomorrow"
@@ -336,7 +336,7 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC F-8 step 1, §6 · LLD §3, §16 · files: src/ports/store.ts, src/adapters/sqlite/*, tests/adapters/sqlite/*
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
   - [ ] All tables and indexes in §3.3 exist through numbered migrations
   - [ ] Outbox rules hold: one row per task, order kept, create then trash removes the row
