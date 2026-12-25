@@ -360,13 +360,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC F-6 (Adding a picture), F-12 · LLD §8.2, §8.5, §13.1, §13.2 (Pictures) · files: native/pictures/*, native/module/*, src/ports/native.ts, src/adapters/native/*, ktest/**, tests/adapters/native/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Pictures are trimmed and scaled to 1000 px at most, and a cut-off or solid background is reported
-  - [ ] A pack file is read as a stream. Wrong format, damaged or over 40 MB is refused
-  - [ ] Sounds in a pack are checked and stored now. A bad sound is dropped and counted
-  - [ ] Test packs are built in code. No pack file is in the repo
-- Result: —
+  - [x] Pictures are trimmed and scaled to 1000 px at most, and a cut-off or solid background is reported
+  - [x] A pack file is read as a stream. Wrong format, damaged or over 40 MB is refused
+  - [x] Sounds in a pack are checked and stored now. A bad sound is dropped and counted
+  - [x] Test packs are built in code. No pack file is in the repo
+- Result: ✅ pictures and packs read as a stream, bad files refused; Kotlin 345; two review rounds; Android picture codec not yet tried on the emulator · approved under D-34 · 358b14b
 
 ### T-29 · Android date and time dialogs
 - Owner: backend-coder
@@ -387,6 +387,7 @@ Once T-33 is done, T-34 to T-39 can run together.
   - [ ] Included packs are added once. The first is selected on the very first start
   - [ ] A missing picture falls back to The Crew. A missing sound falls back to the phone's default
   - [ ] Edited or deleted packs are never replaced or added again
+  - [ ] A pack folder left by an import that was cut off is removed at the next start (from the T-28 review)
 - Result: —
 
 ### T-31 · Wiring for M2
@@ -492,6 +493,7 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Acceptance criteria:
   - [ ] Character lists every pack with three of its pictures, and one tap switches Today
   - [ ] Settings shows only rows that already work. No row leads nowhere
+  - [ ] A picture or pack file that never answers ends with a message after a time limit (from the T-28 review)
 - Result: —
 
 ### T-40 · Speed test build
@@ -926,6 +928,7 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
   - [ ] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
   - [ ] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
   - [ ] A changed picture or sound is published to the widget and notifications
+  - [ ] A replaced picture is stored under a new name, then the row changes, then the old files go. Files that no row uses are removed (from the T-28 review)
 - Result: —
 
 ### T-75 · Daily backup
