@@ -880,12 +880,12 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: backend-coder
 - Depends on: T-65
 - Context: SPEC US-21, US-22, F-10 · LLD §7.2, §7.5, §13.2 (Widget drawing), §13.5 · files: native/logic/WidgetModel.kt, ktest/**, tests/fixtures/shared/widget-cases.json (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] JUnit passes the same cases as Jest, including 3 of 5 to 4 of 5 with "Nearly there"
-  - [ ] The model covers nothing planned, not connected, called it a day and more than 5 tasks
-  - [ ] Names hidden always gives the walk, at every size
-- Result: —
+  - [x] JUnit passes the same cases as Jest, including 3 of 5 to 4 of 5 with "Nearly there"
+  - [x] The model covers nothing planned, not connected, called it a day and more than 5 tasks
+  - [x] Names hidden always gives the walk, at every size
+- Result: ✅ reviewed, 0 critical, 0 major, 2 minor (go into T-67); JUnit 378, Jest 1930 · approved under D-34 · 5173386
 
 ### T-67 · Draw the walk and the full list
 - Owner: frontend-coder

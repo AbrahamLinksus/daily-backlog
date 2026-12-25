@@ -79,6 +79,7 @@
 | D-75 | 2026-12-25 | Plan tomorrow lists the 8 most pressing backlog tasks, as in the prototype; a full tomorrow warns and still adds; "Another day" from the review starts with no day | List the whole backlog (SPEC F-5 wording) | A short list suits the evening; the owner is told and can change it | T-62 |
 | D-77 | 2026-12-26 | Words for Notion as built in src/domain/textSync.ts; disconnect says that tasks stay on the phone and in Notion, and how many unsent changes will not reach Notion | Ask the owner first | D-68; the owner sees the list at the end and can change any of them | T-44 |
 | D-76 | 2026-12-25 | With the Reminders switch off: snooze says "Saved. Reminders are off.", Call it a day "Done for today. Reminders are off.", Keep going after all "You're back on. Reminders are off."; the Backlog shows no reminder time | Keep the old words | They promised reminders that do not come | T-60 |
+| D-78 | 2026-12-26 | A large widget with nothing to list (not set up, nothing planned) shows the walk with its message | An empty list | LLD 13.2 does not say; an empty box looks broken | T-67 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
