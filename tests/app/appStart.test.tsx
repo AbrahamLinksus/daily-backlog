@@ -14,6 +14,8 @@ const fake = () => jest.requireActual<typeof import('./fakeDevice')>('./fakeDevi
 jest.mock('expo', () => fake().expoModule);
 jest.mock('expo-file-system', () => fake().fileSystemModule);
 jest.mock('expo-sqlite', () => fake().sqliteModule);
+// The pictures are native views, which the fake `expo` above does not make.
+jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,

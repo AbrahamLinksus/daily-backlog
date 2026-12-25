@@ -7,6 +7,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useCrewMotion } from '../crew/useCrewMotion';
 import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 
 import {
@@ -23,15 +24,20 @@ import {
 
 type Size = { width: number; height: number };
 
-/** The scroll position and every style that follows it. All of it runs on the UI thread. */
-export function useScrollScene(scene: Scene | null, glow: Size) {
+/**
+ * The scroll position and every style that follows it. All of it runs on the UI thread. Only The
+ * Crew `leans`.
+ */
+export function useScrollScene(scene: Scene | null, glow: Size, leans = false) {
   const y = useSharedValue(0);
   const reduced = useLiveReducedMotion();
   const [headerTaps, setHeaderTaps] = useState(true);
   const travel = scene?.travel ?? 0;
 
+  const crew = useCrewMotion(reduced, travel);
   const onScroll = useAnimatedScrollHandler((event) => {
     y.value = event.contentOffset.y;
+    crew.scrolled(event.contentOffset.y);
   });
   useAnimatedReaction(
     () => tappable(progress(y.value, travel)),
@@ -42,7 +48,9 @@ export function useScrollScene(scene: Scene | null, glow: Size) {
   );
 
   const character = useAnimatedStyle(() =>
-    scene ? characterStyle(scene, y.value, reduced) : { transform: [] },
+    scene
+      ? characterStyle(scene, y.value, reduced, leans ? crew.motion.lean.value : 0)
+      : { transform: [] },
   );
   const oval = useAnimatedStyle(() =>
     scene ? glowStyle(scene, y.value, glow) : { transform: [] },
@@ -56,7 +64,8 @@ export function useScrollScene(scene: Scene | null, glow: Size) {
   const big = useAnimatedStyle(() => ({ opacity: bigOpacity(progress(y.value, travel)) }));
   const small = useAnimatedStyle(() => ({ opacity: smallOpacity(progress(y.value, travel)) }));
 
-  return { onScroll, reduced, headerTaps, styles: { character, oval, solid, pinned, big, small } };
+  const styles = { character, oval, solid, pinned, big, small };
+  return { onScroll, reduced, headerTaps, crew: crew.motion, styles };
 }
 
 export type ScrollStyles = ReturnType<typeof useScrollScene>['styles'];

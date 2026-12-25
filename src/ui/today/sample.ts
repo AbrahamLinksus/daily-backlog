@@ -31,7 +31,14 @@ export function summaryOf(rows: SampleRow[]) {
 }
 
 export const TRIAL_WORDS = {
-  shape: { wide: 'Shape: wide', square: 'Shape: square', tall: 'Shape: tall' },
+  character: {
+    nothing_done: 'Character: snail',
+    started: 'Character: frog',
+    over_halfway: 'Character: owl',
+    nearly_there: 'Character: bear',
+    all_done: 'Character: lion',
+    given_up: 'Character: resting snail',
+  },
   oneRow: 'Show one row',
   allRows: 'Show all rows',
   tabs: ['Today', 'Backlog', 'Week'],

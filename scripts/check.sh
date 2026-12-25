@@ -64,13 +64,7 @@ run "format" bin prettier --check .
 run "lint, complexity, sizes" bin eslint . --max-warnings 0
 run "types" bin tsc --noEmit
 run "layers" bin depcruise src modules App.tsx index.ts
-# A generated picture without its source also runs the check, which then fails.
-if [ -f assets/crew/crew.json ] || compgen -G 'assets/crew/generated/*' >/dev/null ||
-  compgen -G 'modules/backlog-native/android/src/main/res/drawable/crew_*.xml' >/dev/null; then
-  run "generated art" node scripts/build-crew.mjs --check
-else
-  echo "SKIPPED generated art: assets/crew/crew.json does not exist yet"
-fi
+run "generated art" node scripts/build-crew.mjs --check
 # A tone file without its source also runs the check, which then fails.
 if [ -f assets/crew/crew-sounds.json ] ||
   compgen -G 'modules/backlog-native/android/src/main/res/raw/crew_*.wav' >/dev/null; then

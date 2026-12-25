@@ -2,6 +2,8 @@
  * The formulas of LLD §9.6 as pure functions, in dp. Those that run per frame are worklets, and a
  * worklet must be declared above the ones that call it.
  */
+import { leanShift } from '../crew/motion';
+
 const SMALL_HEADER = 68;
 export const CARD_BORDER = 1;
 export const CARD_BOTTOM_GAP = 16;
@@ -138,13 +140,15 @@ export function place(scene: Scene, k: number) {
 }
 
 /** For a `w` by `h` view at the panel's top left, scaled about its own centre. */
-export function characterStyle(scene: Scene, y: number, reduced: boolean) {
+export function characterStyle(scene: Scene, y: number, reduced: boolean, lean = 0) {
   'worklet';
-  const at = place(scene, reduced ? 0 : progress(y, scene.travel));
+  const k = reduced ? 0 : progress(y, scene.travel);
+  const at = place(scene, k);
+  const shift = leanShift(lean, k, scene, at.q);
   return {
     transform: [
-      { translateX: at.cx - scene.w / 2 },
-      { translateY: at.cy - scene.h / 2 },
+      { translateX: at.cx - scene.w / 2 - shift.left },
+      { translateY: at.cy - scene.h / 2 - shift.up },
       { scale: at.q },
     ],
   };

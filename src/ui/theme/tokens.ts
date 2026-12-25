@@ -12,9 +12,6 @@ export const colors = {
   /** `card` at half strength: the middle of the see-through oval. */
   cardSeeThrough: 'rgba(31,31,31,0.5)',
   rowShadow: 'rgba(0,0,0,0.7)',
-  /** Neutral grays of the trial screen's stand-in. */
-  standInBody: '#8C8C8C',
-  standInFront: '#4A4A4A',
 } as const;
 
 export const type = {

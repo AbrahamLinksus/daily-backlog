@@ -2,18 +2,19 @@ import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import type { CrewName } from '../../domain/character';
+import { CREW_ART } from '../crew/art';
+import { CrewPicture } from '../crew/CrewPicture';
 import { HeaderBlock, type HeaderLink } from './HeaderBlock';
 import type { SampleRow } from './sample';
 import { SmallHeader } from './SmallHeader';
-import { StandIn } from './StandIn';
-import type { Art } from './standInArt';
 import { TaskCard } from './TaskCard';
 import { CARD_BOTTOM_GAP, cardMinHeight, glowSize, heroBox, sideGap } from './scrollEffect';
 import { useScene } from './useScene';
 import { useScrollScene } from './useScrollScene';
 
 interface Props {
-  art: Art;
+  crew: CrewName;
   rows: SampleRow[];
   line: string;
   count: string;
@@ -23,13 +24,16 @@ interface Props {
 }
 
 /** LLD §9.6, back to front: character, scroll view (header block, card), small header. */
-export function TodayPanel({ art, rows, line, count, links, safeTop, wide }: Props) {
+export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Props) {
   const window = useWindowDimensions();
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [helloH, setHelloH] = useState(0);
-  const scene = useScene({ area, helloH, safeTop, windowHeight: window.height, wide }, art);
+  const { width: nw, height: nh } = CREW_ART[crew];
+  const measured = { area, helloH, safeTop, windowHeight: window.height, wide };
+  const scene = useScene(measured, { nw, nh });
   const glow = scene ? glowSize(scene, window) : { width: 0, height: 0 };
-  const scroll = useScrollScene(scene, glow);
+  // Every character shown here is one of The Crew, so it leans.
+  const scroll = useScrollScene(scene, glow, true);
   const side = area.width ? sideGap(area.width, wide) : 0;
 
   const measureArea = ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
@@ -39,12 +43,11 @@ export function TodayPanel({ art, rows, line, count, links, safeTop, wide }: Pro
     <View onLayout={measureArea} style={styles.fill} testID="today-panel">
       {scene ? (
         <Animated.View
-          importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
           style={[styles.character, { width: scene.w, height: scene.h }, scroll.styles.character]}
           testID="character"
         >
-          <StandIn art={art} width={scene.w} />
+          <CrewPicture name={crew} width={scene.w} motion={scroll.crew} />
         </Animated.View>
       ) : null}
       <Animated.ScrollView

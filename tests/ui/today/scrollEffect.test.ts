@@ -19,7 +19,13 @@ import {
   tappable,
   type Measures,
 } from '../../../src/ui/today/scrollEffect';
-import { STAND_INS } from '../../../src/ui/today/standInArt';
+
+/** A wide, a square and a tall picture. */
+const STAND_INS = {
+  wide: { nw: 200, nh: 160 },
+  square: { nw: 160, nh: 160 },
+  tall: { nw: 120, nh: 200 },
+};
 
 /** At 1200 the panel's inner width is that of the 1.6 : 1 : 1 split: (1200 - 88) * 1.6 / 3.6 - 2. */
 const WINDOWS = [
@@ -68,7 +74,7 @@ const setUp = (c: (typeof CASES)[number]) => {
   return { m, scene, box, bar: 68 + c.safeTop };
 };
 
-describe.each(CASES)('the $shape stand-in at $width wide: its frames', (c) => {
+describe.each(CASES)('the $shape picture at $width wide: its frames', (c) => {
   const { scene, box, bar } = setUp(c);
   it('starts fitted in the hero box, centred', () => {
     const hero = heroBox(c.P, c.height);
@@ -98,7 +104,7 @@ describe.each(CASES)('the $shape stand-in at $width wide: its frames', (c) => {
   });
 });
 
-describe.each(CASES)('the $shape stand-in at $width wide: its oval', (c) => {
+describe.each(CASES)('the $shape picture at $width wide: its oval', (c) => {
   const { m, scene } = setUp(c);
 
   it('keeps the oval centred on the character, in the card’s own space', () => {

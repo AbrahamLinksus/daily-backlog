@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { STAND_INS, type Shape } from '../../../src/ui/today/standInArt';
+import { CREW_ART } from '../../../src/ui/crew/art';
 import { TodayScreen } from '../../../src/ui/today/TodayScreen';
 import { motion, resetMotion } from '../reanimatedMock';
 
@@ -77,13 +77,12 @@ describe('TodayScreen', () => {
     expect(screen.queryByTestId('see-through')).toBeNull();
   });
 
-  it('TodayScreen draws the character behind a see-through card with the four layers', async () => {
+  it('TodayScreen draws the character behind a see-through card, as one named image', async () => {
     await show();
 
     expect(styleOf('character').width).toBeGreaterThan(0);
-    for (const layer of ['back', 'white', 'pupil', 'front']) {
-      expect(screen.getByTestId(`stand-in-${layer}`, { includeHiddenElements: true })).toBeTruthy();
-    }
+    expect(screen.getByRole('image', { name: 'The Crew' })).toBeTruthy();
+    expect(screen.getByTestId('character').props.pointerEvents).toBe('none');
     expect(screen.getByTestId('see-through').props.style).toBeTruthy();
     expect(JSON.stringify(styleOf('see-through'))).toContain('radial-gradient(ellipse');
     expect(styleOf('task-card').marginHorizontal).toBe(20);
@@ -100,19 +99,17 @@ describe('TodayScreen trial switches', () => {
     expect(styleOf('task-card').minHeight).toBe(760 - 68 - 16);
   });
 
-  it('TodayScreen goes through the wide, square and tall stand-ins', async () => {
+  it('TodayScreen goes through the six of The Crew', async () => {
     await show();
-    const ratios: number[] = [];
+    const names = ['snail', 'frog', 'owl', 'bear', 'lion', 'resting snail'];
 
-    for (const label of ['Shape: wide', 'Shape: square', 'Shape: tall']) {
-      expect(screen.getByText(label)).toBeTruthy();
-      const { width, height } = styleOf('character') as { width: number; height: number };
-      ratios.push(width / height);
-      await press('trial-shape');
+    for (const [index, state] of Object.keys(CREW_ART).entries()) {
+      expect(screen.getByText(`Character: ${names[index]}`)).toBeTruthy();
+      expect(screen.getByTestId(`crew-${state}`)).toBeTruthy();
+      await press('trial-character');
     }
 
-    expect(ratios.map((r) => Math.sign(Math.round((r - 1) * 100)))).toEqual([1, 0, -1]);
-    expect(screen.getByText('Shape: wide')).toBeTruthy();
+    expect(screen.getByText('Character: snail')).toBeTruthy();
   });
 });
 
@@ -273,16 +270,5 @@ describe('TodayScreen layout', () => {
     expect(screen.queryByTestId('tab-bar')).toBeNull();
     expect(screen.getByTestId('backlog-space')).toBeTruthy();
     expect(styleOf('task-card').marginHorizontal).toBeCloseTo(44.28);
-  });
-});
-
-describe('STAND_INS', () => {
-  it.each(Object.entries(STAND_INS))('the %s one touches all four edges of its box', (_, art) => {
-    const shapes: Shape[] = [...art.back, ...art.white, ...art.pupil, ...art.front];
-
-    expect(Math.min(...shapes.map((s) => s.x))).toBe(0);
-    expect(Math.min(...shapes.map((s) => s.y))).toBe(0);
-    expect(Math.max(...shapes.map((s) => s.x + s.w))).toBe(art.nw);
-    expect(Math.max(...shapes.map((s) => s.y + s.h))).toBe(art.nh);
   });
 });

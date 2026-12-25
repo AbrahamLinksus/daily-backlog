@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/build-crew.mjs from assets/crew/crew.json. Do not edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="174.5dp"
+    android:height="112dp"
+    android:viewportWidth="174.5"
+    android:viewportHeight="112">
+    <group android:translateX="-16" android:translateY="-34">
+        <path android:pathData="M16 146h150q20 0 18-28l-6-44h-26l-6 44q-60 22-130 28z" android:fillColor="#E9C9A0"/>
+        <path android:pathData="M32,94a46,46 0 1,0 92,0a46,46 0 1,0 -92,0z" android:fillColor="#C77B58"/>
+        <path android:pathData="M78 94q-4 -14 12 -12t12 20-26 16-24-32 32-24" android:strokeColor="#8A4B32" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M156 78V48M176 78V48" android:strokeColor="#E9C9A0" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+        <path android:pathData="M144,46a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" android:fillColor="#fff"/>
+        <path android:pathData="M149.5,48a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z" android:fillColor="#15131C"/>
+        <path android:pathData="M142 34h24v9.5h-24z" android:fillColor="#E9C9A0"/>
+        <path android:pathData="M144 43h20" android:strokeColor="#15131C" android:strokeWidth="5" android:strokeLineCap="round"/>
+        <path android:pathData="M168,46a10,10 0 1,0 20,0a10,10 0 1,0 -20,0z" android:fillColor="#fff"/>
+        <path android:pathData="M173.5,48a4.5,4.5 0 1,0 9,0a4.5,4.5 0 1,0 -9,0z" android:fillColor="#15131C"/>
+        <path android:pathData="M166 34h24v9.5h-24z" android:fillColor="#E9C9A0"/>
+        <path android:pathData="M168 43h20" android:strokeColor="#15131C" android:strokeWidth="5" android:strokeLineCap="round"/>
+        <path android:pathData="M155 95h22" android:strokeColor="#15131C" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
+</vector>
