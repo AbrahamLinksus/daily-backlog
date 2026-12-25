@@ -66,7 +66,7 @@ function Content({ state, link, retry }: ContentProps) {
           <Text accessibilityRole="alert" style={styles.error}>
             {startFailedText}
           </Text>
-          <Button label="Try again" testID="start-retry" onPress={retry} />
+          <Button label="Try again" testID="start-retry" onPress={retry} snug />
         </>
       )}
     </SafeAreaView>

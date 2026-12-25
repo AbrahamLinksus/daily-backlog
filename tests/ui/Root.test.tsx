@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { Root } from '../../src/ui/Root';
 import { FakeServices } from './fakes/fakeServices';
@@ -53,6 +54,17 @@ describe('Root', () => {
     await fireEvent.press(screen.getByTestId('start-retry'));
 
     expect(screen.getByTestId('today-screen')).toBeTruthy();
+  });
+});
+
+describe('Root after a failed start', () => {
+  // Jest lays nothing out: on a phone a face that may grow takes the height its column has spare.
+  it('Root keeps the try again button from stretching', async () => {
+    await render(<Root open={() => Promise.reject(new Error('no'))} />);
+
+    const face = screen.getByTestId('start-retry-face');
+
+    expect(StyleSheet.flatten(face.props.style)).toMatchObject({ flexGrow: 0 });
   });
 });
 
