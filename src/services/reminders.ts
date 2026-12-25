@@ -48,6 +48,10 @@ export class ReminderSetup {
     return this.save('characterSoundsOn', on);
   }
 
+  setHideNamesOnWidget(on: boolean): Promise<Outcome> {
+    return this.save('hideNamesOnWidget', on);
+  }
+
   /** What became of a tapped reminder's task. Taps recorded before count first (D-61). */
   async taskState(taskId: string): Promise<TappedTask> {
     try {

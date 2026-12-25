@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 describe('SettingsSheet', () => {
-  it('SettingsSheet shows the reminder rows with their values, then Character', async () => {
+  it('SettingsSheet shows the reminder rows, then Character and the widget switch', async () => {
     const services = packServices();
     services.store.settings.selectedPackId = PACK.id;
 
@@ -51,7 +51,8 @@ describe('SettingsSheet', () => {
     ]);
     expect(screen.getByRole('switch', { name: 'Reminders' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Character sounds' })).toBeChecked();
-    expect(screen.queryByText(/notion|backup|widget/i)).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Hide task names on widget' })).not.toBeChecked();
+    expect(screen.queryByText(/notion|backup|add widget/i)).toBeNull();
   });
 
   it('SettingsSheet names The Crew when the chosen pack is gone', async () => {

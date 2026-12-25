@@ -84,3 +84,13 @@ export const planText = {
   planned: (day: Day, total: number) =>
     `${dayName(day)} is planned: ${total} ${total === 1 ? 'task' : 'tasks'}`,
 };
+
+/** The widget rows of Settings. */
+export const widgetSettingsText = {
+  hideNames: 'Hide task names on widget',
+  hideNamesNote: 'Keeps tasks off your home screen',
+  addWidget: 'Add widget',
+  addWidgetNote: 'Your progress on the home screen',
+  add: 'Add',
+  addByHand: 'Long-press the home screen, then choose Widgets.',
+};

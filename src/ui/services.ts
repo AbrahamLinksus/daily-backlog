@@ -18,6 +18,7 @@ export interface Services {
     | 'setTime'
     | 'setRemindersOn'
     | 'setCharacterSoundsOn'
+    | 'setHideNamesOnWidget'
     | 'taskState'
   >;
   /** Whether the phone's reminders are behind what is saved. Read through `useRemindersBehind`. */
@@ -40,6 +41,11 @@ export interface Services {
   dialogs: {
     pickDate(start: Day | null, min: Day | null): Promise<Day | null>;
     pickTime(start: Clock24 | null): Promise<Clock24 | null>;
+  };
+  /** Add widget: shown only while `canPin` answers true. */
+  widget: {
+    canPin(): Promise<boolean>;
+    requestPin(): Promise<boolean>;
   };
   /** For reading only: a task changes through `actions`. */
   store: {

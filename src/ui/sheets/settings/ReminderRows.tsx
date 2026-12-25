@@ -19,6 +19,8 @@ function useUnreadable(): boolean {
     useSetting('evening'),
     useSetting('remindersOn'),
     useSetting('characterSoundsOn'),
+    // Its switch is further down, under the same message.
+    useSetting('hideNamesOnWidget'),
   ];
   const unread = values.includes(undefined);
   const [late, setLate] = useState(false);

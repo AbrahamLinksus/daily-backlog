@@ -8,6 +8,7 @@ import {
   reminderSetupText,
   reviewText,
   testReminderText,
+  widgetSettingsText,
 } from '../../src/domain/textReminders';
 
 it('the decided words read exactly as decided (D-61, D-64, D-65, D-66)', () => {
@@ -23,6 +24,17 @@ it('the decided words read exactly as decided (D-61, D-64, D-65, D-66)', () => {
   expect(testReminderText).toEqual({
     title: 'Test reminder',
     text: 'This is how your reminders will look and sound.',
+  });
+});
+
+it('the widget rows of Settings read as accepted (D-68)', () => {
+  expect(widgetSettingsText).toEqual({
+    hideNames: 'Hide task names on widget',
+    hideNamesNote: 'Keeps tasks off your home screen',
+    addWidget: 'Add widget',
+    addWidgetNote: 'Your progress on the home screen',
+    add: 'Add',
+    addByHand: 'Long-press the home screen, then choose Widgets.',
   });
 });
 
@@ -65,6 +77,7 @@ it('reminder words have no exclamation marks', () => {
     reminderSettingsText,
     reviewText,
     planText,
+    widgetSettingsText,
   ];
   const words = JSON.stringify([...groups, reminderSetupText, built]);
 

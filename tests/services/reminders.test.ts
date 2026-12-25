@@ -88,6 +88,33 @@ it('setCharacterSoundsOn saves and publishes the switch', async () => {
   expect([sent?.sounds.on, sent?.quietPast]).toEqual([false, false]);
 });
 
+it('setHideNamesOnWidget saves and publishes a snapshot with no task name at once', async () => {
+  const s = await app();
+  await s.seed();
+  const [seeded] = await s.store.all();
+
+  const { answer, sent } = await s.published(() => s.setup.setHideNamesOnWidget(true));
+
+  expect(answer).toEqual({ task: null, message: 'Saved' });
+  expect(await s.store.setting('hideNamesOnWidget')).toBe(true);
+  expect([sent?.snapshot.hideNames, sent?.quietPast]).toEqual([true, false]);
+  expect(sent?.snapshot.days.flatMap((d) => d.rows)).toMatchObject([
+    { taskId: TASK_ID, title: '' },
+  ]);
+  expect(JSON.stringify(sent?.snapshot)).not.toContain(seeded?.title);
+});
+
+it('setHideNamesOnWidget that cannot be saved changes and publishes nothing', async () => {
+  const s = await app();
+  s.store.mutate = () => Promise.reject(new StoreBusyError());
+
+  const answer = await s.setup.setHideNamesOnWidget(true);
+
+  expect(answer).toEqual({ task: null, message: "That didn't save. Try again." });
+  expect(await s.store.setting('hideNamesOnWidget')).toBe(false);
+  expect(s.native.published).toEqual([]);
+});
+
 it('a setting that cannot be saved because the store is busy says so', async () => {
   const s = await app();
   s.store.mutate = () => Promise.reject(new StoreBusyError());

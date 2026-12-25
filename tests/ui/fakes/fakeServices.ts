@@ -118,6 +118,7 @@ export class FakeServices implements Services {
     setTime: done,
     setRemindersOn: done,
     setCharacterSoundsOn: done,
+    setHideNamesOnWidget: done,
     taskState: async () => 'open',
   };
   actions: Services['actions'] = {
@@ -140,4 +141,5 @@ export class FakeServices implements Services {
     remove: async () => undefined,
   };
   dialogs: Services['dialogs'] = { pickDate: async () => null, pickTime: async () => null };
+  widget: Services['widget'] = { canPin: async () => false, requestPin: async () => false };
 }
