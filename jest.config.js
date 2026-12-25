@@ -1,3 +1,6 @@
+// One zone with clock changes, so that local times come out the same on every PC.
+process.env.TZ = 'Europe/Berlin';
+
 module.exports = {
   preset: 'jest-expo/android',
   testMatch: ['<rootDir>/tests/**/*.test.{ts,tsx}'],

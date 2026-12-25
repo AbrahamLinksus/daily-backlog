@@ -93,6 +93,15 @@ export function eveningText(open: number, nextDay: Day) {
     : { title: `${open} ${tasksWord(open)} left`, text: `Decide where they go and ${plan}` };
 }
 
+/** Saved on the phone, but the publish was not accepted. It is repeated on return to the app. */
+export const notAcceptedText = {
+  reminder: "Saved, but the reminder isn't set. Leave the app and open it again to retry.",
+  sound: "Saved, but reminders don't use this sound yet. Leave the app and open it again to retry.",
+};
+
+export const saveFailedText = "That didn't save. Try again.";
+export const startFailedText = 'The app could not start.';
+
 export const soundProblemText = {
   too_large: 'That file is too large. Choose one under 2 MB.',
   not_audio: "That sound can't be played. Choose another.",

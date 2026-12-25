@@ -37,7 +37,7 @@ interface PublisherDeps {
 }
 
 export class Publisher {
-  private last: Promise<void> = Promise.resolve();
+  private last: Promise<unknown> = Promise.resolve();
   /** `quietPast` requests made, and how many an accepted publish has carried out. */
   private quietAsked = 0;
   private quietDone = 0;
@@ -49,20 +49,30 @@ export class Publisher {
    * the recorded actions stay with Kotlin until a publish is accepted. `quietPast` stays wanted
    * until then too.
    */
-  publish(opts: { quietPast?: boolean } = {}): Promise<void> {
+  async publish(opts: { quietPast?: boolean } = {}): Promise<void> {
+    await this.publishChecked(opts);
+  }
+
+  /**
+   * `publish` that answers whether Kotlin accepted it. Each call has an attempt of its own, which
+   * starts after the call, so it carries every change saved before it.
+   */
+  publishChecked(opts: { quietPast?: boolean } = {}): Promise<boolean> {
     if (opts.quietPast) this.quietAsked += 1;
-    this.last = this.last.then(() => this.watched());
-    return this.last;
+    const accepted = this.last.then(() => this.watched());
+    this.last = accepted;
+    return accepted;
   }
 
   /** Only reports an attempt that hangs: the next one never starts beside it. */
-  private async watched(): Promise<void> {
+  private async watched(): Promise<boolean> {
     const watchdog = setTimeout(() => this.d.logger.log('publish.stuck'), STUCK_MS);
-    await this.attempt();
+    const accepted = await this.attempt();
     clearTimeout(watchdog);
+    return accepted;
   }
 
-  private async attempt(): Promise<void> {
+  private async attempt(): Promise<boolean> {
     try {
       for (let redrains = 0; redrains <= MAX_REDRAINS; redrains += 1) {
         const seen = await this.d.drain.drain();
@@ -71,12 +81,13 @@ export class Publisher {
         const { result } = await this.d.bridge.publish(payload);
         if (result === 'ok') this.quietDone = asked;
         if (result === 'older_store') this.d.logger.log('publish.older_store');
-        if (result !== 'newer_actions') return;
+        if (result !== 'newer_actions') return result === 'ok';
       }
       this.d.logger.log('publish.gave_up');
     } catch (error) {
       this.d.logger.log('publish.failed', { code: errorCode(error) });
     }
+    return false;
   }
 
   private async payload(seen: Drained, quietPast: boolean): Promise<PublishPayload> {

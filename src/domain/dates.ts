@@ -72,6 +72,17 @@ export function minutesAhead(now: Now, minutes: number): { day: Day; time: Clock
   };
 }
 
+/**
+ * That wall time in the phone's zone, in epoch milliseconds. A time the clock skips moves forward
+ * and a repeated one takes its first pass, as Kotlin arms them.
+ */
+export function epochOf(day: Day, time: Clock24): number {
+  const [year, month, date] = [day.slice(0, 4), day.slice(5, 7), day.slice(8)].map(Number);
+  const minutes = minutesOfDay(time);
+  const [hours, mins] = [Math.floor(minutes / 60), minutes % 60];
+  return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1, hours, mins).getTime();
+}
+
 /** About when today began, without reading the phone's zone. */
 export function startOfToday(now: Now): number {
   return now.ms - (now.ms % MINUTE_MS) - minutesOfDay(now.time) * MINUTE_MS;
