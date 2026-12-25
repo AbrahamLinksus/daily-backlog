@@ -394,13 +394,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-27, T-29, T-30
 - Context: LLD §0.3, §0.5, §4.4 (drain triggers), §11.5, §15 (Thrown away) · files: src/app/*, index.ts, app.config.ts, jest.config.js, src/services/* (remove proof code only)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `container.ts` creates every M2 service, and it is the only place that creates adapters
-  - [ ] No proof code or proof exception is left outside the plain widget
-  - [ ] `versionCode` is raised, and the layer check passes
-  - [ ] `app.config.ts` uses the launcher icon files in `assets/icon/` when they are there (T-86), and the build still works without them
-- Result: —
+  - [x] `container.ts` creates every M2 service, and it is the only place that creates adapters
+  - [x] No proof code or proof exception is left outside the plain widget
+  - [x] `versionCode` is raised, and the layer check passes
+  - [x] `app.config.ts` uses the launcher icon files in `assets/icon/` when they are there (T-86), and the build still works without them
+- Result: ✅ container creates every M2 service, versionCode 2, icon files used when present; two reviews; opened on the emulator as an update, with fresh data, after back and after a force stop, no crash · approved under D-34 · 77b899a
 
 ### T-32 · Fonts and shared components
 - Owner: frontend-coder

@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M2 as-built sync: the exact LLD and CONVENTIONS changes for T-31 are in its report, section "Rework 1" (PackReader, SoundFiles removed, publisher uses soundFor).
+- T-74, from the T-31 reviews: `PackReader.forget` drops the whole running read, so a pack imported at that moment can be missing for a short time (remember removed ids and filter them out; test an import during a read); an import that never answers blocks the Characters queue until restart.
+- T-33 adds `actions`, `characters`, `dialogs`, `store` and `clock` to `Services` and catches ERR_DIALOG. T-86 names its files assets/icon/{foreground,background,monochrome}.png.
 - T-22 contrast, from T-32: #333333 on #1F1F1F 1.30 (switch off, outlines), toast edge about 1.45, white knob on accent 3.12, disabled accent 1.91.
 - T-33, from the T-32 review: one toast state in the shell, drawn inside the Modal while a sheet is open; turn off the left/right swap; old minors 7 and 8 (src/ui/hooks/useLiveReducedMotion.ts joins its files). Emulator, with the first screen that uses them: components at 100% and 200% text, 320 dp wide, 44 dp targets.
 - T-32 is merged with one criterion open: font files. When the owner says yes: add BricolageGrotesque-ExtraBold.ttf and Figtree-{Medium,SemiBold,Bold}.ttf to modules/backlog-native/android/src/main/assets/fonts/, the two OFL texts to assets/fonts/, set FONT_FILES_PRESENT=true in src/ui/theme/fonts.ts and drop the system font test.
