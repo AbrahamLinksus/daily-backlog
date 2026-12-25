@@ -891,14 +891,14 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: frontend-coder
 - Depends on: T-66
 - Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.2 (Widget drawing), §13.5 · files: native/widget/ui/*, res/layout/*, res/drawable/*, res/values/*, res/xml/*, docs/design/widgets.html (read), docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The walk and the full list match `widgets.html`, and the plain M1 layout is gone
-  - [ ] The character's place is done ÷ total, from the start to the flag
-  - [ ] The full list shows up to 5 tasks, then "2 more"
-  - [ ] A missing picture draws The Crew, never a broken widget
-  - [ ] `strings.xml` has "Already done" for a notification button (D-61, used in T-68)
-- Result: —
+  - [x] The walk and the full list match `widgets.html`, and the plain M1 layout is gone
+  - [x] The character's place is done ÷ total, from the start to the flag
+  - [x] The full list shows up to 5 tasks, then "2 more"
+  - [x] A missing picture draws The Crew, never a broken widget
+  - [x] `strings.xml` has "Already done" for a notification button (D-61, used in T-68)
+- Result: ✅ reviewed, 0 critical, 2 major fixed, 7 minor (4 fixed); Kotlin 380, Jest 1977; OPEN until T-68 is on the emulator: look against widgets.html, 200% text, landscape, late task line · approved under D-34 · 28d8c4d
 
 ### T-68 · Turn the widget on
 - Owner: backend-coder
