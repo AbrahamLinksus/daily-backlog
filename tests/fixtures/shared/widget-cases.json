@@ -1629,6 +1629,55 @@
       }
     },
     {
+      "name": "a task is not late a minute before its time",
+      "snapshot": "fiveOpen",
+      "actions": [],
+      "undo": [],
+      "now": {
+        "ms": 1798133340000,
+        "day": "2026-12-24",
+        "time": "17:29"
+      },
+      "expected": {
+        "status": "day",
+        "openUrl": "dailybacklog://today",
+        "state": "nothing_done",
+        "line": "We have all day. Technically.",
+        "shortLine": "We have all day.",
+        "done": 0,
+        "total": 5,
+        "walkOnly": false,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "done": false,
+            "undoable": false
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "done": false,
+            "undoable": false
+          }
+        ],
+        "movedLine": "Moved. Thursday now has 6 tasks"
+      }
+    },
+    {
       "name": "a task is not late in its own minute",
       "snapshot": "fiveOpen",
       "actions": [],

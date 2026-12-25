@@ -21,7 +21,7 @@ import app.dailybacklog.nativekit.widget.ui.WidgetTaps
 
 private const val TAG = "BacklogNative"
 
-/** Draws every placed widget from the saved state, and arms the next midnight. */
+/** Draws every placed widget from the saved state, and arms the next late task and midnight. */
 internal class WidgetRedraw(
     private val context: Context,
     private val store: NativeStore,
@@ -47,16 +47,25 @@ internal class WidgetRedraw(
         val ids = screen.getAppWidgetIds(provider)
         if (ids.isEmpty()) return
         val time = phoneTime()
-        try {
-            alarms.midnight(WidgetRules.nextMidnight(time))
-        } catch (error: RuntimeException) {
-            Log.w(TAG, "midnight not armed: ${error.javaClass.simpleName}")
-        }
+        arm("midnight") { alarms.midnight(WidgetRules.nextMidnight(time)) }
         val model = store.widgetState().model(Now.at(time.nowMs, time.zone))
+        model.lateAfter?.let { arm("late line") { alarms.late(WidgetRules.minuteOver(time, it)) } }
         val taps = tapsFor(model)
         ids.forEach {
             val views = WidgetRenderer.render(context, model, sizeOf(screen, it), taps)
             screen.updateAppWidget(it, views)
+        }
+    }
+
+    /** An alarm that cannot be armed must not stop the drawing. */
+    private fun arm(
+        what: String,
+        set: () -> Unit,
+    ) {
+        try {
+            set()
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "$what not armed: ${error.javaClass.simpleName}")
         }
     }
 

@@ -7,8 +7,8 @@ import android.content.Intent
 import app.dailybacklog.nativekit.alarms.inBackground
 
 /**
- * A widget added or resized, Android asking for it after a restart, the end of an undo time and
- * midnight: each one redraws every widget from the saved state.
+ * A widget added or resized, Android asking for it after a restart, the end of an undo time, a
+ * task becoming late and midnight: each one redraws every widget from the saved state.
  */
 class BacklogWidgetProvider : BroadcastReceiver() {
     override fun onReceive(

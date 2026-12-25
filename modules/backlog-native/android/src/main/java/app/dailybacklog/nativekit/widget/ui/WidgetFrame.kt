@@ -121,7 +121,9 @@ internal sealed interface WidgetFrame {
                     (room ?: WalkScene.HEIGHT_DP).coerceIn(MIN_SCENE_DP, WalkScene.HEIGHT_DP),
                     model.progress.coerceIn(0f, 1f),
                 )
-            val line = if (message == null) model.shortLine else ""
+            // With names hidden the walk is the only layout, so its line also says what is late.
+            val late = model.lateLine.takeIf { model.walkOnly }
+            val line = if (message == null) late ?: model.shortLine else ""
             val picture = NoticeRules.picture(model)
             return Walk(picture, message, line, model.done, model.total, scene)
         }

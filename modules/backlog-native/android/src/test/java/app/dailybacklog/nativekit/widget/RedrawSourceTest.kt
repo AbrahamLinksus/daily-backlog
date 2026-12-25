@@ -96,11 +96,14 @@ class RedrawSourceTest {
             "if (ids.isEmpty()) return",
             "alarms.midnight(WidgetRules.nextMidnight(time))",
             "store.widgetState()",
+            "alarms.late(WidgetRules.minuteOver(time, it))",
         )
 
     @Test
     fun theWidgetsOwnAlarmsAreExactWhereAllowedAndNeverWakeThePhone() {
         assertInOrder("widget/TickReceiver.kt", "undoEnds(undo.taskId, undo.untilMs)")
+        // Its own name each: two alarms of one name would replace each other.
+        assertInOrder("widget/WidgetAlarms.kt", "set(\"late\", atMs)", "set(\"midnight\", atMs)")
         assertInOrder(
             "widget/WidgetAlarms.kt",
             "manager.setExact(AlarmManager.RTC, atMs, fire)",

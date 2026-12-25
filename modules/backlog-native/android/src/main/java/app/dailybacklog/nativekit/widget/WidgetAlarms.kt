@@ -10,8 +10,8 @@ import android.os.Build
 private const val SCHEME = "backlog-widget"
 
 /**
- * The moments the widget changes by itself: the end of an undo time and midnight. Neither wakes
- * the phone, since nobody sees the widget of a sleeping one.
+ * The moments the widget changes by itself: the end of an undo time, a task becoming late and
+ * midnight. None wakes the phone, since nobody sees the widget of a sleeping one.
  */
 internal class WidgetAlarms(
     private val context: Context,
@@ -22,6 +22,9 @@ internal class WidgetAlarms(
         taskId: String,
         atMs: Long,
     ) = set("undo/$taskId", atMs)
+
+    /** One for the widget: each redraw moves it on to the next task's time. */
+    fun late(atMs: Long) = set("late", atMs)
 
     fun midnight(atMs: Long) = set("midnight", atMs)
 

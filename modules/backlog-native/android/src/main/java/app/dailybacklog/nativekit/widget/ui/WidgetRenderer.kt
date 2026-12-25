@@ -49,8 +49,8 @@ object WidgetRenderer {
         val views = RemoteViews(context.packageName, R.layout.widget_walk)
         val message =
             when (frame.message) {
-                WalkMessage.SETUP -> context.getString(R.string.widget_setup)
-                WalkMessage.NOTHING_PLANNED -> context.getString(R.string.widget_nothing_planned)
+                WalkMessage.SETUP -> context.resources.getString(R.string.widget_setup)
+                WalkMessage.NOTHING_PLANNED -> context.resources.getString(R.string.widget_nothing_planned)
                 null -> ""
             }
         views.setViewVisibility(R.id.widget_head, shownIf(frame.message == null))
@@ -124,7 +124,7 @@ object WidgetRenderer {
         context: Context,
         done: Int,
         total: Int,
-    ): String = context.getString(R.string.widget_count, done, total)
+    ): String = context.resources.getString(R.string.widget_count, done, total)
 
     private fun rowOf(
         context: Context,

@@ -34,7 +34,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 }
             } finally {
                 // Only 50 are armed, so the next one moves up, even if showing this one failed.
-                // The redraw is for a task that has just become late.
+                // A task is late once this minute is over; the redraw arms itself for then.
                 ArmSteps.run(
                     arm = { AlarmScheduler.of(context).reschedule() },
                     draw = { WidgetRedraw.of(context).redraw() },

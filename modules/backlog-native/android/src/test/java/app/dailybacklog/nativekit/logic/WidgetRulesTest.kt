@@ -3,6 +3,7 @@ package app.dailybacklog.nativekit.logic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -58,6 +59,30 @@ class WidgetRulesTest {
     fun noHeightFromAndroidIsNoHeight() {
         assertNull(WidgetRules.heightDp(0))
         assertEquals(110, WidgetRules.heightDp(110))
+    }
+
+    @Test
+    fun aMinuteIsOverAtTheStartOfTheNextOne() {
+        val zone = ZoneId.of("Europe/London")
+        // Now and the time of the task, then the first moment at which the task is late. The last
+        // three are around the clock changes: a skipped minute, and both passes of a repeated one.
+        val cases =
+            listOf(
+                Triple("2026-12-24T17:29:00Z", "17:30", "2026-12-24T17:31:00Z"),
+                Triple("2026-12-24T17:30:00Z", "17:30", "2026-12-24T17:31:00Z"),
+                Triple("2026-12-24T17:30:59.999Z", "17:30", "2026-12-24T17:31:00Z"),
+                Triple("2027-03-28T00:10:00Z", "01:30", "2027-03-28T01:00:00Z"),
+                Triple("2027-10-31T00:10:00Z", "01:30", "2027-10-31T00:31:00Z"),
+                Triple("2027-10-31T01:10:00Z", "01:30", "2027-10-31T01:31:00Z"),
+            )
+
+        cases.forEach { (now, clock, over) ->
+            val time = PhoneTime(Instant.parse(now).toEpochMilli(), zone)
+
+            val at = WidgetRules.minuteOver(time, clock)
+
+            assertEquals(now, Instant.parse(over), Instant.ofEpochMilli(at))
+        }
     }
 
     @Test

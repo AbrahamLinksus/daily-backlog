@@ -62,6 +62,10 @@ data class WidgetModel(
     val rows: List<ModelRow> = emptyList(),
     val walkOnly: Boolean = false,
     val art: WidgetArt? = null,
+    /** 'HH:MM' of the next open row to become late, once that minute is over. */
+    val lateAfter: String? = null,
+    /** The first late task's line, null when none is late. It names no task if names are hidden. */
+    val lateLine: String? = null,
 ) {
     val progress: Float get() = if (total == 0) 0f else done.toFloat() / total
 
@@ -181,7 +185,15 @@ data class WidgetModel(
             val late = open.firstOrNull { it.time != null && it.time < now.time }
             val tooMany = day.tooMany?.takeIf { total > DAY_LIMIT && open.isNotEmpty() }
             val line = late?.lateLine ?: tooMany ?: face.line
-            return base.copy(state = face.state, line = line, shortLine = face.shortLine)
+            // The app's rule (isLate): late only once the task's own minute is over.
+            val next = open.mapNotNull { it.time }.filter { it >= now.time }.minOrNull()
+            return base.copy(
+                state = face.state,
+                line = line,
+                shortLine = face.shortLine,
+                lateAfter = next,
+                lateLine = late?.lateLine,
+            )
         }
     }
 }

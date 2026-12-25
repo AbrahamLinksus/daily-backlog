@@ -47,7 +47,8 @@ class WidgetFrameTest {
 
     @Test
     fun hiddenNamesPutNoTitleIntoAnyView() {
-        val model = day(5).copy(walkOnly = true, line = "“Secret 1” is still waiting.")
+        val nameless = "One task is still waiting."
+        val model = day(5).copy(walkOnly = true, line = nameless, lateLine = nameless)
 
         listOf(null, 110, 250, 400, 900).forEach {
             val shown = frame(model, WidgetSize(360, it))
@@ -55,6 +56,18 @@ class WidgetFrameTest {
             assertTrue("height $it", shown is WidgetFrame.Walk)
             assertTrue("height $it", "Secret" !in shown.toString())
         }
+    }
+
+    @Test
+    fun theWalkSaysWhatIsLateOnlyWithNamesHidden() {
+        val late = day(5).copy(lateLine = "One task is still waiting.")
+
+        val lines =
+            listOf(late.copy(walkOnly = true), late).map {
+                (frame(it, WidgetSize(360, 110)) as WidgetFrame.Walk).line
+            }
+
+        assertEquals(listOf("One task is still waiting.", "I barely moved."), lines)
     }
 
     @Test

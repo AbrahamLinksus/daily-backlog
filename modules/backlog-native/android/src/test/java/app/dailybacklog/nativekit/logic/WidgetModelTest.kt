@@ -87,6 +87,56 @@ class WidgetModelTest {
     }
 
     @Test
+    fun theWidgetAsksToBeDrawnAgainForTheNextTaskToBecomeLate() {
+        val cases = fixture.getJSONArray("cases").mapObjects { it }.associateBy { it.getString("name") }
+        val expected =
+            mapOf(
+                "a task is not late a minute before its time" to "17:30",
+                "a task is not late in its own minute" to "17:30",
+                "an open task past its time names itself" to null,
+                "a ticked task is no longer late" to null,
+                "called it a day shows given up" to null,
+                "snooze changes nothing" to "17:30",
+            )
+
+        expected.forEach { (name, after) ->
+            assertEquals(name, after, build(cases.getValue(name)).lateAfter)
+        }
+    }
+
+    /** The five open tasks with two timed ones, the first in rank order at [first]. */
+    private fun twoTimed(
+        first: String,
+        second: String,
+        now: String,
+    ): WidgetModel {
+        val json = JSONObject(fixture.getJSONObject("snapshots").getJSONObject("fiveOpen").toString())
+        val rows = json.getJSONArray("days").getJSONObject(0).getJSONArray("rows")
+        rows.getJSONObject(0).put("time", first).put("lateLine", "first")
+        rows.getJSONObject(1).put("time", second).put("lateLine", "second")
+        val snapshot = SnapshotJson.read(json.toString())
+        return WidgetModel.build(snapshot, emptyList(), emptyMap(), Now(NOON, "2026-12-24", now))
+    }
+
+    @Test
+    fun ofTwoTimedTasksTheLateOneIsNamedAndTheOtherWaitedForInEitherOrder() {
+        val cases =
+            listOf(
+                // First and second time, now; then the late line and the time still ahead.
+                listOf("18:00", "17:30", "17:00") to (null to "17:30"),
+                listOf("18:00", "17:30", "17:31") to ("second" to "18:00"),
+                listOf("17:30", "18:00", "17:31") to ("first" to "18:00"),
+                listOf("18:00", "17:30", "18:01") to ("first" to null),
+            )
+
+        cases.forEach { (times, expected) ->
+            val model = twoTimed(times[0], times[1], times[2])
+
+            assertEquals("$times", expected, model.lateLine to model.lateAfter)
+        }
+    }
+
+    @Test
     fun noSnapshotAsksToFinishSetup() {
         val model = WidgetModel.build(null, emptyList(), emptyMap(), Now(NOON, "2026-12-24", "12:00"))
 

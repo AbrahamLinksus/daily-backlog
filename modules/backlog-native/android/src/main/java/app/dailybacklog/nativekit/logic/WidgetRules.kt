@@ -1,6 +1,8 @@
 package app.dailybacklog.nativekit.logic
 
 import java.time.Instant
+import java.time.LocalTime
+import java.time.ZonedDateTime
 
 /** The saved state the widget is drawn from, read in one transaction. */
 data class WidgetState(
@@ -54,6 +56,22 @@ object WidgetRules {
 
     /** The height Android gives for a widget; it says 0 when it has none. */
     fun heightDp(reported: Int): Int? = reported.takeIf { it > 0 }
+
+    /**
+     * The first moment today at which the phone's clock is past the minute [clock], which lies
+     * ahead or is running now. A minute the clocks skip is over when they jump.
+     */
+    fun minuteOver(
+        time: PhoneTime,
+        clock: String,
+    ): Long {
+        val now = Instant.ofEpochMilli(time.nowMs).atZone(time.zone)
+        val next = now.toLocalDate().atTime(LocalTime.parse(clock)).plusMinutes(1)
+        val jump = time.zone.rules.getTransition(next)?.takeIf { it.isGap }
+        // In the hour that comes twice, the offset in force now picks the pass we are in.
+        val over = jump?.instant ?: ZonedDateTime.ofLocal(next, time.zone, now.offset).toInstant()
+        return over.toEpochMilli()
+    }
 
     /** The start of the next day in the phone's zone, when the widget shows the next entry. */
     fun nextMidnight(time: PhoneTime): Long =

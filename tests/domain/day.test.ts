@@ -1,8 +1,17 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { clockOf, dayOf, type Clock24, type Day, type Now } from '../../src/domain/dates';
+import { characterView } from '../../src/domain/character';
+import {
+  clockOf,
+  dayOf,
+  parseClock24,
+  type Clock24,
+  type Day,
+  type Now,
+} from '../../src/domain/dates';
 import { afterDeadline, checkWhen, dayIsFull, isLate } from '../../src/domain/day';
 import { task } from '../adapters/sqlite/fixtures';
+import widget from '../fixtures/shared/widget-cases.json';
 
 const at = (day: Day, time: Clock24): Now => ({ ms: 0, day, time });
 const THURSDAY = dayOf(2026, 12, 24);
@@ -32,6 +41,31 @@ describe('isLate', () => {
     const skipped = task({ day: spring, time: clockOf(2, 30) });
 
     expect(isLate(skipped, at(spring, clockOf(3, 0)))).toBe(true);
+  });
+});
+
+// The widget's tests in Kotlin run these same cases, so the two call a task late together.
+describe('the late line of the shared widget cases', () => {
+  const rows = widget.snapshots.fiveOpen.days[0]?.rows ?? [];
+  const tasks = rows.map((row) =>
+    task({
+      id: row.taskId,
+      title: row.title,
+      day: THURSDAY,
+      time: row.time === null ? null : parseClock24(row.time),
+      createdAt: row.order,
+    }),
+  );
+
+  it.each([
+    'a task is not late a minute before its time',
+    'a task is not late in its own minute',
+    'an open task past its time names itself',
+  ])('in the app too: %s', (name) => {
+    const shared = widget.cases.find((c) => c.name === name);
+    const now = at(THURSDAY, parseClock24(shared?.now.time ?? '') ?? NOON.time);
+
+    expect(characterView(tasks, false, now).line).toBe(shared?.expected.line);
   });
 });
 
