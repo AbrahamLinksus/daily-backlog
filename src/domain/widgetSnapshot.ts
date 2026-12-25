@@ -1,6 +1,7 @@
 /** What the widget is given to draw (LLD §7.1). */
 import { faceFor } from './character';
 import { addDays, type Clock24, type Day } from './dates';
+import { DAY_LIMIT } from './day';
 import { compareRank, tasksOn } from './rank';
 import type { CharacterState, Task } from './task';
 import {
@@ -51,8 +52,6 @@ export interface WidgetSnapshot {
 
 const DAYS_AHEAD = 7;
 const ROW_LIMIT = 50;
-/** Tasks a day holds before it is called a lot. */
-const DAY_LIMIT = 5;
 
 /** Due text, else the time. A hidden name sends no title and no meta at all. */
 function rowOf(t: Task, order: number, day: Day, hideNames: boolean): WidgetRow {

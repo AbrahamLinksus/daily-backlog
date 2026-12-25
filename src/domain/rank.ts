@@ -1,9 +1,11 @@
 /** Task order and the lists made from it (LLD §1.1, §1.5). */
-import type { Day } from './dates';
+import { addDays, type Day } from './dates';
 import type { Task } from './task';
 
 const LAST_DAY = '9999';
 const LAST_TIME = '99:99';
+/** The week list is today and this many days after it. */
+const WEEK_AHEAD = 6;
 
 const sortKey = (t: Task): [number, string, string, number, string] => [
   t.done ? 1 : 0,
@@ -31,4 +33,22 @@ export function tasksOn<T extends Task>(tasks: T[], day: Day): T[] {
 /** Open tasks planned on `day` or earlier, ranked. */
 export function leftoversUpTo<T extends Task>(tasks: T[], day: Day): T[] {
   return tasks.filter((t) => t.day !== null && t.day <= day && !t.done).sort(compareRank);
+}
+
+/** Open tasks without a day, ranked. */
+export function backlogOf<T extends Task>(tasks: T[]): T[] {
+  return tasks.filter((t) => t.day === null && !t.done).sort(compareRank);
+}
+
+/** Tasks planned past the week, done ones included: by day, then ranked. */
+export function laterOf<T extends Task>(tasks: T[], today: Day): T[] {
+  const weekEnd = addDays(today, WEEK_AHEAD);
+  return tasks
+    .filter((t) => t.day !== null && t.day > weekEnd)
+    .sort((a, b) => String(a.day).localeCompare(String(b.day)) || compareRank(a, b));
+}
+
+/** Open tasks planned before today, ranked. */
+export function leftOver<T extends Task>(tasks: T[], today: Day): T[] {
+  return tasks.filter((t) => t.day !== null && t.day < today && !t.done).sort(compareRank);
 }

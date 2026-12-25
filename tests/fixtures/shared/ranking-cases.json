@@ -1,0 +1,290 @@
+{
+  "cases": [
+    {
+      "name": "overdue tasks come first, the oldest deadline on top",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Sort the desk drawer",
+          "day": null,
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Submit expense form",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-31",
+          "done": false,
+          "createdAt": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Return the parcel",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-23",
+          "done": false,
+          "createdAt": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "title": "Renew car insurance",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-22",
+          "done": false,
+          "createdAt": 4
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "title": "Pay the water bill",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-24",
+          "done": false,
+          "createdAt": 5
+        }
+      ],
+      "order": [
+        "Renew car insurance",
+        "Return the parcel",
+        "Pay the water bill",
+        "Submit expense form",
+        "Sort the desk drawer"
+      ]
+    },
+    {
+      "name": "same deadline goes by time, then oldest",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Wrap the presents",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": "2026-12-28",
+          "done": false,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Book the taxi",
+          "day": "2026-12-24",
+          "time": "17:30",
+          "deadline": "2026-12-28",
+          "done": false,
+          "createdAt": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Call the bank",
+          "day": "2026-12-24",
+          "time": "09:00",
+          "deadline": "2026-12-28",
+          "done": false,
+          "createdAt": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "title": "Print the tickets",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-28",
+          "done": false,
+          "createdAt": 4
+        }
+      ],
+      "order": ["Call the bank", "Book the taxi", "Wrap the presents", "Print the tickets"]
+    },
+    {
+      "name": "no deadline goes by time, then oldest",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Water the plants",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 30
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Feed the cat",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 20
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Take out the bins",
+          "day": "2026-12-24",
+          "time": "19:00",
+          "deadline": null,
+          "done": false,
+          "createdAt": 40
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "title": "Sort the desk drawer",
+          "day": null,
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 10
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "title": "Cancel the old gym membership",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-28",
+          "done": false,
+          "createdAt": 50
+        }
+      ],
+      "order": [
+        "Cancel the old gym membership",
+        "Take out the bins",
+        "Sort the desk drawer",
+        "Feed the cat",
+        "Water the plants"
+      ]
+    },
+    {
+      "name": "a time counts only on a task with a day",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Fix the bike light",
+          "day": null,
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Read the manual",
+          "day": null,
+          "time": "08:00",
+          "deadline": null,
+          "done": false,
+          "createdAt": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Phone the dentist",
+          "day": "2026-12-25",
+          "time": "12:00",
+          "deadline": null,
+          "done": false,
+          "createdAt": 3
+        }
+      ],
+      "order": ["Phone the dentist", "Fix the bike light", "Read the manual"]
+    },
+    {
+      "name": "done tasks go last, whatever their deadline or time",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Buy wrapping paper",
+          "day": "2026-12-24",
+          "time": "08:00",
+          "deadline": "2026-12-20",
+          "done": true,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Post the cards",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": null,
+          "done": true,
+          "createdAt": 2
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Clean the oven",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 3
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "title": "Order the cake",
+          "day": "2026-12-24",
+          "time": null,
+          "deadline": "2026-12-30",
+          "done": false,
+          "createdAt": 4
+        }
+      ],
+      "order": ["Order the cake", "Clean the oven", "Buy wrapping paper", "Post the cards"]
+    },
+    {
+      "name": "a deadline next year comes after one this year",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "Renew the passport",
+          "day": null,
+          "time": null,
+          "deadline": "2027-01-02",
+          "done": false,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "File the receipts",
+          "day": null,
+          "time": null,
+          "deadline": "2026-12-31",
+          "done": false,
+          "createdAt": 2
+        }
+      ],
+      "order": ["File the receipts", "Renew the passport"]
+    },
+    {
+      "name": "tasks alike in everything else go by id",
+      "today": "2026-12-24",
+      "tasks": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Second copy",
+          "day": null,
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 1
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "title": "First copy",
+          "day": null,
+          "time": null,
+          "deadline": null,
+          "done": false,
+          "createdAt": 1
+        }
+      ],
+      "order": ["First copy", "Second copy"]
+    }
+  ]
+}
