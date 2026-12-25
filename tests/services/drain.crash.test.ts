@@ -65,12 +65,13 @@ afterEach(() => {
 
 const publisherOn = (store: TaskStore, bridge: FakeNative) => {
   const logger = new FakeLogger();
-  const drain = new ActionDrain({ store, bridge, logger });
+  const clock = new FakeClock();
+  const drain = new ActionDrain({ store, bridge, logger, clock });
   return new Publisher({
     store,
     drain,
     bridge,
-    clock: new FakeClock(),
+    clock,
     logger,
     sounds: new FakeSoundFiles(),
     connected: () => true,

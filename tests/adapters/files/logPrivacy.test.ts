@@ -38,7 +38,7 @@ async function app() {
   const s = await services();
   const logger = new FileLogger(new FakeClock());
   const native = new FakeNative();
-  const drain = new ActionDrain({ store: s.store, bridge: native, logger });
+  const drain = new ActionDrain({ store: s.store, bridge: native, logger, clock: s.clock });
   const sounds = new FakeSoundFiles();
   const publisher = new Publisher({
     store: s.store,

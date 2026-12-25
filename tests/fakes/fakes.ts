@@ -3,7 +3,8 @@ import { clockOf, dayOf, type Now } from '../../src/domain/dates';
 import type { ClockPort } from '../../src/ports/clock';
 import type { SoundFiles } from '../../src/ports/files';
 import type { LogEntry, Logger } from '../../src/ports/logger';
-import type { SavedSound, SoundTools } from '../../src/ports/native';
+import type { IdPort, SavedSound, SoundTools } from '../../src/ports/native';
+import type { SyncRequester } from '../../src/services/taskActions';
 
 export class FakeClock implements ClockPort {
   value: Now = { ms: 1000, day: dayOf(2026, 12, 24), time: clockOf(14, 10) };
@@ -68,4 +69,29 @@ export class FakeSoundTools implements SoundTools {
   }
 
   async stop() {}
+}
+
+/** A UUID-shaped id that counts up from 101. */
+export class FakeIds implements IdPort {
+  private last = 100;
+
+  newId(): string {
+    this.last += 1;
+    return `00000000-0000-4000-8000-000000000${this.last}`;
+  }
+}
+
+export class FakeSync implements SyncRequester {
+  asked = 0;
+  private waiting: (() => void)[] = [];
+
+  afterChange(): void {
+    this.asked += 1;
+    this.waiting.splice(0).forEach((resolve) => resolve());
+  }
+
+  /** Resolves once `count` changes have been published and passed on. */
+  async reached(count: number): Promise<void> {
+    while (this.asked < count) await new Promise<void>((resolve) => this.waiting.push(resolve));
+  }
 }

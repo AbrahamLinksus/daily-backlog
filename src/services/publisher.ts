@@ -16,6 +16,8 @@ import { widgetSnapshot } from './widgetSnapshot';
 const MAX_REDRAINS = 3;
 const STUCK_MS = 30_000;
 const CREW_PACK = 'crew';
+/** No reminders reach the phone until M4. T-58 removes this and the `reminders` dependency. */
+const REMINDERS_BEFORE_M4 = false;
 const STATES: CharacterState[] = [
   'nothing_done',
   'started',
@@ -34,6 +36,8 @@ interface PublisherDeps {
   sounds: Pick<SoundFiles, 'newest'>;
   /** False makes the widget ask to finish setup. */
   connected: (s: Settings) => boolean;
+  /** Only tests of the reminder plan set it. */
+  reminders?: boolean;
 }
 
 export class Publisher {
@@ -100,7 +104,7 @@ export class Publisher {
       storeSeq,
       seenActionSeq: seen.seq,
       ackActionIds: seen.ids,
-      alarms: buildAlarmPlan(tasks, settings, now),
+      alarms: (this.d.reminders ?? REMINDERS_BEFORE_M4) ? buildAlarmPlan(tasks, settings, now) : [],
       quietPast,
       alarmStyle: 'alarmClock',
       snapshot: widgetSnapshot(tasks, settings, now.day, this.d.connected(settings)),

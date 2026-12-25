@@ -80,7 +80,7 @@ async function app(actionsAnswer: string) {
   const clock = new FakeClock();
   clock.value = { ms: NOON_UTC, day, time: clockOf(14, 10) };
   const sounds = new FakeSoundFiles();
-  const drain = new ActionDrain({ store, bridge, logger });
+  const drain = new ActionDrain({ store, bridge, logger, clock });
   const publisher = new Publisher({
     store,
     drain,
@@ -89,6 +89,7 @@ async function app(actionsAnswer: string) {
     logger,
     sounds,
     connected: () => true,
+    reminders: true,
   });
   return { store, publisher, sounds, sent, logger };
 }

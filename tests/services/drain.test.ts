@@ -67,7 +67,73 @@ it('drain logs a tap with what was tapped, where and when', async () => {
   expect(s.logger.lines.map(({ event, data }) => ({ event, data }))).toEqual([
     {
       event: 'action',
-      data: { kind: 'snooze', from: 'notification', taskId: TASK_ID, tappedAt: 5000 },
+      data: {
+        kind: 'snooze',
+        from: 'notification',
+        taskId: TASK_ID,
+        tappedAt: 5000,
+        outcome: 'changed',
+      },
     },
   ]);
+});
+
+it.each([
+  ['complete', false, 1],
+  ['reopen', true, 1],
+  ['tomorrow', false, 1],
+  ['snooze', false, 0],
+] as const)('drain %s queues its change, dated at the tap', async (kind, done, count) => {
+  const s = await services();
+  await s.store.mutate((tx) => tx.put(task({ id: TASK_ID, done })));
+  s.native.pending = [action({ kind })];
+
+  await s.drain.drain();
+
+  const queued = await s.queued();
+  expect(queued).toHaveLength(count);
+  expect(queued.every((e) => e.op === 'create' && e.changedAt === 5000)).toBe(true);
+});
+
+it('drain that cannot queue the change leaves the action unapplied', async () => {
+  const s = await services();
+  await s.seed();
+  s.native.pending = [action()];
+  const mutate = s.store.mutate.bind(s.store);
+  s.store.mutate = (work) =>
+    mutate((tx) => {
+      tx.enqueue = () => Promise.reject(new Error('busy'));
+      return work(tx);
+    });
+
+  await expect(s.drain.drain()).rejects.toThrow('busy');
+  s.store.mutate = mutate;
+
+  expect(await s.saved()).toMatchObject({ done: false });
+  expect(await s.drain.drain()).toMatchObject({ applied: 1, changed: true });
+});
+
+it('drain skips a tomorrow tap older than the last change of the task', async () => {
+  const s = await services();
+  s.clock.value = { ...s.clock.value, ms: 10_000 };
+  await s.store.mutate((tx) => tx.put(task({ id: TASK_ID, changedAt: 6000 })));
+  s.native.pending = [action({ kind: 'tomorrow', at: 5000 })];
+
+  const result = await s.drain.drain();
+
+  expect(result).toMatchObject({ applied: 1, changed: false });
+  expect(await s.saved()).toMatchObject({ day: '2026-12-25', changedAt: 6000 });
+  expect(await s.queued()).toEqual([]);
+});
+
+it('drain of an older tick applies it and never moves the change time back', async () => {
+  const s = await services();
+  s.clock.value = { ...s.clock.value, ms: 10_000 };
+  await s.store.mutate((tx) => tx.put(task({ id: TASK_ID, changedAt: 6000 })));
+  s.native.pending = [action({ at: 5000 })];
+
+  await s.drain.drain();
+
+  expect(await s.saved()).toMatchObject({ done: true, changedAt: 6000 });
+  expect(await s.queued()).toMatchObject([{ changedAt: 6000 }]);
 });

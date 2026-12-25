@@ -19,7 +19,7 @@ async function build(clock: ClockPort, logger: Logger) {
   const store = await SqliteTaskStore.open({ driver: await openExpoSqlDriver(), clock });
   const bridge = new ExpoNativeBridge(native);
   const soundFiles = new ExpoSoundFiles();
-  const drain = new ActionDrain({ store, bridge, logger });
+  const drain = new ActionDrain({ store, bridge, logger, clock });
   const publisher = new Publisher({
     store,
     drain,

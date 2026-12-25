@@ -83,6 +83,12 @@ export function epochOf(day: Day, time: Clock24): number {
   return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1, hours, mins).getTime();
 }
 
+/** The clock time the phone's zone shows at that moment, clock changes included. */
+export function clockAt(epochMs: number): Clock24 {
+  const at = new Date(epochMs);
+  return clockOf(at.getHours(), at.getMinutes());
+}
+
 /** About when today began, without reading the phone's zone. */
 export function startOfToday(now: Now): number {
   return now.ms - (now.ms % MINUTE_MS) - minutesOfDay(now.time) * MINUTE_MS;
