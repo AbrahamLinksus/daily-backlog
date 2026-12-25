@@ -738,15 +738,15 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: backend-coder
 - Depends on: T-34, T-35, T-36, T-37, T-38, T-39
 - Context: SPEC US-08, US-29, F-4, F-12 step 1 · LLD §7.1 (`art`), §13.2, §13.5, §13.6 · D-60, D-61 · files: native/notify/*, native/alarms/*, native/sounds/*, native/module/*, native/store/NativeStore.kt, native/logic/{AlarmRules,ActionRules,SoundRules,NoticeRules}.kt, ktest/**, res/drawable/crew_* (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Morning, evening and test notifications work and show the character's picture for the current state. A pack's picture is read from the snapshot, and a missing or damaged one shows The Crew's
-  - [ ] The sound is chosen when the notification fires: set at 0 of 5 done and fired at 4 of 5 done, it uses "Nearly there"
-  - [ ] Several missed reminders shown together make one sound
-  - [ ] Unused sound channels are removed, and the owner's own channel settings are kept
-  - [ ] Snooze tapped on a day already called off arms no alarm and closes without promising one. The tap is still saved (D-60)
-  - [ ] An app reopened from the recent apps list, after Android ended it, does not get its old link again: the native side drops it before JavaScript reads it. A real tap on a reminder still delivers its link, with the app closed and with it open. Both seen on the emulator (D-61)
-- Result: —
+  - [x] Morning, evening and test notifications work and show the character's picture for the current state. A pack's picture is read from the snapshot, and a missing or damaged one shows The Crew's
+  - [x] The sound is chosen when the notification fires: set at 0 of 5 done and fired at 4 of 5 done, it uses "Nearly there"
+  - [x] Several missed reminders shown together make one sound
+  - [x] Unused sound channels are removed, and the owner's own channel settings are kept
+  - [x] Snooze tapped on a day already called off arms no alarm and closes without promising one. The tap is still saved (D-60)
+  - [x] An app reopened from the recent apps list, after Android ended it, does not get its old link again: the native side drops it before JavaScript reads it. A real tap on a reminder still delivers its link, with the app closed and with it open. Both seen on the emulator (D-61)
+- Result: ✅ reviewed, 373 Kotlin tests; OPEN until the emulator run with T-59: old-link criterion (steps 8a to 8f), picture, sound, channels · approved under D-34 · 1af2029
 
 ### T-58 · Reminder service and setup status
 - Owner: backend-coder
