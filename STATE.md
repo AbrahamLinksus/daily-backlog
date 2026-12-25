@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-61: the setup sheet is reachable only once T-60 is in; its emulator steps are run then.
 - T-45: LLD 5.1 needs D-74. T-47/T-48: check the lease before writing (one request can take about 2 min 9 s), stop on `busy`, handle `row: null`, catch KeyVaultError separately. T-49: call cancelWaits() on connect and disconnect; a connect right after can still answer busy.
 - T-89 follow-ups with T-60: a test for two different reminders in a row (useReminderState.ts:42-52), the system-bar inset counted twice from 1200 wide (Shell.tsx, Panels.tsx), LLD 9.5 needs the 2 s wait.
 - T-58 follow-ups: "Remind me in 1h" promises a time while reminders are off (taskActions.ts, with T-60); the Backlog row shows "Reminder at" on a called-off day (rowWords.ts, with T-60); T-61: status() can reject and has no time limit; LLD 639 and 752 as-built notes. T-59 needs no wiring for the plan: emulator checks and versionCode only.

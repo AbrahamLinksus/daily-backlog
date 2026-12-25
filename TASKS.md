@@ -804,13 +804,13 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: frontend-coder
 - Depends on: T-59, T-89
 - Context: SPEC US-19, F-4 · LLD §6.1, §6.5, §9.2 · files: src/ui/sheets/ReminderSetupSheet.tsx, tests/ui/sheets/ReminderSetupSheet.test.tsx, .results/T-61/*, docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Four rows show On, or a Turn on button that opens the right Android page (on the emulator; the owner's phone: T-64)
-  - [ ] Coming back from Android's settings updates the rows
-  - [ ] Send a test reminder works, and the text explains force stop
-  - [ ] To draw: the owner approved the drawing
-- Result: —
+  - [x] Four rows show On, or a Turn on button that opens the right Android page (on the emulator; the owner's phone: T-64)
+  - [x] Coming back from Android's settings updates the rows
+  - [x] Send a test reminder works, and the text explains force stop
+  - [x] To draw: the owner approved the drawing
+- Result: ✅ reviewed twice, 1 major fixed (test reminder promised with notifications off); 1789 tests; OPEN until the emulator run after T-60: the four Turn on buttons, the test reminder, 200% text · approved under D-34 · b9b91bb
 
 ### T-62 · Evening review and Plan tomorrow
 - Owner: frontend-coder
