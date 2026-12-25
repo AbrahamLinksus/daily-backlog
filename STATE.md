@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-22: the code is on main and T-34 may start (D-53, D-54 recorded). Still open: numbers per picture with the T-21 page, and a look at the #757575 outlines on the emulator with T-35 and T-37.
 - T-86, still to see on a device: themed icon, the icon on the start screen (Android 12+), and ic_notification in a real notification (emulator, once T-59 arms alarms; the M2 app arms none).
 - T-33, for later: after Android ends the app in the background, a return from Recents may replay the old start link (harmless, back undoes it): note it in T-41, clear the intent natively in T-57. T-35 and T-36 call useNow once per screen. Fields: TextField and DeadlineField outlines use colors.control (T-22).
 - D-57: before M4 starts, the planner updates the "Depends on" lines of T-56 to T-62 (T-55 is no longer needed) and lists what in M4 touches sync (background job, evening sync) and so waits for M3. The three open questions for the owner (snooze after Call it a day, task already done or gone, saved but reminders not updated) must be answered before T-58.

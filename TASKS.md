@@ -291,12 +291,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: tester (records the result) · **Owner step**
 - Depends on: T-18, T-21
 - Context: SPEC §9 (Accessibility), F-6 · LLD §9.6 (Accept in M2) · files: scripts/contrast.html (read), .results/T-22/*
-- Status: Backlog
+- Status: In progress (code merged; the numbers per picture wait for T-21)
 - Acceptance criteria:
   - [ ] The numbers for The Crew's six pictures and the owner's six are recorded, as state names and numbers only
-  - [ ] If any is below AA, the owner gets options with a picture of each, using The Crew, and decides. No agent changes the approved look alone
-  - [ ] The decision is recorded before T-34 starts
-- Result: —
+  - [x] If any is below AA, the owner gets options with a picture of each, using The Crew, and decides. No agent changes the approved look alone
+  - [x] The decision is recorded before T-34 starts
+- Result: D-53 and D-54 built with the four font files, seen on the emulator (scrolled card, 200% text); outlines not seen on a device yet · 48370ed
 
 ### T-23 · Words for M2
 - Owner: backend-coder
