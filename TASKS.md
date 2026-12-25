@@ -923,6 +923,16 @@ Starts after T-64. One chain, because each part needs the one before.
   - [ ] Hide task names on widget changes the widget at once
 - Result: —
 
+### T-91 · The widget says "late" when the reminder rings
+- Owner: backend-coder
+- Depends on: T-69
+- Context: SPEC US-21, F-10 · LLD §1.4, §7.5, §13.2 · files: native/logic/WidgetModel.kt, native/alarms/*, src/domain/* (the same rule in the app), ktest/**, tests/domain/**, tests/fixtures/shared/widget-cases.json
+- Status: In progress
+- Acceptance criteria:
+  - [ ] With the app closed, the late line is on the widget within 5 seconds of the reminder
+  - [ ] The app and the widget call the same task late at the same moment
+- Result: —
+
 ### T-70 · M5 phone checklist
 - Owner: docs
 - Depends on: T-69
