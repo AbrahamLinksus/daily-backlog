@@ -23,6 +23,9 @@ data class SavedPicture(
     val animated: Boolean,
 )
 
+/** How far trimming may still cut a finished picture: scaling can leave a faint edge. */
+private const val FAINT_EDGE = 2
+
 /** A decoded picture, upright. */
 interface Raster {
     val width: Int
@@ -82,11 +85,15 @@ class PictureImport(
      * Stores [source] as [name] in [folder], `packs/<packId>`. A still picture is trimmed and
      * scaled. An animated one is kept as it is, with its first frame beside it, not trimmed, so
      * that both have the same frame.
+     *
+     * A still WebP [fromPack] that is already finished is kept as it is: compressing it again
+     * would lose a little each time a pack is saved and imported.
      */
     fun save(
         source: File,
         folder: String,
         name: String,
+        fromPack: Boolean = false,
     ): SavedPicture {
         require(isPackFolder(folder) && NAME.matches(name)) { "not a place for a picture" }
         val checked = check(source)
@@ -94,13 +101,45 @@ class PictureImport(
             val box = scan.box ?: throw PictureRejectedException("empty picture")
             if (checked.animated) {
                 keepAnimated(source, checked, raster, "$folder/$name")
+            } else if (fromPack && isFinished(source, checked, raster, box)) {
+                val size = checked.size
+                still("$folder/$name.webp", size) { source.copyTo(it, overwrite = true) }
             } else {
                 val size = PictureRules.scaled(box.width, box.height)
-                val file = "$folder/$name.webp"
-                write(NewFile(File(root, file)) { raster.writeWebp(box, size, it) })
-                SavedPicture(file, file, size.width, size.height, false)
+                still("$folder/$name.webp", size) { raster.writeWebp(box, size, it) }
             }
         }
+    }
+
+    private fun still(
+        file: String,
+        size: PictureSize,
+        fill: (File) -> Unit,
+    ): SavedPicture {
+        write(NewFile(File(root, file)) { fill(it) })
+        return SavedPicture(file, file, size.width, size.height, false)
+    }
+
+    /** As [save] would write it, with nothing in it but the picture. */
+    private fun isFinished(
+        source: File,
+        checked: Checked,
+        raster: Raster,
+        box: Box,
+    ): Boolean {
+        val size = checked.size
+        val asStored =
+            checked.kind == PictureKind.WEBP &&
+                PictureRules.scaled(size.width, size.height) == size &&
+                PictureSize(raster.width, raster.height) == size
+        val margins =
+            listOf(
+                box.left,
+                box.top,
+                raster.width - box.left - box.width,
+                raster.height - box.top - box.height,
+            )
+        return asStored && margins.all { it <= FAINT_EDGE } && !PictureRules.hasNotes(source)
     }
 
     /** Both files or neither: see [FileSwap]. */
@@ -155,5 +194,14 @@ class PictureImport(
         private val NAME = Regex("[A-Za-z0-9_-]{1,64}")
 
         fun isPackFolder(path: String): Boolean = FOLDER.matches(path)
+
+        /** Null unless [path] is a picture stored in a pack's folder. */
+        fun mimeType(path: String): String? {
+            val folder = path.substringBeforeLast('/', "")
+            val file = path.substringAfterLast('/')
+            if (!isPackFolder(folder) || !NAME.matches(file.substringBeforeLast('.'))) return null
+            val kind = PictureKind.entries.find { it.extension == file.substringAfterLast('.', "") }
+            return kind?.let { "image/${it.name.lowercase()}" }
+        }
     }
 }

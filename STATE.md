@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-69, for later: ask canPin() again when the app comes back to the front, and test reopening Settings; LLD 6.1 needs setHideNamesOnWidget.
 - T-68 docs open: LLD 13.1 canPin, 13.2 "Already done" (D-61). The 5 s timeout and the string wiring have no test.
 - T-67 docs open: CONVENTIONS section 1 lists "Already done", "Done: {title}", "Not done: {title}"; LLD 13.2 still describes the plain widget and 44 dp rows. taskgit scope on Windows only reports, it does not revert: check its list by hand.
 - T-66: over 50 tasks on one day the widget counts too few as done; a fix needs an LLD and format change (owner). LLD 13.2 needs a line for D-78.

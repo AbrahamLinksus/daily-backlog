@@ -19,7 +19,7 @@ private const val TAG = "BacklogNative"
  */
 internal class PictureCommands(
     private val files: PictureFiles,
-    private val queue: Executor = pictureQueue,
+    private val queue: Executor = PictureCommands.queue,
 ) {
     fun inspect(
         uri: String,
@@ -69,7 +69,8 @@ internal class PictureCommands(
         }
 
     companion object {
-        private val pictureQueue =
+        /** The one thread of the pictures, shared with [PackCommands]. */
+        val queue: Executor =
             Executors.newSingleThreadExecutor { Thread(it, "pictures").apply { isDaemon = true } }
 
         fun of(context: Context): PictureCommands = PictureCommands(PictureFiles.of(context))

@@ -21,6 +21,12 @@ object SoundFolder {
 
     fun isFolder(path: String): Boolean = FOLDER.matches(path)
 
+    /** Null unless [path] has the exact form of a stored sound. */
+    fun typeOf(path: String): SoundType? =
+        FILE.matchEntire(path)?.let { found ->
+            SoundType.entries.find { it.wire == found.groupValues[3] }
+        }
+
     /** Null unless [path] has the exact form of a stored sound named after [hash]. */
     fun stored(
         path: String,

@@ -3,7 +3,7 @@ package app.dailybacklog.nativekit.logic
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The answers of `PictureTools`, as versioned JSON text. */
+/** The answers of `PictureTools`, and the manifest it is given, as versioned JSON text. */
 object PictureJson {
     fun writeReport(report: PictureReport): String =
         versioned()
@@ -40,6 +40,26 @@ object PictureJson {
             .put("soundsDropped", pack.soundsDropped)
             .toString()
     }
+
+    fun readManifest(text: String): PackManifest =
+        reading {
+            val json = JSONObject(text)
+            json.requireVersion()
+            val pictures =
+                byState(json.getJSONObject("pictures")) {
+                    ManifestPicture(it.getString("file"), it.getBoolean("mirror"))
+                }
+            val sounds = byState(json.getJSONObject("sounds")) { it.getString("file") }
+            PackManifest(json.getString("name"), pictures, sounds)
+        }
+
+    private fun <T> byState(
+        json: JSONObject,
+        read: (JSONObject) -> T,
+    ): Map<CharacterState, T> =
+        CharacterState.entries
+            .filter { json.has(it.wire) }
+            .associateWith { read(json.getJSONObject(it.wire)) }
 
     private fun versioned() = JSONObject().put("version", PayloadVersion.CURRENT)
 

@@ -13,6 +13,7 @@ export interface NativeModuleApi {
   inspectPicture(uri: string): Promise<string>;
   savePicture(uri: string, folder: string, name: string): Promise<string>;
   importPack(uri: string, folder: string): Promise<string>;
+  exportPack(json: string, folderUri: string, fileName: string): Promise<void>;
   includedPacks(): Promise<string>;
   pickDate(json: string): Promise<string>;
   pickTime(json: string): Promise<string>;

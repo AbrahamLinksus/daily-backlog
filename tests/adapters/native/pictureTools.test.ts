@@ -4,6 +4,8 @@ import type { NativeModuleApi } from '../../../src/adapters/native/nativeModule'
 import { NativeDataError } from '../../../src/adapters/native/parse';
 import { ExpoPictureTools } from '../../../src/adapters/native/pictureTools';
 import { NotAPackError, PictureRejectedError } from '../../../src/domain/errors';
+import type { PackManifest } from '../../../src/ports/native';
+import fixture from '../../fixtures/shared/pack-manifest.json';
 
 const json = (value: object) => async () => JSON.stringify({ version: 1, ...value });
 const refuse = (code: string) => async () => {
@@ -51,4 +53,23 @@ it('a refusal of the module becomes its domain error', async () => {
   await expect(native.importPack('u', 'f')).rejects.toThrow(NotAPackError);
   await expect(native.save('u', 'f', 'n')).rejects.toThrow(PictureRejectedError);
   await expect(native.inspect('u')).rejects.toThrow('made up');
+});
+
+it('exportPack sends the manifest as versioned JSON, with the folder and the name', async () => {
+  const sent: string[][] = [];
+  const native = tools({ exportPack: async (...args) => void sent.push(args) });
+  const { version: _, ...manifest } = fixture;
+
+  await native.exportPack(manifest as PackManifest, 'content://made.up/tree/a', 'Shapes.pack.json');
+
+  const [[json = '', ...rest] = []] = sent;
+  expect(JSON.parse(json)).toEqual(fixture);
+  expect(rest).toEqual(['content://made.up/tree/a', 'Shapes.pack.json']);
+});
+
+it('a save the module could not finish rejects', async () => {
+  const native = tools({ exportPack: refuse('ERR_PICTURE') });
+  const manifest = { name: 'a', pictures: {}, sounds: {} };
+
+  await expect(native.exportPack(manifest, 'f', 'n')).rejects.toThrow('made up');
 });

@@ -11,11 +11,13 @@ import java.util.concurrent.TimeoutException
 
 enum class SoundType(
     override val wire: String,
+    /** How the sound is named in a pack file (docs/LLD.md section 8.7). */
+    val mimeType: String,
 ) : Wired {
-    MP3("mp3"),
-    M4A("m4a"),
-    OGG("ogg"),
-    WAV("wav"),
+    MP3("mp3", "audio/mpeg"),
+    M4A("m4a", "audio/mp4"),
+    OGG("ogg", "audio/ogg"),
+    WAV("wav", "audio/wav"),
 }
 
 enum class SoundProblem(

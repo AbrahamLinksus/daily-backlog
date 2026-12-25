@@ -53,6 +53,10 @@ class BacklogNativeModule : Module() {
         PictureCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
     }
 
+    private val packs: PackCommands by lazy {
+        PackCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
+    }
+
     private val dialogs = DialogCommands({ appContext.currentActivity })
 
     /** True if the app is in front and was told; otherwise the drain service has to run. */
@@ -177,6 +181,10 @@ class BacklogNativeModule : Module() {
 
         AsyncFunction("importPack") { uri: String, folder: String, promise: Promise ->
             pictures.importPack(uri, folder, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("exportPack") { json: String, folder: String, name: String, promise: Promise ->
+            packs.export(json, folder, name, { promise.resolve() }, promise::reject)
         }
 
         AsyncFunction("includedPacks") { promise: Promise ->
