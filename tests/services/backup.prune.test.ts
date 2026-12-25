@@ -26,20 +26,20 @@ it('never removes a file with another name, or one dated after today', async () 
     'notes.txt',
     'backlog-2027-01-01.json',
   ];
-  others.forEach((name) => folder.files.set(name, 'x'));
+  others.forEach((name) => folder.disk.set(name, 'x'));
   older(10, 11, 12, 13, 14, 15, 16, 17);
 
   await backup.runDaily();
 
   expect(days(folder)).toEqual(expect.arrayContaining(others));
-  expect(folder.files.size).toBe(others.length + 7);
+  expect(folder.disk.size).toBe(others.length + 7);
 });
 
 it('does not count a broken file among the 7', async () => {
   const { backup, folder, older } = await setup();
   older(10, 11, 12, 13, 14, 15, 16);
-  [20, 21, 22].forEach((d) => folder.files.set(nameOf(d), good(d).slice(0, 20)));
-  folder.files.set(nameOf(9), 'half');
+  [20, 21, 22].forEach((d) => folder.disk.set(nameOf(d), good(d).slice(0, 20)));
+  folder.disk.set(nameOf(9), 'half');
 
   await backup.runDaily();
 
@@ -53,7 +53,7 @@ it('keeps a file it cannot read and does not count it', async () => {
 
   await backup.runDaily();
 
-  expect(folder.files.size).toBe(8);
+  expect(folder.disk.size).toBe(8);
   expect(await last()).toEqual(ok);
 });
 
@@ -72,7 +72,7 @@ it.each(['throws', 'silent'] as const)(
     folder.half = null;
     await backup.runDaily();
 
-    expect(parseBackup(folder.files.get(TODAY) ?? '')).not.toBeNull();
+    expect(parseBackup(folder.disk.get(TODAY) ?? '')).not.toBeNull();
     expect(days(folder)).toEqual([12, 13, 14, 15, 16, 17, 24].map(nameOf));
     expect(await last()).toEqual(ok);
   },
@@ -92,7 +92,7 @@ it('removes no good backup for half files of earlier days', async () => {
   await backup.runDaily();
 
   expect(days(folder)).toEqual(expect.arrayContaining([11, 12, 13, 14, 15, 16].map(nameOf)));
-  expect(folder.files.has(nameOf(10))).toBe(false);
+  expect(folder.disk.has(nameOf(10))).toBe(false);
 });
 
 it('records a failed removal and removes it on the next run', async () => {
@@ -105,7 +105,7 @@ it('records a failed removal and removes it on the next run', async () => {
   folder.stuck.clear();
   await backup.runDaily();
 
-  expect(folder.files.has(nameOf(10))).toBe(false);
+  expect(folder.disk.has(nameOf(10))).toBe(false);
   expect(folder.changes).toEqual([`write ${TODAY}`, `remove ${nameOf(10)}`]);
   expect(await last()).toEqual(ok);
 });

@@ -47,10 +47,10 @@ export async function setup(chosen = true) {
   });
   const last = () => store.setting('lastBackup');
   /** Good backups of the days before today. */
-  const older = (...dates: number[]) => dates.forEach((d) => folder.files.set(nameOf(d), good(d)));
+  const older = (...dates: number[]) => dates.forEach((d) => folder.disk.set(nameOf(d), good(d)));
   return { store, folder, clock, logger, backup, last, older };
 }
 
-export const days = (folder: FakeFolder) => [...folder.files.keys()].sort();
+export const days = (folder: FakeFolder) => [...folder.disk.keys()].sort();
 export const ok = { day: '2026-12-24' as Day, ok: true };
 export const failed = { day: '2026-12-24' as Day, ok: false };

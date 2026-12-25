@@ -51,8 +51,12 @@ const orNull =
   (value) =>
     value === null || check(value);
 
-/** The members a file may carry, each with its check. Any other member is dropped. */
+/** The members something must have, each with its check. */
 type Shape<T> = Record<keyof T, Check>;
+
+function fits<T>(value: unknown, shape: Shape<T>): value is T {
+  return isObject(value) && Object.entries<Check>(shape).every(([key, ok]) => ok(value[key]));
+}
 
 const LABELS: Shape<Labels> = { done: isText, snooze: isText, tomorrow: isText, pick: isText };
 
@@ -68,7 +72,7 @@ const TASK: Shape<BackupTask> = {
   notes: isText,
   source: isSource,
   plainLabels: isFlag,
-  labels: (value) => pick(value, LABELS) !== null,
+  labels: (value) => fits(value, LABELS),
   createdAt: isNumber,
   snoozedUntil: orNull(isNumber),
 };
@@ -81,44 +85,59 @@ const SETTINGS: Shape<BackupSettings> = {
   characterSoundsOn: isFlag,
 };
 
-/** The listed members and no others; null if one is missing or wrong. */
-function pick<T>(value: unknown, shape: Shape<T>): T | null {
-  if (!isObject(value)) return null;
-  const members = Object.entries<Check>(shape);
-  if (!members.every(([key, check]) => check(value[key]))) return null;
-  return Object.fromEntries(members.map(([key]) => [key, value[key]])) as T;
-}
+const isTask = (value: unknown): value is BackupTask => fits(value, TASK);
 
-function toBackupTask(value: unknown): BackupTask | null {
-  const task = pick(value, TASK);
-  const labels = pick(task?.labels, LABELS);
-  return task && labels ? { ...task, labels } : null;
-}
+const isTaskList: Check = (value) =>
+  Array.isArray(value) &&
+  value.every(isTask) &&
+  new Set(value.map((task) => task.id)).size === value.length;
 
-function toTasks(value: unknown): BackupTask[] | null {
-  if (!Array.isArray(value)) return null;
-  const tasks = value.map(toBackupTask).filter((task) => task !== null);
-  const ids = new Set(tasks.map((task) => task.id));
-  return tasks.length === value.length && ids.size === value.length ? tasks : null;
-}
-
-const HEADER: Shape<Omit<BackupFile, 'tasks' | 'settings'>> = {
+const FILE: Shape<BackupFile> = {
   app: (value) => value === 'daily-backlog',
   format: (value) => value === 1,
   createdAt: isNumber,
   day: isDay,
   doneSince: isDay,
+  tasks: isTaskList,
+  settings: (value) => fits(value, SETTINGS),
 };
+
+/** The listed members and no others, so no sync data or other setting reaches a file or the app. */
+const taskMembers = (task: BackupTask): BackupTask => ({
+  id: task.id,
+  notionPageId: task.notionPageId,
+  title: task.title,
+  day: task.day,
+  time: task.time,
+  deadline: task.deadline,
+  done: task.done,
+  doneOn: task.doneOn,
+  notes: task.notes,
+  source: task.source,
+  plainLabels: task.plainLabels,
+  labels: {
+    done: task.labels.done,
+    snooze: task.labels.snooze,
+    tomorrow: task.labels.tomorrow,
+    pick: task.labels.pick,
+  },
+  createdAt: task.createdAt,
+  snoozedUntil: task.snoozedUntil,
+});
+
+const settingMembers = (settings: BackupSettings): BackupSettings => ({
+  morning: settings.morning,
+  evening: settings.evening,
+  remindersOn: settings.remindersOn,
+  hideNamesOnWidget: settings.hideNamesOnWidget,
+  characterSoundsOn: settings.characterSoundsOn,
+});
 
 /** A done task from before the range is left out; Notion keeps it. */
 const inRange = (task: Task, doneSince: Day): boolean =>
   !task.done || task.doneOn === null || task.doneOn >= doneSince;
 
-/** The listed members, unchecked: a value the reader refuses then fails the whole backup. */
-const copy = <T extends object>(value: T, shape: Shape<T>): T =>
-  Object.fromEntries(Object.keys(shape).map((key) => [key, value[key as keyof T]])) as T;
-
-/** Copies the listed members only, so no sync data or other setting can reach the file. */
+/** Values are not checked here: one the reader refuses then fails the whole backup. */
 export function buildBackup(tasks: Task[], settings: BackupSettings, now: Now): BackupFile {
   const doneSince = addDays(now.day, -DONE_RANGE_DAYS);
   return {
@@ -127,10 +146,8 @@ export function buildBackup(tasks: Task[], settings: BackupSettings, now: Now): 
     createdAt: now.ms,
     day: now.day,
     doneSince,
-    tasks: tasks
-      .filter((task) => inRange(task, doneSince))
-      .map((task) => ({ ...copy(task, TASK), labels: copy(task.labels, LABELS) })),
-    settings: copy<BackupSettings>(settings, SETTINGS),
+    tasks: tasks.filter((task) => inRange(task, doneSince)).map(taskMembers),
+    settings: settingMembers(settings),
   };
 }
 
@@ -144,12 +161,23 @@ function parseJson(text: string): unknown {
   }
 }
 
+/** A file of this app in a format this version does not know: not one to overwrite. */
+export function isOtherFormat(text: string): boolean {
+  const value = parseJson(text);
+  return isObject(value) && value.app === 'daily-backlog' && value.format !== 1;
+}
+
 /** The whole file, checked; null if it is not a complete backup of this app. */
 export function parseBackup(text: string): BackupFile | null {
-  const value = parseJson(text);
-  if (!isObject(value)) return null;
-  const header = pick(value, HEADER);
-  const tasks = toTasks(value.tasks);
-  const settings = pick(value.settings, SETTINGS);
-  return header && tasks && settings ? { ...header, tasks, settings } : null;
+  const file = parseJson(text);
+  if (!fits(file, FILE)) return null;
+  return {
+    app: file.app,
+    format: file.format,
+    createdAt: file.createdAt,
+    day: file.day,
+    doneSince: file.doneSince,
+    tasks: file.tasks.map(taskMembers),
+    settings: settingMembers(file.settings),
+  };
 }

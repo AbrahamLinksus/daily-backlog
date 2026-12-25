@@ -927,11 +927,12 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: backend-coder
 - Depends on: T-69
 - Context: SPEC US-21, F-10 · LLD §1.4, §7.5, §13.2 · files: native/logic/WidgetModel.kt, native/alarms/*, src/domain/* (the same rule in the app), ktest/**, tests/domain/**, tests/fixtures/shared/widget-cases.json
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] With the app closed, the late line is on the widget within 5 seconds of the reminder
-  - [ ] The app and the widget call the same task late at the same moment
-- Result: —
+  - [ ] With names hidden, a late task shows "One task is still waiting." on the walk (SPEC 126, 195)
+  - [ ] With the app closed, the late line is on the widget when the minute of the reminder is over, or when the phone next wakes (reworded, D-81)
+  - [x] The app and the widget call the same task late at the same moment
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 2 minor open (one test case, LLD lines); Jest 2047, Kotlin 394; OPEN: the late line not yet seen on the emulator · approved under D-34 · 02d30ca
 
 ### T-70 · M5 phone checklist
 - Owner: docs

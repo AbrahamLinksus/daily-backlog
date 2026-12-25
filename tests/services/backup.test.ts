@@ -1,6 +1,7 @@
 import { expect, it } from '@jest/globals';
 
 import { parseBackup } from '../../src/domain/backup/format';
+import { FolderNotSupportedError } from '../../src/domain/errors';
 import { Backup } from '../../src/services/backup';
 import { task } from '../adapters/sqlite/fixtures';
 import { FOLDER } from '../fakes/fakeFolder';
@@ -14,7 +15,7 @@ it('writes a dated file with the tasks and records it', async () => {
   await backup.runDaily();
 
   expect(days(folder)).toEqual([TODAY]);
-  expect(parseBackup(folder.files.get(TODAY) ?? '')?.tasks[0]?.title).toBe('Water the plants');
+  expect(parseBackup(folder.disk.get(TODAY) ?? '')?.tasks[0]?.title).toBe('Water the plants');
   expect(await last()).toEqual(ok);
 });
 
@@ -71,7 +72,7 @@ it('records a missing folder and removes nothing', async () => {
 
 it('does not overwrite a file of today that it cannot read', async () => {
   const { backup, folder, last } = await setup();
-  folder.files.set(TODAY, good(24));
+  folder.disk.set(TODAY, good(24));
   folder.unreadable.add(TODAY);
 
   await backup.runDaily();
@@ -118,6 +119,68 @@ it('changes nothing when the picker is closed', async () => {
   expect(await last()).toEqual(ok);
 });
 
+it('keeps the working folder when the picked one is refused', async () => {
+  const { backup, folder, store, last } = await setup();
+  await backup.runDaily();
+  folder.picked = new FolderNotSupportedError();
+
+  await expect(backup.chooseFolder()).rejects.toThrow(FolderNotSupportedError);
+
+  expect(await store.setting('backupFolderUri')).toBe(FOLDER);
+  expect(await last()).toEqual(ok);
+});
+
+it('a run still busy with the old folder leaves no result on the new one', async () => {
+  const { backup, folder, store, last } = await setup();
+  folder.picked = 'content://made-up/tree/Other';
+
+  await Promise.all([backup.runDaily(), backup.chooseFolder()]);
+
+  expect(await store.setting('backupFolderUri')).toBe('content://made-up/tree/Other');
+  expect(await last()).toBeNull();
+});
+
+it('a choice that could not be saved does not stop later runs', async () => {
+  const { folder, clock, logger, store, last } = await setup();
+  let fails = true;
+  const flaky: typeof store.mutate = (work) =>
+    fails ? Promise.reject(new Error('busy')) : store.mutate(work);
+  const backup = new Backup({
+    store: Object.assign(Object.create(store), { mutate: flaky }),
+    ...{ folder, clock, logger },
+  });
+
+  await expect(backup.chooseFolder()).rejects.toThrow('busy');
+  fails = false;
+  await backup.runDaily();
+
+  expect(await last()).toEqual(ok);
+});
+
+it('never overwrites a file of today made by a later version', async () => {
+  const { backup, folder, last } = await setup();
+  const later = JSON.stringify({ app: 'daily-backlog', format: 2, day: '2026-12-24' });
+  folder.disk.set(TODAY, later);
+
+  await backup.runDaily();
+
+  expect(folder.disk.get(TODAY)).toBe(later);
+  expect(folder.changes).toEqual([]);
+  expect(await last()).toEqual(failed);
+});
+
+it('lists the folder once in a run', async () => {
+  const { backup, folder, older } = await setup();
+  older(10, 11, 12, 13, 14, 15, 16, 17);
+
+  await backup.runDaily();
+  await backup.runDaily();
+
+  expect(folder.listings).toBe(2);
+  expect(folder.disk.size).toBe(7);
+});
+
+// The page id is in the file on purpose (restore needs it); the database id is not.
 const PAGE = '00000000-0000-4000-8000-0000000000aa';
 const DATABASE = '00000000-1111-4000-8000-0000000000bb';
 const PACK = '00000000-2222-4000-8000-0000000000cc';
@@ -150,7 +213,7 @@ it('runDaily writes no key, database id, folder, picture or sound', async () => 
 
   await backup.runDaily();
 
-  const text = folder.files.get(TODAY) ?? '';
+  const text = folder.disk.get(TODAY) ?? '';
   expect(text).toContain('Water the plants');
   SECRETS.forEach((secret) => expect(text).not.toContain(secret));
 });

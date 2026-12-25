@@ -4,6 +4,7 @@ import {
   backupDay,
   backupName,
   buildBackup,
+  isOtherFormat,
   parseBackup,
   serializeBackup,
 } from '../../../src/domain/backup/format';
@@ -154,4 +155,13 @@ it('parseBackup drops members it does not know', () => {
   });
 
   expect(parseBackup(text)).toEqual(file());
+});
+
+it('isOtherFormat knows a file of this app in another format only', () => {
+  const later = JSON.stringify({ app: 'daily-backlog', format: 2 });
+
+  expect(isOtherFormat(later)).toBe(true);
+  expect(isOtherFormat(serializeBackup(file()))).toBe(false);
+  expect(isOtherFormat(JSON.stringify({ app: 'other', format: 2 }))).toBe(false);
+  expect(isOtherFormat(later.slice(0, -1))).toBe(false);
 });

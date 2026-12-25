@@ -93,3 +93,8 @@ export class KeyVaultError extends Error {
 export class BackupNotSavedError extends Error {
   override name = 'BackupNotSavedError';
 }
+
+/** The app cannot save in the folder that was picked. Nothing was changed. */
+export class FolderNotSupportedError extends Error {
+  override name = 'FolderNotSupportedError';
+}

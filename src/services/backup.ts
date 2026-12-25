@@ -3,13 +3,14 @@ import {
   backupDay,
   backupName,
   buildBackup,
+  isOtherFormat,
   parseBackup,
   serializeBackup,
 } from '../domain/backup/format';
 import type { Day, Now } from '../domain/dates';
 import { BackupNotSavedError } from '../domain/errors';
 import type { ClockPort } from '../ports/clock';
-import type { FolderAccess } from '../ports/files';
+import type { FolderAccess, FolderFile } from '../ports/files';
 import type { Logger } from '../ports/logger';
 import type { TaskStore } from '../ports/store';
 import { errorCode } from './errorCode';
@@ -29,14 +30,22 @@ export class Backup {
 
   constructor(private readonly d: BackupDeps) {}
 
-  /** A new folder has no result yet. Closing the picker changes nothing. */
+  /**
+   * A new folder has no result yet. Closing the picker changes nothing, and neither does a folder
+   * that is refused (`FolderNotSupportedError`). Saved after any run under way, which would
+   * otherwise record its result against the new folder.
+   */
   async chooseFolder(): Promise<void> {
     const uri = await this.d.folder.pick();
     if (uri === null) return;
-    await this.d.store.mutate(async (tx) => {
-      await tx.setSetting('backupFolderUri', uri);
-      await tx.setSetting('lastBackup', null);
-    });
+    const saved = this.last.then(() =>
+      this.d.store.mutate(async (tx) => {
+        await tx.setSetting('backupFolderUri', uri);
+        await tx.setSetting('lastBackup', null);
+      }),
+    );
+    this.last = saved.catch(() => {});
+    await saved;
   }
 
   /**
@@ -60,11 +69,16 @@ export class Backup {
   private async saveToday(folder: string): Promise<void> {
     const now = this.d.clock.now();
     try {
-      const saved = await this.hasWhole(folder, now.day);
+      // Listed once a run: each listing asks Android about every file.
+      const files = await this.d.folder.files(folder);
+      const name = backupName(now.day);
+      const existing = files.find((file) => file.name === name);
+      const saved = existing !== undefined && (await this.isToday(existing, now.day));
       if (saved && (await this.recordedOk(now.day))) return;
-      if (!saved) await this.write(folder, now);
+      const today = existing ?? (await this.d.folder.create(folder, name));
+      if (!saved) await this.write(today, now);
       // Reached only with today's file read back whole.
-      await this.prune(folder, now.day);
+      await this.prune([...files.filter((file) => file.name !== name), today], now.day);
     } catch (error) {
       await this.record(now.day, false);
       throw error;
@@ -72,43 +86,43 @@ export class Backup {
     await this.record(now.day, true);
   }
 
-  private async hasWhole(folder: string, day: Day): Promise<boolean> {
-    const name = backupName(day);
-    if (!(await this.d.folder.names(folder)).includes(name)) return false;
-    return parseBackup(await this.d.folder.read(folder, name))?.day === day;
+  /** False for a half file, which is written again. A later version's file is never touched. */
+  private async isToday(file: FolderFile, day: Day): Promise<boolean> {
+    const text = await file.read();
+    if (isOtherFormat(text)) throw new BackupNotSavedError();
+    return parseBackup(text)?.day === day;
   }
 
-  private async write(folder: string, now: Now): Promise<void> {
+  private async write(file: FolderFile, now: Now): Promise<void> {
     const settings = await readSettings(this.d.store);
     const text = serializeBackup(buildBackup(await this.d.store.all(), settings, now));
-    // Checked before writing, so a file that could not be restored is never made.
+    // Checked before writing, so a file that could not be restored is never written.
     if (!parseBackup(text)) throw new BackupNotSavedError();
-    const name = backupName(now.day);
-    await this.d.folder.write(folder, name, text);
-    if ((await this.d.folder.read(folder, name)) !== text) throw new BackupNotSavedError();
+    await file.write(text);
+    if ((await file.read()) !== text) throw new BackupNotSavedError();
   }
 
   /**
    * Removes the daily files older than the 7th newest whole one. A half or unreadable file does
    * not count, so it never pushes a good one out. Files dated after today are left alone.
    */
-  private async prune(folder: string, today: Day): Promise<void> {
-    const dated = (await this.d.folder.names(folder))
-      .flatMap((name) => {
-        const day = backupDay(name);
-        return day !== null && day <= today ? [{ name, day }] : [];
+  private async prune(files: FolderFile[], today: Day): Promise<void> {
+    const dated = files
+      .flatMap((file) => {
+        const day = backupDay(file.name);
+        return day !== null && day <= today ? [{ file, day }] : [];
       })
       .sort((a, b) => b.day.localeCompare(a.day));
     let whole = 0;
-    for (const { name } of dated) {
-      if (whole >= KEPT) await this.d.folder.remove(folder, name);
-      else if (await this.readsWhole(folder, name)) whole += 1;
+    for (const { file } of dated) {
+      if (whole >= KEPT) await file.remove();
+      else if (await this.readsWhole(file)) whole += 1;
     }
   }
 
-  private async readsWhole(folder: string, name: string): Promise<boolean> {
+  private async readsWhole(file: FolderFile): Promise<boolean> {
     try {
-      return parseBackup(await this.d.folder.read(folder, name)) !== null;
+      return parseBackup(await file.read()) !== null;
     } catch {
       return false;
     }

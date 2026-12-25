@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-91: see the late line on the emulator, then tick its first criterion. LLD 7.5 redraw triggers need the new alarm.
 - Checklists M2, M4, M5 and the skill are in main. T-63: finish the emulator steps still open. Ticked tasks of an earlier day cannot be opened on any screen (by design, rank.ts).
 - T-90: look at a message above a sheet on the emulator (200% text, landscape, keyboard open), then tick its third criterion. Later: collapsable={false} in Panels.tsx too; a tap on the message over a short sheet closes the sheet.
 - T-69, for later: ask canPin() again when the app comes back to the front, and test reopening Settings; LLD 6.1 needs setHideNamesOnWidget.
