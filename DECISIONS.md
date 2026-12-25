@@ -57,6 +57,7 @@
 | D-55 | 2026-12-25 | App icon design (owner, in chat, from pictures) | C, the peeking snail looking over a task list; the owner still approves the final preview before the files are added | snail with a tick, sleepy snail, shell tick | T-86 |
 | D-52 | 2026-12-25 | Speed test is its own app (under D-50, owner told) | `app.dailybacklog.speedtest`, "Backlog speed test", own link scheme, no private pack | share the real app's id, which could mix or delete real tasks | T-40 |
 | D-56 | 2026-12-25 | App icon, final version (owner, in chat: "yes i approve") | Version B "Big eyes" of the peeking snail, with the matching one-colour and notification icons | version A "two rows" | T-86 |
+| D-57 | 2026-12-25 | Reminders before Notion (owner, in chat: "yes, start the reminders right after the screens") | M4 work that needs neither Notion nor the phone starts after the M2 screens (T-34 to T-39) and is tested on the emulator; the owner's phone tests stay required before the reminders are relied on; Notion (M3) still waits for the owner's yes | keep the order M3, M4, M5 | T-56 to T-62 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
