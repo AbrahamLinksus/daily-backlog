@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-68 docs open: LLD 13.1 canPin, 13.2 "Already done" (D-61). The 5 s timeout and the string wiring have no test.
 - T-67 docs open: CONVENTIONS section 1 lists "Already done", "Done: {title}", "Not done: {title}"; LLD 13.2 still describes the plain widget and 44 dp rows. taskgit scope on Windows only reports, it does not revert: check its list by hand.
 - T-66: over 50 tasks on one day the widget counts too few as done; a fix needs an LLD and format change (owner). LLD 13.2 needs a line for D-78.
 - T-60, for later: useSavedSetting.ts:24 can briefly show an older value when a save fails right after another one. First emulator look at M4 (main with T-58): 2 real tasks rang within 0.4 s with the app process gone, picture and buttons right.

@@ -81,6 +81,7 @@
 | D-76 | 2026-12-25 | With the Reminders switch off: snooze says "Saved. Reminders are off.", Call it a day "Done for today. Reminders are off.", Keep going after all "You're back on. Reminders are off."; the Backlog shows no reminder time | Keep the old words | They promised reminders that do not come | T-60 |
 | D-78 | 2026-12-26 | A large widget with nothing to list (not set up, nothing planned) shows the walk with its message | An empty list | LLD 13.2 does not say; an empty box looks broken | T-67 |
 | D-79 | 2026-12-26 | TalkBack reads "Done: {title}" and "Not done: {title}" on the widget; rows and ticks are 48 dp high | 44 dp (LLD 13.2), title only | Easier to tap, and hearing the state is needed to use it | T-67 |
+| D-80 | 2026-12-26 | `WidgetHost` also has `canPin()`, false on any failure | Always show Add widget and explain after a press | T-69 may show the row only where the launcher allows it | T-68 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

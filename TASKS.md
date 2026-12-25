@@ -904,14 +904,14 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: backend-coder
 - Depends on: T-67
 - Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.1 (`WidgetHost`), §13.2 · files: native/widget/*.kt, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, src/ports/native.ts, src/adapters/native/*, src/app/*, app.config.ts, tests/adapters/native/*, native/notify/*, native/logic/{ActionRules,NoticeRules}.kt, ktest/**
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Android offers the widget again, and resizing switches the layout
+  - [x] Android offers the widget again, and resizing switches the layout
   - [ ] It redraws on every trigger listed in §7.5
-  - [ ] Tapping opens Today, Backlog or setup as in §7.5
-  - [ ] The app can ask the launcher to add the widget, and `versionCode` is raised
+  - [x] Tapping opens Today, Backlog or setup as in §7.5
+  - [x] The app can ask the launcher to add the widget, and `versionCode` is raised
   - [ ] Snooze or Tomorrow on the reminder of a task already ticked on the widget says "Already done" for 5 seconds (D-61)
-- Result: —
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; Kotlin 387, Jest 1980; emulator: offer, resize, tick and undo, midnight work; OPEN: restart and the other redraw triggers, "Already done" · approved under D-34 · e1495bc
 
 ### T-69 · Widget rows in Settings
 - Owner: frontend-coder
