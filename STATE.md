@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M4 re-planned (D-57): start T-56 and T-57 together, contracts in LLD 4.1, 4.5, 6.1, 6.2, 7.1, 13.2. T-89 is new (reminder messages in the app).
 - T-39, for later: review 2 minors n-1 and n-2; m-7 (when `select` resolves) with M6; TalkBack not tried on a device. Phone (Galaxy S24, Android 17): T-14 key and values done; P1 passed on 2026-12-25, P2 running. The M1 build for the phone is in ~/projects/daily-backlog-phone.
 - Phone tests with the owner started 2026-12-25: key made and signing values typed (T-14); connecting the phone is next.
 - T-35, for later: undo works for 0.7 s after a task leaves the list; merge the duplicate useEnter and title parts of T-35 and T-36.

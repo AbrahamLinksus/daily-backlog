@@ -649,6 +649,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] The background run works without a screen
   - [ ] `versionCode` is raised
   - [ ] `connected` in the widget snapshot follows the real connection (M1 always sends `true`, marked `TODO(T-50)`)
+  - [ ] After each sync, also in the background, the new reminder plan reaches Kotlin (from T-58 and T-59). An update that failed with the app closed is repeated in the background run (D-62)
 - Result: —
 
 ### T-51 · Connect Notion screen
@@ -708,80 +709,104 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] Two tasks told in one sentence are in the app within 5 seconds of opening it, with the approved puns
   - [ ] A task ticked in the app is known as done in chat
   - [ ] Claude's order matches the ranking cases
+  - [ ] A task told in chat rings at its time with its approved puns on the buttons (from T-64)
 - Result: —
 
 ---
 
 ## M4 · Reminders and evening review
 
-Starts after T-55. Can start together: T-56, T-57. T-60, T-61 and T-62 can run together.
+Runs before M3 (D-57): starts when T-34 to T-39 are done. Tested on the emulator; the owner's phone (T-64) must pass before the reminders are relied on.
+Order, two at most: T-56 with T-57, then T-58, then T-59 with T-89, then T-61 with T-62, then T-60, T-63, T-64.
+What needs Notion is checked in T-50 and T-55.
 
 ### T-56 · Reminder plan and words for M4
 - Owner: backend-coder
-- Depends on: T-55
-- Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, F-4, F-5 · LLD §6.1, §6.2, §6.5, §9.5 · files: src/domain/alarmPlan.ts, src/domain/text.ts, tests/domain/{alarmPlan,text}.test.ts
+- Depends on: T-34, T-35, T-36, T-37, T-38, T-39
+- Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, F-4, F-5 · LLD §0.5 (Links), §4.5, §6.1, §6.2, §6.5, §9.5 · D-60 to D-62, D-64 to D-66 · files: src/domain/alarmPlan.ts, src/domain/text.ts, tests/domain/alarmPlan*.test.ts, tests/domain/text*.test.ts, tests/fixtures/shared/{past-alarms,publish-payload,publish-after-taps}.json, tests/adapters/native/{pastAlarms,handover}.test.ts (run only), docs/DESIGN.md (read, "Words"), docs/design/prototype.html (read)
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] The morning text gives today's count, the top ranked task and "1 due today" when there is one
-  - [ ] The evening text is "2 tasks left. Decide where they go and plan Friday" on a Thursday
-  - [ ] Called it a day removes today's task reminders and keeps the evening one
+  - [ ] The morning text gives today's count, the top ranked task and "1 due today" when there is one. The evening text is "2 tasks left. Decide where they go and plan Friday" on a Thursday
+  - [ ] Called it a day removes that day's task reminders and every snooze set on that day, also one due after midnight, and keeps the evening one (D-60)
   - [ ] Reminders off gives an empty plan
+  - [ ] A task reminder's link names its task by id, never by title. Summary links stay as they are (D-61)
+  - [ ] Every text the M4 screens and messages need is here, with "Already done", "This task is gone" and the words of D-64, D-65 and D-66 exactly as decided
+  - [ ] The three shared fixtures are written again by their tests (`UPDATE_FIXTURES=1`, then prettier). Only the links of task and snooze reminders change in them, and the Jest and Kotlin tests that read them pass
 - Result: —
 
 ### T-57 · Finish native reminders
 - Owner: backend-coder
-- Depends on: T-55
-- Context: SPEC US-08, US-29, F-4, F-12 step 1 · LLD §13.2, §13.5, §13.6 · files: native/notify/*, native/alarms/*, native/sounds/*, native/logic/{AlarmRules,ActionRules,SoundRules}.kt, ktest/**
+- Depends on: T-34, T-35, T-36, T-37, T-38, T-39
+- Context: SPEC US-08, US-29, F-4, F-12 step 1 · LLD §7.1 (`art`), §13.2, §13.5, §13.6 · D-60, D-61 · files: native/notify/*, native/alarms/*, native/sounds/*, native/module/*, native/store/NativeStore.kt, native/logic/{AlarmRules,ActionRules,SoundRules,NoticeRules}.kt, ktest/**, res/drawable/crew_* (read)
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] Morning, evening and test notifications work, with the chosen character's picture
+  - [ ] Morning, evening and test notifications work and show the character's picture for the current state. A pack's picture is read from the snapshot, and a missing or damaged one shows The Crew's
   - [ ] The sound is chosen when the notification fires: set at 0 of 5 done and fired at 4 of 5 done, it uses "Nearly there"
   - [ ] Several missed reminders shown together make one sound
   - [ ] Unused sound channels are removed, and the owner's own channel settings are kept
+  - [ ] Snooze tapped on a day already called off arms no alarm and closes without promising one. The tap is still saved (D-60)
+  - [ ] An app reopened from the recent apps list, after Android ended it, does not get its old link again: the native side drops it before JavaScript reads it. A real tap on a reminder still delivers its link, with the app closed and with it open. Both seen on the emulator (D-61)
 - Result: —
 
 ### T-58 · Reminder service and setup status
 - Owner: backend-coder
 - Depends on: T-56
-- Context: SPEC US-13, US-15, US-19, US-20, US-29 · LLD §4.4, §6, §8.7 (Which sound), §13.1 · files: src/services/{reminders,publisher}.ts, tests/services/{reminders,publisher}.test.ts, tests/fakes/FakeNative.ts
+- Context: SPEC US-13, US-15, US-19, US-20, US-29 · LLD §4.1, §4.4, §4.5, §6, §7.1 (`art`), §8.7 (Which sound), §13.1 · D-60, D-61, D-62, D-64 · files: src/services/{reminders,publisher,taskActions,drain,packReader,widgetSnapshot}.ts, src/domain/packs.ts (only if `stillFor` needs a helper beside `artOf`), src/app/container.ts (constructor calls only), tests/services/*, tests/domain/packs*.test.ts (only with packs.ts), tests/fakes/*, tests/app/container.test.ts, tests/adapters/native/handover.test.ts, tests/adapters/files/logPrivacy.test.ts
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] Every edit, tick, move and sync publishes the new plan and the chosen pack's sounds
-  - [ ] A new morning or evening time already past today does not ring
-  - [ ] `status()` reports all four permissions, and the test reminder is set for 10 seconds later
-  - [ ] A snoozed reminder does not ring after "Call it a day" (D-60)
-  - [ ] Tapping a reminder for a task already done or deleted shows "Already done" or "This task is gone" (D-61)
-  - [ ] When a change is saved but the reminders are not updated, the app says so and tries again by itself (D-62)
+  - [ ] Every edit, tick and move publishes the new plan with the chosen pack's sounds and still pictures. The switch that held reminders back until M4 is gone (after a sync: T-50)
+  - [ ] A new morning or evening time already past today does not ring. `status()` reports all four permissions, and the test reminder is set for 10 seconds later
+  - [ ] After Call it a day no snooze set that day is published, and Remind me in 1h says "Saved. Reminders are off for today." Keep going after all brings back a snooze still ahead (D-60, D-64)
+  - [ ] Asked about a tapped reminder's task, the service applies recorded taps first and then answers open, done or gone (D-61)
+  - [ ] After a failed publish, or one with no answer for 30 seconds, the service says the reminders are not up to date, tries again by itself without another tap, and says so when they are. `older_store` does not count as a failure (D-62)
+  - [ ] The snapshot names the chosen pack's still picture and its Mirror choice for each state. The Crew, a state without a picture and a missing file give `file: null` (LLD §7.1)
+  - [ ] `SNOOZE_MS` stands only in `src/domain/alarmPlan.ts`
 - Result: —
 
 ### T-59 · Wiring for M4
 - Owner: backend-coder
 - Depends on: T-57, T-58
-- Context: LLD §0.3, §13.1 · files: src/app/*, src/adapters/native/*, app.config.ts, tests/adapters/native/*
+- Context: LLD §0.3, §4.4, §13.1 · files: src/app/*, src/adapters/native/*, app.config.ts, tests/app/*, tests/adapters/native/*
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] The real reminder plan reaches Kotlin after each change, sync and app start
+  - [ ] The real reminder plan reaches Kotlin after each change and at app start (after a sync: T-50)
+  - [ ] On the emulator with the app swiped away, a task's reminder, the morning summary and the evening review arrive on time with sound and picture, also after a restart
+  - [ ] On the emulator, a pack made in code shows its own picture on a reminder. The owner's pack is not used
   - [ ] `versionCode` is raised, and checks pass
+- Result: —
+
+### T-89 · Reminder messages in the app (D-61, D-62)
+- Owner: frontend-coder
+- Depends on: T-58
+- Context: SPEC US-13, US-15, F-4 · LLD §0.5 (Links), §4.1, §6.1, §9.1 · D-51, D-61, D-62 · files: src/ui/nav/*, src/ui/services.ts, src/ui/hooks/{useIncomingLink,useReminderState}.ts, src/ui/components/ReminderNotice.tsx, tests/ui/nav/*, tests/ui/fakes/*, tests/ui/components/ReminderNotice.test.tsx, .results/T-89/*, docs/DESIGN.md (read)
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Tapping a reminder opens Today. For a done task it says "Already done", for a deleted one "This task is gone", for an open one nothing. A sheet with unsaved text stays open
+  - [ ] The message shows once per tap, not again when the app is reopened from the recent apps list
+  - [ ] When a change is saved but the reminders are not up to date, the app says so, and the message goes by itself once they are
+  - [ ] The screens can reach the test reminder, the times and the switches through `useServices`
+  - [ ] To draw: the owner approved the drawing of the "not up to date" message
 - Result: —
 
 ### T-60 · Reminder rows in Settings, with Character sounds
 - Owner: frontend-coder
-- Depends on: T-59
-- Context: SPEC US-20, US-29, F-4 step 4 · LLD §3.1 (`Settings`), §6.5, §9.2 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, .results/T-60/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
+- Depends on: T-59, T-61, T-89
+- Context: SPEC US-19, US-20, US-29, F-4 step 4 · LLD §3.1 (`Settings`), §6.5, §9.2 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, .results/T-60/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
 - Status: Backlog
 - Acceptance criteria:
   - [ ] Morning time, evening time and the Reminders switch can be changed
   - [ ] The Character sounds switch is on at first, and off means the phone's default sound
+  - [ ] A row opens Reminder setup
   - [ ] To draw: the owner approved the drawing of the Character sounds row
 - Result: —
 
 ### T-61 · Reminder setup screen
 - Owner: frontend-coder
-- Depends on: T-59
+- Depends on: T-59, T-89
 - Context: SPEC US-19, F-4 · LLD §6.1, §6.5, §9.2 · files: src/ui/sheets/ReminderSetupSheet.tsx, tests/ui/sheets/ReminderSetupSheet.test.tsx, .results/T-61/*, docs/DESIGN.md (read)
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] Four rows show On, or a Turn on button that opens the right Android page
+  - [ ] Four rows show On, or a Turn on button that opens the right Android page (on the emulator; the owner's phone: T-64)
   - [ ] Coming back from Android's settings updates the rows
   - [ ] Send a test reminder works, and the text explains force stop
   - [ ] To draw: the owner approved the drawing
@@ -789,7 +814,7 @@ Starts after T-55. Can start together: T-56, T-57. T-60, T-61 and T-62 can run t
 
 ### T-62 · Evening review and Plan tomorrow
 - Owner: frontend-coder
-- Depends on: T-59
+- Depends on: T-59, T-89
 - Context: SPEC US-11, F-5 · LLD §4.1, §9.1, §9.5 · files: src/ui/sheets/{ReviewSheet,PlanSheet}.tsx, src/ui/sheets/review/*, src/ui/today/*, tests/ui/sheets/{ReviewSheet,PlanSheet}.test.tsx, tests/ui/today/*, docs/design/prototype.html (read)
 - Status: Backlog
 - Acceptance criteria:
@@ -803,26 +828,27 @@ Starts after T-55. Can start together: T-56, T-57. T-60, T-61 and T-62 can run t
 ### T-63 · M4 phone checklist
 - Owner: docs
 - Depends on: T-60, T-61, T-62
-- Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, US-29, F-4, F-5 · LLD §13.6 (Cases) · files: docs/phone/m4-checklist.md
+- Context: SPEC US-08, US-10, US-11, US-13, US-15, US-19, US-20, US-29, F-4, F-5 · LLD §13.6 (Cases) · D-57, D-60, D-61, D-62 · files: docs/phone/m4-checklist.md, .results/T-63/*
 - Status: Backlog
 - Acceptance criteria:
   - [ ] Each story above has a step and what the owner should see or hear
-  - [ ] It covers airplane mode, a restart, silent mode, Do Not Disturb and a full tomorrow
+  - [ ] It covers airplane mode, a restart, silent mode, Do Not Disturb, a full tomorrow, and a snooze followed by Call it a day
+  - [ ] It says first that the reminders are not to be relied on until T-64 has passed, and that Notion is not needed
+  - [ ] The tester ran every step that needs no real phone on the emulator, and the result is in `.results/T-63/`
 - Result: —
 
 ### T-64 · Owner step: M4 on the phone
 - Owner: tester (records the result) · **Owner step**
-- Depends on: T-63
-- Context: SPEC US-08, US-11, US-29, §12 · files: docs/phone/m4-checklist.md (read), .results/T-64/*
+- Depends on: T-16, T-42, T-63
+- Context: SPEC US-08, US-11, US-19, US-29, §12 · files: docs/phone/m4-checklist.md (read), .results/T-64/*
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] A real task's reminder arrives within 1 minute with its puns, and all three buttons work with the app closed and offline
-  - [ ] With The Crew chosen, it plays the tone for the current state
+  - [ ] A real task's reminder arrives within 1 minute with its puns, and all three buttons work with the app closed and offline (puns approved in chat: T-55)
+  - [ ] With The Crew chosen, it plays the tone for the current state. With the owner's pack, it shows that pack's picture and plays its sound, or the phone's default
   - [ ] The 9:00 PM notification opens the review, and every unfinished task gets a choice
   - [ ] After a restart, tomorrow's reminders still arrive
+  - [ ] Each row of Reminder setup opens the right page on this phone, and a sound category changed in Android's settings stays as the owner set it
 - Result: —
-
----
 
 ## M5 · Home screen widget
 
@@ -860,18 +886,20 @@ Starts after T-64. One chain, because each part needs the one before.
   - [ ] The character's place is done ÷ total, from the start to the flag
   - [ ] The full list shows up to 5 tasks, then "2 more"
   - [ ] A missing picture draws The Crew, never a broken widget
+  - [ ] `strings.xml` has "Already done" for a notification button (D-61, used in T-68)
 - Result: —
 
 ### T-68 · Turn the widget on
 - Owner: backend-coder
 - Depends on: T-67
-- Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.1 (`WidgetHost`), §13.2 · files: native/widget/*.kt, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, src/ports/native.ts, src/adapters/native/*, src/app/*, app.config.ts, tests/adapters/native/*
+- Context: SPEC US-21, US-22, F-10 · LLD §7.5, §13.1 (`WidgetHost`), §13.2 · files: native/widget/*.kt, native/module/*, modules/backlog-native/android/src/main/AndroidManifest.xml, src/ports/native.ts, src/adapters/native/*, src/app/*, app.config.ts, tests/adapters/native/*, native/notify/*, native/logic/{ActionRules,NoticeRules}.kt, ktest/**
 - Status: Backlog
 - Acceptance criteria:
   - [ ] Android offers the widget again, and resizing switches the layout
   - [ ] It redraws on every trigger listed in §7.5
   - [ ] Tapping opens Today, Backlog or setup as in §7.5
   - [ ] The app can ask the launcher to add the widget, and `versionCode` is raised
+  - [ ] Snooze or Tomorrow on the reminder of a task already ticked on the widget says "Already done" for 5 seconds (D-61)
 - Result: —
 
 ### T-69 · Widget rows in Settings
@@ -1080,8 +1108,8 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 
 ## Coverage
 
-87 tasks: M1 17, M2 27, M3 13, M4 9, M5 7, M6 13, handover 1.
-From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27). From an emulator test: T-87.
+89 tasks: M1 17, M2 28, M3 13, M4 10, M5 7, M6 13, handover 1.
+From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27), T-88 discard question (D-59), T-89 reminder messages (D-61, D-62). From an emulator test: T-87.
 
 | Story | Tasks |
 |---|---|
@@ -1097,13 +1125,13 @@ From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27).
 | US-10 Morning summary | T-56, T-57, T-64 |
 | US-11 Evening review | T-56, T-57, T-62, T-64 |
 | US-12 Character follows progress | T-20, T-24, T-34 |
-| US-13 Call it a day | T-27, T-34, T-56, T-58 |
+| US-13 Call it a day | T-27, T-34, T-56, T-57, T-58 |
 | US-14 Own pictures | T-28, T-30, T-39, T-42, T-74, T-78 |
-| US-15 Edit, done, not done | T-27, T-38, T-48, T-58 |
+| US-15 Edit, done, not done | T-27, T-38, T-48, T-58, T-89 |
 | US-16 Ask before deleting | T-38 |
 | US-17 Connect Notion | T-43, T-45, T-49, T-51, T-55 |
 | US-18 Backup and restore | T-75, T-76, T-79, T-83 |
-| US-19 Reminder setup | T-07, T-58, T-61, T-64 |
+| US-19 Reminder setup | T-07, T-58, T-60, T-61, T-64 |
 | US-20 Change times, reminders off | T-56, T-58, T-60 |
 | US-21 Progress widget | T-65, T-66, T-67, T-68, T-71 |
 | US-22 Tick on the widget | T-08, T-16, T-66, T-67, T-68, T-71 |
@@ -1120,7 +1148,7 @@ From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27).
 | F-1 Add by chat | T-53, T-55 |
 | F-2 Manage by chat | T-53, T-55 |
 | F-3 Add and schedule | T-24, T-27, T-29, T-36, T-37 |
-| F-4 Reminder | T-06, T-07, T-09, T-56, T-57, T-58, T-60, T-61 |
+| F-4 Reminder | T-06, T-07, T-09, T-56, T-57, T-58, T-60, T-61, T-89 |
 | F-5 Evening review and plan | T-34, T-56, T-62 |
 | F-6 Character | T-05, T-17, T-20, T-24, T-30, T-34 |
 | F-7 Pun buttons | T-25, T-32, T-35, T-53 |
