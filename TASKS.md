@@ -724,15 +724,15 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: backend-coder
 - Depends on: T-34, T-35, T-36, T-37, T-38, T-39
 - Context: SPEC US-08, US-10, US-11, US-13, US-19, US-20, F-4, F-5 · LLD §0.5 (Links), §4.5, §6.1, §6.2, §6.5, §9.5 · D-60 to D-62, D-64 to D-66 · files: src/domain/alarmPlan.ts, src/domain/text.ts, tests/domain/alarmPlan*.test.ts, tests/domain/text*.test.ts, tests/fixtures/shared/{past-alarms,publish-payload,publish-after-taps}.json, tests/adapters/native/{pastAlarms,handover}.test.ts (run only), docs/DESIGN.md (read, "Words"), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The morning text gives today's count, the top ranked task and "1 due today" when there is one. The evening text is "2 tasks left. Decide where they go and plan Friday" on a Thursday
-  - [ ] Called it a day removes that day's task reminders and every snooze set on that day, also one due after midnight, and keeps the evening one (D-60)
-  - [ ] Reminders off gives an empty plan
-  - [ ] A task reminder's link names its task by id, never by title. Summary links stay as they are (D-61)
-  - [ ] Every text the M4 screens and messages need is here, with "Already done", "This task is gone" and the words of D-64, D-65 and D-66 exactly as decided
-  - [ ] The three shared fixtures are written again by their tests (`UPDATE_FIXTURES=1`, then prettier). Only the links of task and snooze reminders change in them, and the Jest and Kotlin tests that read them pass
-- Result: —
+  - [x] The morning text gives today's count, the top ranked task and "1 due today" when there is one. The evening text is "2 tasks left. Decide where they go and plan Friday" on a Thursday
+  - [x] Called it a day removes that day's task reminders and every snooze set on that day, also one due after midnight, and keeps the evening one (D-60)
+  - [x] Reminders off gives an empty plan
+  - [x] A task reminder's link names its task by id, never by title. Summary links stay as they are (D-61)
+  - [x] Every text the M4 screens and messages need is here, with "Already done", "This task is gone" and the words of D-64, D-65 and D-66 exactly as decided
+  - [x] The three shared fixtures are written again by their tests (`UPDATE_FIXTURES=1`, then prettier). Only the links of task and snooze reminders change in them, and the Jest and Kotlin tests that read them pass
+- Result: ✅ reviewed, 1 major fixed; 1679 Jest tests, Kotlin fixture tests in the full check · approved under D-34 · d56f6b8
 
 ### T-57 · Finish native reminders
 - Owner: backend-coder
