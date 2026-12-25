@@ -999,12 +999,22 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-72
 - Context: SPEC US-18, F-9, §13 · LLD §10.1, §10.2, §10.5 · files: src/domain/backup/format.ts, src/services/backup.ts, src/ports/files.ts, src/adapters/files/folderAccess.ts, tests/domain/backup/*, tests/services/backup.test.ts
+- Status: Done
+- Acceptance criteria:
+  - [x] 24 Dec 2026 gives `backlog-2026-12-24.json`. A second run that day writes nothing
+  - [x] Only the newest 7 matching files are kept, and other files are never deleted
+  - [x] The file has no key, database ID, picture or sound
+  - [x] A missing or full folder records "Last backup failed on 24 Dec"
+- Result: ✅ reviewed twice, 0 critical, 2 major fixed, 1 minor open; Jest 2139; checked against stand-ins only; OPEN on a built app: Back in the folder picker, a full or missing folder · approved under D-34 · 81aefcf
+
+### T-92 · Backup into any folder the owner picks
+- Owner: backend-coder
+- Depends on: T-75
+- Context: SPEC US-18, F-9 · LLD §10.1, §10.2 · files: native/pictures/DocumentFolder.kt (or a shared part of it), native/module/*, src/ports/files.ts, src/adapters/files/folderAccess.ts, ktest/**, tests/adapters/files/*
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] 24 Dec 2026 gives `backlog-2026-12-24.json`. A second run that day writes nothing
-  - [ ] Only the newest 7 matching files are kept, and other files are never deleted
-  - [ ] The file has no key, database ID, picture or sound
-  - [ ] A missing or full folder records "Last backup failed on 24 Dec"
+  - [ ] The Downloads entry of the picker and cloud folders work, with file names looked up in our own Kotlin code, without a new permission or package
+  - [ ] Only our own dated files are ever removed, also when a folder lists its files late or incompletely
 - Result: —
 
 ### T-76 · Restore with a removal list
