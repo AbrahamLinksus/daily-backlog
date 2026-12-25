@@ -1,7 +1,5 @@
-import type { Sound } from '../../src/domain/character';
 import { clockOf, dayOf, type Now } from '../../src/domain/dates';
 import type { ClockPort } from '../../src/ports/clock';
-import type { SoundFiles } from '../../src/ports/files';
 import type { LogEntry, Logger } from '../../src/ports/logger';
 import type { IdPort, SavedSound, SoundTools } from '../../src/ports/native';
 import type { SyncRequester } from '../../src/services/taskActions';
@@ -32,28 +30,6 @@ export class FakeLogger implements Logger {
     return () => {
       this.listeners.delete(listener);
     };
-  }
-}
-
-export class FakeSoundFiles implements SoundFiles {
-  picked: string | null = null;
-  stored: Sound | null = null;
-  readonly kept: string[] = [];
-
-  async pick() {
-    return this.picked;
-  }
-
-  folder(packId: string) {
-    return `packs/${packId}/sounds`;
-  }
-
-  newest() {
-    return this.stored;
-  }
-
-  removeOthers(_packId: string, keep: string) {
-    this.kept.push(keep);
   }
 }
 

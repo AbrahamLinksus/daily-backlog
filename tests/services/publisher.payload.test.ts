@@ -47,13 +47,10 @@ it('publish of a task just after midnight puts its row on tomorrow only', async 
   expect(tomorrow?.rows.map((r) => r.taskId)).toContain(TASK_ID);
 });
 
-it('publish when the chosen sound file is gone still arms, with no sound per state', async () => {
+it('publish when the chosen pack is gone still arms, with no sound per state', async () => {
   const s = await services();
   await s.seed();
   await s.store.mutate((tx) => tx.setSetting('selectedPackId', 'x'));
-  // `newest` answers null: nothing is left in the pack's folder.
-  s.sounds.stored = null;
-
   expect(await s.publisher.publishChecked()).toBe(true);
 
   const [sent] = s.native.published;

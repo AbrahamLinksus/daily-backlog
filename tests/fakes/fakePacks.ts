@@ -1,6 +1,10 @@
 /** Pack folders and the packs that came with the app, all made up. */
+import { filesOf, type Pack } from '../../src/domain/packs';
+import type { CharacterState } from '../../src/domain/task';
 import type { PackFiles } from '../../src/ports/files';
+import type { Logger } from '../../src/ports/logger';
 import type { ImportedPack, PictureTools } from '../../src/ports/native';
+import { PackReader } from '../../src/services/packReader';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -60,4 +64,33 @@ export class FakeAssets implements Pick<PictureTools, 'importPack' | 'includedPa
       soundsDropped: 0,
     };
   }
+}
+
+const ALL_STATES: CharacterState[] = [
+  'nothing_done',
+  'started',
+  'over_halfway',
+  'nearly_there',
+  'all_done',
+  'given_up',
+];
+
+/** A pack with no pictures and one sound file, used for each of `states`. */
+export function soundPack(id: string, file: string, hash = HASH, states = ALL_STATES): Pack {
+  const sound = { file, hash, type: 'wav' as const, bytes: 1, durationMs: 1 };
+  const sounds = Object.fromEntries(states.map((state) => [state, sound]));
+  return { id, name: 'Test tones', origin: 'included', pictures: {}, sounds };
+}
+
+/** A `PackReader` over packs held in memory. `add` also puts the sound files on the disk. */
+export function packShelf(logger: Pick<Logger, 'log'>) {
+  const files = new FakePackFiles();
+  const rows: Pack[] = [];
+  const store = { all: async () => [...rows] };
+  const reader = new PackReader({ packs: store, files, logger });
+  const add = (pack: Pack) => {
+    rows.push(pack);
+    filesOf(pack).forEach((path) => files.disk.add(path));
+  };
+  return { reader, store, files, add };
 }

@@ -1,12 +1,10 @@
 import { beforeEach, expect, it, jest } from '@jest/globals';
 
 import { FileLogger } from '../../../src/adapters/files/fileLogger';
-import { ExpoSoundFiles } from '../../../src/adapters/files/soundFiles';
 import { FakeClock } from '../../fakes/fakes';
 
-/** Path to content and time; enough of expo-file-system for the two adapters. */
-const mockDisk = new Map<string, { text: string; at: number }>();
-let mockPicked: { canceled: boolean; result: { uri: string } | null };
+/** Path to content; enough of expo-file-system for the logger. */
+const mockDisk = new Map<string, string>();
 
 jest.mock('expo-file-system', () => {
   class File {
@@ -14,38 +12,14 @@ jest.mock('expo-file-system', () => {
     constructor(_root: string, path: string) {
       this.path = path;
     }
-    static pickFileAsync = async () => mockPicked;
-    get name() {
-      return this.path.split('/').at(-1);
-    }
     get exists() {
       return mockDisk.has(this.path);
     }
-    get lastModified() {
-      return mockDisk.get(this.path)?.at;
-    }
-    textSync = () => mockDisk.get(this.path)?.text ?? '';
-    writeSync = (text: string) => void mockDisk.set(this.path, { text, at: 0 });
-    delete = () => void mockDisk.delete(this.path);
+    textSync = () => mockDisk.get(this.path) ?? '';
+    writeSync = (text: string) => void mockDisk.set(this.path, text);
   }
-  class Directory {
-    path: string;
-    constructor(_root: string, path: string) {
-      this.path = path;
-    }
-    get exists() {
-      return this.list().length > 0;
-    }
-    list = () =>
-      [...mockDisk.keys()]
-        .filter((path) => path.startsWith(`${this.path}/`))
-        .map((path) => new File('', path));
-  }
-  return { File, Directory, Paths: { document: 'doc' } };
+  return { File, Paths: { document: 'doc' } };
 });
-
-const OLD = 'a'.repeat(64);
-const NEW = 'b'.repeat(64);
 
 beforeEach(() => mockDisk.clear());
 
@@ -64,26 +38,7 @@ it('FileLogger keeps the last 200 lines and tells subscribers', async () => {
 });
 
 it('FileLogger skips a broken line', () => {
-  mockDisk.set('log.jsonl', { text: 'no\n{"at":1}\n5', at: 0 });
+  mockDisk.set('log.jsonl', 'no\n{"at":1}\n5');
 
   expect(new FileLogger(new FakeClock()).entries()).toEqual([]);
-});
-
-it('ExpoSoundFiles gives the newest sound and removes the others', () => {
-  const files = new ExpoSoundFiles();
-  expect(files.newest('p')).toBeNull();
-  mockDisk.set(`packs/p/sounds/${OLD}.wav`, { text: '', at: 1 });
-  mockDisk.set(`packs/p/sounds/${NEW}.ogg`, { text: '', at: 2 });
-
-  const path = `packs/p/sounds/${NEW}.ogg`;
-  expect(files.newest('p')).toEqual({ kind: 'file', path, hash: NEW });
-  files.removeOthers('p', path);
-  expect([...mockDisk.keys()]).toEqual([path]);
-});
-
-it('ExpoSoundFiles pick gives the file or nothing', async () => {
-  mockPicked = { canceled: false, result: { uri: 'content://x' } };
-  expect(await new ExpoSoundFiles().pick()).toBe('content://x');
-  mockPicked = { canceled: true, result: null };
-  expect(await new ExpoSoundFiles().pick()).toBeNull();
 });

@@ -5,8 +5,9 @@ import { ActionDrain } from '../../src/services/drain';
 import { Publisher } from '../../src/services/publisher';
 import { TaskActions } from '../../src/services/taskActions';
 import { openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
-import { FakeClock, FakeIds, FakeLogger, FakeSoundFiles, FakeSync } from '../fakes/fakes';
+import { FakeClock, FakeIds, FakeLogger, FakeSync } from '../fakes/fakes';
 import { FakeNative, TASK_ID } from '../fakes/fakeNative';
+import { packShelf } from '../fakes/fakePacks';
 
 /** A builder of services. Calls in one test share the database file, as after a restart. */
 export function servicesFixture() {
@@ -19,7 +20,7 @@ export function servicesFixture() {
     box ??= sandbox(openFakeExpo);
     const store = await box.store();
     const logger = new FakeLogger();
-    const sounds = new FakeSoundFiles();
+    const shelf = packShelf(logger);
     const clock = new FakeClock();
     const drain = new ActionDrain({ store, bridge: native, logger, clock });
     const publisher = new Publisher({
@@ -28,7 +29,7 @@ export function servicesFixture() {
       bridge: native,
       clock,
       logger,
-      sounds,
+      packs: shelf.reader,
       connected: () => true,
       reminders: true,
     });
@@ -42,7 +43,7 @@ export function servicesFixture() {
     /** A second connection to the same database file. */
     const connect = () => file.driver();
     return {
-      ...{ connect, store, native, logger, sounds, clock, drain, publisher, sync, actions },
+      ...{ connect, store, native, logger, shelf, clock, drain, publisher, sync, actions },
       ...{ seed, saved, queued },
     };
   };

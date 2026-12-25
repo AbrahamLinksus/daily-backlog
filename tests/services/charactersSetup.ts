@@ -4,6 +4,7 @@ import { afterEach, beforeEach } from '@jest/globals';
 import { ExpoSqlDriver, type ExpoDatabase } from '../../src/adapters/sqlite/expoSqlDriver';
 import { SqlitePackStore } from '../../src/adapters/sqlite/sqlitePackStore';
 import { Characters } from '../../src/services/characters';
+import { PackReader } from '../../src/services/packReader';
 import { fakeExpoDatabase } from '../adapters/sqlite/fakeExpoDatabase';
 import { openFakeExpo, sandbox } from '../adapters/sqlite/fixtures';
 import { FakeLogger } from '../fakes/fakes';
@@ -29,7 +30,9 @@ class World {
   async start(change: Change = (db) => db) {
     const store = await this.box.store();
     const packs = await this.packStore(change);
+    const reader = new PackReader({ packs, files: this.files, logger: this.logger });
     const characters = new Characters({
+      reader,
       packs,
       files: this.files,
       pictures: this.assets,

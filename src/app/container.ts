@@ -1,24 +1,46 @@
 /** The one composition root (docs/CONVENTIONS.md section 2). Adapters are created only here. */
-import { ExpoSoundFiles } from '../adapters/files/soundFiles';
 import { FileLogger } from '../adapters/files/fileLogger';
+import { ExpoPackFiles } from '../adapters/files/packFiles';
 import { ExpoNativeBridge } from '../adapters/native/nativeBridge';
-import { backlogNative } from '../adapters/native/nativeModule';
+import { backlogNative, type NativeModuleApi } from '../adapters/native/nativeModule';
+import { ExpoPictureTools } from '../adapters/native/pictureTools';
 import { ExpoReminderSystem } from '../adapters/native/reminderSystem';
+import { ExpoSystemDialogs } from '../adapters/native/systemDialogs';
 import { openExpoSqlDriver } from '../adapters/sqlite/openExpoSqlDriver';
+import { SqlitePackStore } from '../adapters/sqlite/sqlitePackStore';
 import { SqliteTaskStore } from '../adapters/sqlite/sqliteTaskStore';
+import { ExpoIds } from '../adapters/system/expoIds';
 import { SystemClock } from '../adapters/system/systemClock';
 import type { ClockPort } from '../ports/clock';
 import type { Logger } from '../ports/logger';
+import { Characters } from '../services/characters';
 import { ActionDrain } from '../services/drain';
 import { errorCode } from '../services/errorCode';
+import { PackReader } from '../services/packReader';
 import { Publisher } from '../services/publisher';
 import { ReminderSetup } from '../services/reminders';
+import { TaskActions, type SyncRequester } from '../services/taskActions';
 
-async function build(clock: ClockPort, logger: Logger) {
-  const native = backlogNative();
-  const store = await SqliteTaskStore.open({ driver: await openExpoSqlDriver(), clock });
+/** TODO(T-50): there is no Notion to send to before M3. */
+const noSync: SyncRequester = { afterChange: () => undefined };
+
+/** The database, then the packs' rows. Pack files are not waited for. */
+async function openStores(clock: ClockPort, logger: Logger) {
+  const driver = await openExpoSqlDriver();
+  const store = await SqliteTaskStore.open({ driver, clock });
+  const packs = new SqlitePackStore(driver);
+  const files = new ExpoPackFiles();
+  const reader = new PackReader({ packs, files, logger });
+  await reader.tryLoad();
+  return { store, packs, files, reader };
+}
+
+type Stores = Awaited<ReturnType<typeof openStores>>;
+
+function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, logger: Logger) {
+  const { store, packs, files, reader } = stores;
   const bridge = new ExpoNativeBridge(native);
-  const soundFiles = new ExpoSoundFiles();
+  const ids = new ExpoIds();
   const drain = new ActionDrain({ store, bridge, logger, clock });
   const publisher = new Publisher({
     store,
@@ -26,16 +48,18 @@ async function build(clock: ClockPort, logger: Logger) {
     bridge,
     clock,
     logger,
-    sounds: soundFiles,
-    // TODO(T-50): M1 has no Notion, so no setup to finish. With it: s.dataSourceId !== null.
+    packs: reader,
+    // TODO(T-50): no Notion, so no setup to finish. With it: s.dataSourceId !== null.
     connected: () => true,
   });
-  return {
-    bridge,
-    drain,
-    publisher,
-    reminders: new ReminderSetup(new ExpoReminderSystem(native)),
-  };
+  const actions = new TaskActions({ store, drain, publisher, sync: noSync, clock, ids });
+  const pictures = new ExpoPictureTools(native);
+  const characters = new Characters({
+    ...{ reader, packs, files, pictures, store, publisher, ids, logger },
+  });
+  const reminders = new ReminderSetup(new ExpoReminderSystem(native));
+  const dialogs = new ExpoSystemDialogs(native);
+  return { store, clock, bridge, drain, publisher, actions, characters, reminders, dialogs };
 }
 
 /** A failed start is logged here, for the headless task, the triggers and the screens alike. */
@@ -43,7 +67,11 @@ async function createContainer() {
   const clock = new SystemClock();
   const logger = new FileLogger(clock);
   try {
-    return await build(clock, logger);
+    const native = backlogNative();
+    const container = services(native, await openStores(clock, logger), clock, logger);
+    // Not awaited: a slow pack file holds up no start. It logs its own failures.
+    void container.characters.addIncluded();
+    return container;
   } catch (error) {
     logger.log('start.failed', { code: errorCode(error) });
     throw error;

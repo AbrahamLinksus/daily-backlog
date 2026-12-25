@@ -1,21 +1,19 @@
 /** Hands Kotlin what the phone should show and hold (LLD §4.4, §13.2). */
 import { buildAlarmPlan } from '../domain/alarmPlan';
-import type { Sound } from '../domain/character';
 import type { Settings } from '../domain/settings';
 import type { CharacterState } from '../domain/task';
 import type { ClockPort } from '../ports/clock';
-import type { SoundFiles } from '../ports/files';
 import type { Logger } from '../ports/logger';
 import type { NativeBridge, PublishPayload } from '../ports/native';
 import type { TaskStore } from '../ports/store';
 import type { ActionDrain, Drained } from './drain';
 import { errorCode } from './errorCode';
+import type { PackReader } from './packReader';
 import { readSettings } from './readSettings';
 import { widgetSnapshot } from './widgetSnapshot';
 
 const MAX_REDRAINS = 3;
 const STUCK_MS = 30_000;
-const CREW_PACK = 'crew';
 /** No reminders reach the phone until M4. T-58 removes this and the `reminders` dependency. */
 const REMINDERS_BEFORE_M4 = false;
 const STATES: CharacterState[] = [
@@ -33,7 +31,7 @@ interface PublisherDeps {
   bridge: NativeBridge;
   clock: ClockPort;
   logger: Pick<Logger, 'log'>;
-  sounds: Pick<SoundFiles, 'newest'>;
+  packs: Pick<PackReader, 'tryLoad' | 'soundFor'>;
   /** False makes the widget ask to finish setup. */
   connected: (s: Settings) => boolean;
   /** Only tests of the reminder plan set it. */
@@ -99,6 +97,8 @@ export class Publisher {
     const storeSeq = await this.d.store.storeSeq();
     const tasks = await this.d.store.all();
     const settings = await readSettings(this.d.store);
+    // Loaded here, so that a start with no screen has them too.
+    await this.d.packs.tryLoad();
     const now = this.d.clock.now();
     return {
       storeSeq,
@@ -112,25 +112,12 @@ export class Publisher {
     };
   }
 
-  /** A folder that cannot be read costs the sound, never the reminders (LLD §13.6). */
-  private ownSound(packId: string): Sound | null {
-    try {
-      return this.d.sounds.newest(packId);
-    } catch (error) {
-      this.d.logger.log('sound.unreadable', { code: errorCode(error) });
-      return null;
-    }
-  }
-
-  /** The Crew has a tone per state. Another pack's newest sound serves every state. */
+  /** A pack that cannot be read costs the sound, never the reminders (LLD §13.6). */
   private soundsFor(s: Settings): PublishPayload['sounds'] {
     const packId = s.selectedPackId;
-    const own = packId === CREW_PACK ? null : this.ownSound(packId);
-    const soundOf = (name: CharacterState): Sound | null =>
-      packId === CREW_PACK ? { kind: 'crew', name } : own;
     const byState: PublishPayload['sounds']['byState'] = {};
     for (const state of STATES) {
-      const sound = soundOf(state);
+      const sound = this.d.packs.soundFor(packId, state);
       if (sound) byState[state] = sound;
     }
     return { on: s.characterSoundsOn, packId, byState };

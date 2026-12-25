@@ -13,7 +13,8 @@ import { parsePlayed, parseSavedSound, parseStatus } from '../../../src/adapters
 import { clockOf, dayOf } from '../../../src/domain/dates';
 import { ActionDrain } from '../../../src/services/drain';
 import { Publisher } from '../../../src/services/publisher';
-import { FakeClock, FakeLogger, FakeSoundFiles } from '../../fakes/fakes';
+import { FakeClock, FakeLogger } from '../../fakes/fakes';
+import { packShelf, soundPack } from '../../fakes/fakePacks';
 import { openFakeExpo, sandbox, task } from '../sqlite/fixtures';
 
 const SHARED = join(__dirname, '../../fixtures/shared');
@@ -79,7 +80,7 @@ async function app(actionsAnswer: string) {
   const logger = new FakeLogger();
   const clock = new FakeClock();
   clock.value = { ms: NOON_UTC, day, time: clockOf(14, 10) };
-  const sounds = new FakeSoundFiles();
+  const shelf = packShelf(logger);
   const drain = new ActionDrain({ store, bridge, logger, clock });
   const publisher = new Publisher({
     store,
@@ -87,11 +88,11 @@ async function app(actionsAnswer: string) {
     bridge,
     clock,
     logger,
-    sounds,
+    packs: shelf.reader,
     connected: () => true,
     reminders: true,
   });
-  return { store, publisher, sounds, sent, logger };
+  return { store, publisher, shelf, sent, logger };
 }
 
 const NOTHING = JSON.stringify({ version: 1, seq: 0, actions: [] });
@@ -113,7 +114,7 @@ describe('hand-over to Kotlin', () => {
       await tx.setSetting('hideNamesOnWidget', true);
     });
     const path = `packs/${FILE_PACK}/sounds/${HASH}.wav`;
-    a.sounds.stored = { kind: 'file', path, hash: HASH };
+    a.shelf.add(soundPack(FILE_PACK, path, HASH));
 
     await a.publisher.publish();
 

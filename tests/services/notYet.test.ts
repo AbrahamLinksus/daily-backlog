@@ -12,9 +12,9 @@ it('publish before M4 hands Kotlin no alarms', async () => {
   const s = await services();
   await s.seed();
   await s.store.mutate((tx) => tx.setSetting('gaveUpOn', null));
-  const { store, drain, native, clock, logger, sounds } = s;
+  const { store, drain, native, clock, logger, shelf } = s;
   const asShipped = new Publisher({
-    ...{ store, drain, clock, logger, sounds, bridge: native },
+    ...{ store, drain, clock, logger, packs: shelf.reader, bridge: native },
     connected: () => true,
   });
 

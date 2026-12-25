@@ -1,6 +1,7 @@
 import { expect, it, jest } from '@jest/globals';
 
 import { action } from '../fakes/fakeNative';
+import { soundPack } from '../fakes/fakePacks';
 import { servicesFixture } from './setup';
 
 const services = servicesFixture();
@@ -69,21 +70,24 @@ it('publish of a payload Kotlin cannot read keeps the recorded action', async ()
   expect(await s.saved()).toMatchObject({ done: true });
 });
 
-it('publish with a chosen pack gives every state its newest sound', async () => {
+it('publish with a chosen pack gives each state its sound, and no other state one', async () => {
   const s = await services();
-  s.sounds.stored = { kind: 'file', path: 'packs/x/sounds/y.wav', hash: 'y' };
+  s.shelf.add(soundPack('x', 'packs/x/sounds/y.wav', 'y', ['given_up']));
   await s.store.mutate((tx) => tx.setSetting('selectedPackId', 'x'));
 
   await s.publisher.publish();
 
-  expect(s.native.published[0]?.sounds.byState.given_up).toEqual(s.sounds.stored);
+  expect(s.native.published[0]?.sounds.byState).toEqual({
+    given_up: { kind: 'file', path: 'packs/x/sounds/y.wav', hash: 'y' },
+  });
 });
 
-it('publish with a sound folder that cannot be read still arms, with no file sound', async () => {
+it('publish with sound files that cannot be read still arms, with no file sound', async () => {
   const s = await services();
   await s.seed();
+  s.shelf.add(soundPack('x', 'packs/x/sounds/y.wav'));
   await s.store.mutate((tx) => tx.setSetting('selectedPackId', 'x'));
-  s.sounds.newest = () => {
+  s.shelf.files.uri = () => {
     throw Object.assign(new Error('no access to a folder'), { code: 'EACCES' });
   };
 
@@ -91,7 +95,23 @@ it('publish with a sound folder that cannot be read still arms, with no file sou
 
   expect(s.native.published[0]?.alarms.filter((a) => a.kind === 'task')).toHaveLength(1);
   expect(s.native.published[0]?.sounds.byState).toEqual({});
-  expect(s.logger.lines).toEqual([{ at: 1, event: 'sound.unreadable', data: { code: 'EACCES' } }]);
+  const line = { at: 1, event: 'sound.unreadable', data: { code: 'EACCES' } };
+  expect(s.logger.lines).toEqual([line]);
+  await s.publisher.publish();
+  expect(s.logger.lines).toEqual([line, line]);
+});
+
+it('publish with pack rows that cannot be read still arms, with the default sound', async () => {
+  const s = await services();
+  await s.seed();
+  await s.store.mutate((tx) => tx.setSetting('selectedPackId', 'x'));
+  s.shelf.store.all = () => Promise.reject(Object.assign(new Error('busy'), { code: 'EBUSY' }));
+
+  expect(await s.publisher.publishChecked()).toBe(true);
+
+  expect(s.native.published[0]?.alarms.filter((a) => a.kind === 'task')).toHaveLength(1);
+  expect(s.native.published[0]?.sounds.byState).toEqual({});
+  expect(s.logger.lines).toEqual([{ at: 1, event: 'pack.load_failed', data: { code: 'EBUSY' } }]);
 });
 
 it('publish that hangs is logged as stuck and no second one starts beside it', async () => {

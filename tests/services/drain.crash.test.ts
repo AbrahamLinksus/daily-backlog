@@ -12,7 +12,8 @@ import { ActionDrain } from '../../src/services/drain';
 import { Publisher } from '../../src/services/publisher';
 import { fixedClock, openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
 import { action, FakeNative } from '../fakes/fakeNative';
-import { FakeClock, FakeLogger, FakeSoundFiles } from '../fakes/fakes';
+import { packShelf } from '../fakes/fakePacks';
+import { FakeClock, FakeLogger } from '../fakes/fakes';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const DEAD = 'the process died';
@@ -73,7 +74,7 @@ const publisherOn = (store: TaskStore, bridge: FakeNative) => {
     bridge,
     clock,
     logger,
-    sounds: new FakeSoundFiles(),
+    packs: packShelf(new FakeLogger()).reader,
     connected: () => true,
   });
 };

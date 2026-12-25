@@ -1,14 +1,11 @@
-/** Every pack, and the picture and sound it gives for a state (LLD §8). */
+/** Every pack: adding, choosing and removing (LLD §8). `PackReader` reads them. */
 import type { Sound } from '../domain/character';
 import {
-  artOf,
   CREW_PACK_ID,
   CREW_SUMMARY,
   filesOf,
   freeName,
   M1_SOUND_PACK_ID,
-  soundOf,
-  summaryOf,
   type Art,
   type Pack,
   type PackSummary,
@@ -20,9 +17,11 @@ import type { IdPort, ImportedPack, PictureTools } from '../ports/native';
 import type { PackStore } from '../ports/packs';
 import type { TaskStore } from '../ports/store';
 import { errorCode } from './errorCode';
+import type { PackReader } from './packReader';
 import type { Publisher } from './publisher';
 
 interface CharactersDeps {
+  reader: PackReader;
   packs: PackStore;
   files: PackFiles;
   pictures: Pick<PictureTools, 'importPack' | 'includedPacks'>;
@@ -33,43 +32,30 @@ interface CharactersDeps {
 }
 
 export class Characters {
-  /** What `artFor` and `soundFor` answer from, so that they need not wait. */
-  private loaded = new Map<string, Pack>();
   private last: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly d: CharactersDeps) {}
 
   /** The Crew first. */
   async list(): Promise<PackSummary[]> {
-    await this.load();
-    return [CREW_SUMMARY, ...[...this.loaded.values()].map(summaryOf)];
+    await this.d.reader.load();
+    return [CREW_SUMMARY, ...this.d.reader.summaries()];
   }
 
-  /** The Crew until the packs are loaded, by `addIncluded` or `list`. */
+  /** The Crew until the packs are loaded, by the start or `list`. */
   artFor(packId: string, state: CharacterState): Art {
-    try {
-      return artOf(this.loaded.get(packId), state, (path) => this.d.files.uri(path));
-    } catch (error) {
-      this.d.logger.log('pack.unreadable', { code: errorCode(error) });
-      return { kind: 'crew', name: state };
-    }
+    return this.d.reader.artFor(packId, state);
   }
 
   /** Null is the phone's default sound. */
   soundFor(packId: string, state: CharacterState): Sound | null {
-    try {
-      const pack = this.loaded.get(packId);
-      return soundOf(packId, pack, state, (path) => this.d.files.uri(path));
-    } catch (error) {
-      this.d.logger.log('sound.unreadable', { code: errorCode(error) });
-      return null;
-    }
+    return this.d.reader.soundFor(packId, state);
   }
 
   /** A pack that is not there selects The Crew. */
   async select(packId: string): Promise<void> {
-    await this.load();
-    const id = this.loaded.has(packId) ? packId : CREW_PACK_ID;
+    await this.d.reader.load();
+    const id = this.d.reader.has(packId) ? packId : CREW_PACK_ID;
     await this.d.store.mutate((tx) => tx.setSetting('selectedPackId', id));
     await this.d.publisher.publish();
   }
@@ -86,7 +72,7 @@ export class Characters {
     });
     const removed = await this.d.packs.mutate((tx) => tx.remove(packId));
     if (!removed) return;
-    this.loaded.delete(packId);
+    this.d.reader.forget(packId);
     await this.d.publisher.publish();
     this.removeFolder(packId);
   }
@@ -98,7 +84,7 @@ export class Characters {
   addIncluded(): Promise<void> {
     return this.exclusive(async () => {
       try {
-        await this.load();
+        await this.d.reader.load();
         // Asked first: it shares the thread of the imports, so one still running ends first.
         const names = await this.d.pictures.includedPacks();
         await this.removeLeftovers();
@@ -114,11 +100,6 @@ export class Characters {
     const result = this.last.then(job);
     this.last = result.catch(() => undefined);
     return result;
-  }
-
-  private async load(): Promise<void> {
-    const packs = await this.d.packs.all();
-    this.loaded = new Map(packs.map((pack) => [pack.id, pack]));
   }
 
   /** Inside a transaction, so that no row can be added between reading them and deleting. */
@@ -203,7 +184,7 @@ export class Characters {
 
   /** The empty change tells the screens; the publish tells the widget and notifications. */
   private async announce(): Promise<void> {
-    await this.load();
+    await this.d.reader.load();
     await this.d.store.mutate(async () => undefined);
     await this.d.publisher.publish();
   }

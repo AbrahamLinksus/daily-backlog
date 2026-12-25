@@ -5,7 +5,8 @@ import { FileLogger } from '../../../src/adapters/files/fileLogger';
 import { ActionDrain } from '../../../src/services/drain';
 import { Publisher } from '../../../src/services/publisher';
 import { action, FakeNative, TASK_ID } from '../../fakes/fakeNative';
-import { FakeClock, FakeSoundFiles } from '../../fakes/fakes';
+import { FakeClock } from '../../fakes/fakes';
+import { packShelf, soundPack } from '../../fakes/fakePacks';
 import { servicesFixture } from '../../services/setup';
 import { task } from '../sqlite/fixtures';
 
@@ -39,30 +40,30 @@ async function app() {
   const logger = new FileLogger(new FakeClock());
   const native = new FakeNative();
   const drain = new ActionDrain({ store: s.store, bridge: native, logger, clock: s.clock });
-  const sounds = new FakeSoundFiles();
+  const shelf = packShelf(logger);
   const publisher = new Publisher({
     store: s.store,
     drain,
     bridge: native,
     clock: s.clock,
     logger,
-    sounds,
+    packs: shelf.reader,
     connected: () => true,
   });
-  return { s, logger, native, sounds, publisher };
+  return { s, logger, native, shelf, publisher };
 }
 
 it('taps, failures and file sounds log no title, note, file name, path or key', async () => {
-  const { s, logger, native, sounds, publisher } = await app();
+  const { s, logger, native, shelf, publisher } = await app();
   await s.store.mutate(async (tx) => {
     await tx.put(task({ id: TASK_ID, title: 'Secret title', notes: 'Secret note' }));
     await tx.setSetting('selectedPackId', 'p');
   });
-  sounds.stored = { kind: 'file', path: 'packs/p/sounds/secret-file.wav', hash: 'h' };
+  shelf.add(soundPack('p', 'packs/p/sounds/secret-file.wav'));
   native.pending = [action({ kind: 'snooze' })];
 
   await publisher.publish();
-  sounds.newest = () => {
+  shelf.files.uri = () => {
     throw leak();
   };
   native.beforePublish = () => {

@@ -7,7 +7,8 @@ import { ActionDrain } from '../../src/services/drain';
 import { Publisher } from '../../src/services/publisher';
 import { TaskActions } from '../../src/services/taskActions';
 import { fixedClock, openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
-import { FakeClock, FakeIds, FakeLogger, FakeSoundFiles, FakeSync } from '../fakes/fakes';
+import { FakeClock, FakeIds, FakeLogger, FakeSync } from '../fakes/fakes';
+import { packShelf } from '../fakes/fakePacks';
 import { FakeNative, TASK_ID } from '../fakes/fakeNative';
 
 /** Fails the `failAt`th statement of the next transactions; one past the last is the commit. */
@@ -48,9 +49,9 @@ function wire(store: SqliteTaskStore, native: FakeNative) {
   const logger = new FakeLogger();
   const clock = new FakeClock();
   const drain = new ActionDrain({ store, bridge: native, logger, clock });
-  const sounds = new FakeSoundFiles();
+  const packs = packShelf(logger).reader;
   const publisher = new Publisher({
-    ...{ store, drain, bridge: native, clock, logger, sounds },
+    ...{ store, drain, bridge: native, clock, logger, packs },
     connected: () => true,
   });
   const sync = new FakeSync();

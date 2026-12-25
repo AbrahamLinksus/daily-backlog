@@ -109,9 +109,9 @@ it('a cut that ends on a space is trimmed, and notes keep 2,000 emoji and their 
 
 it('as the app ships, no action of any kind publishes an alarm', async () => {
   const s = await seeded({ day: dayOf(2026, 12, 24), time: clockOf(17, 0) });
-  const { store, drain, native, clock, logger, sounds, sync } = s;
+  const { store, drain, native, clock, logger, shelf, sync } = s;
   const publisher = new Publisher({
-    ...{ store, drain, clock, logger, sounds, bridge: native },
+    ...{ store, drain, clock, logger, packs: shelf.reader, bridge: native },
     connected: () => true,
   });
   const actions = new TaskActions({
