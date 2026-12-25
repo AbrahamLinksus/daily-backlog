@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 import { dayOf, parseClock24, parseDay } from '../../src/domain/dates';
 import { backlogOf, compareRank, laterOf, leftOver, tasksOn } from '../../src/domain/rank';
@@ -51,6 +51,23 @@ describe('laterOf', () => {
       'seventh done',
       'far',
     ]);
+  });
+});
+
+describe('laterOf day order', () => {
+  it('laterOf orders days across months and years without the text collator', () => {
+    const days = ['2027-01-09', '2027-01-10', '2027-02-01', '2027-10-01', '2028-01-01'];
+    const list = [3, 0, 4, 2, 1].map((i) =>
+      named(String(days[i]), { day: parseDay(`${days[i]}`) }),
+    );
+    const collator = jest.spyOn(String.prototype, 'localeCompare');
+
+    const ordered = titles(laterOf(list, today));
+    const calls = collator.mock.calls.length;
+    collator.mockRestore();
+
+    expect(ordered).toEqual(days);
+    expect(calls).toBe(0);
   });
 });
 

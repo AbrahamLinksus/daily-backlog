@@ -121,9 +121,15 @@ const countOf = (count: number): string => `${count} ${tasksWord(count)}`;
 /** From this many days ahead a weekday alone could be read as this week's. */
 const DATED_FROM = 7;
 
+/** 'Thu 31 Dec' */
+const weekdayDate = (day: Day): string => `${shortDayName(day)} ${shortDate(day)}`;
+
+/** From this many days ahead a date could be read as this year's, so the year is added. */
+const YEAR_FROM = 365;
+
 /** 'Friday', or 'Thu 31 Dec' from a week ahead. */
 const dayRef = (day: Day, today: Day): string =>
-  daysBetween(today, day) < DATED_FROM ? dayName(day) : `${shortDayName(day)} ${shortDate(day)}`;
+  daysBetween(today, day) < DATED_FROM ? dayName(day) : weekdayDate(day);
 
 /** Used by more than one screen or sheet. */
 export const commonText = {
@@ -179,6 +185,11 @@ export const weekText = {
   dayNote: (day: Day, total: number, limit: number) =>
     total > limit ? `${shortDate(day)}, ${countOf(total)}` : shortDate(day),
   free: 'Free',
+  /** The date on a row in "Later": 'Mon 4 Jan', with the year when it is a year or more ahead. */
+  laterDate: (day: Day, today: Day) =>
+    daysBetween(today, day) < YEAR_FROM
+      ? weekdayDate(day)
+      : `${weekdayDate(day)} ${day.slice(0, 4)}`,
 };
 
 /** New task, Pick a day and the day picker. */

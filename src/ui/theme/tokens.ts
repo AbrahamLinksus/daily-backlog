@@ -44,7 +44,11 @@ export const TOUCH_TARGET = 44;
 /** From this text size, buttons side by side and four day columns are too narrow. */
 export const LARGE_TEXT = 1.5;
 
-export const shadows = { card: '0px 12px 32px rgba(0,0,0,0.55)' } as const;
+export const shadows = {
+  card: '0px 12px 32px rgba(0,0,0,0.55)',
+  /** For a card drawn in slices: pulled in and down, so it never falls on the slice above. */
+  cardEnd: '0px 28px 32px -16px rgba(0,0,0,0.55)',
+} as const;
 
 /** Under the words of a row the character may stand behind. */
 export const rowTextShadow = {
