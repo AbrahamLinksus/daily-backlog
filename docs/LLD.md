@@ -8,7 +8,7 @@
 
 Sub-sections are always `.1` interfaces, `.2` contracts, `.3` data, `.4` sequence, `.5` errors and edge cases, then module extras. Missing numbers do not apply.
 **VERIFY** marks something no source or test has confirmed yet; the milestone that settles it is named.
-**As built** marks what M1 has in code. Interfaces without a note are the agreed design; the ones not built yet name their milestone.
+**As built** marks what the code has now. Interfaces without a note are the agreed design; the ones not built yet name their milestone.
 
 ## §0 Overview
 ### §0.1 Stack
@@ -34,16 +34,16 @@ assets/crew/crew.json        The Crew's art data (source, M2)
 assets/crew/crew-sounds.json The Crew's tones as numbers (source, §8.7)
 assets/crew/generated/       SVG files made from crew.json (M2)
 assets/fonts/                Licence files; the .ttf files sit in the native module (§9.7, M2)
-src/domain/                  pure logic: task, rank, dates, character, text, settings, errors, alarmPlan, widgetSnapshot; later day, labels, packs, sync/, backup/
-src/ports/                   interfaces only: clock, sql, store, native, logger, files
-src/services/                drain, publisher, readSettings, errorCode, reminders, widgetSnapshot; later taskActions, sync/, characters, backup
-src/adapters/                sqlite/, native/, files/, system/; later notion/, secure/
-src/app/                     container.ts (composition root), headless.ts, triggers.ts; background.ts in M3
-src/ui/                      Root, services.ts (`ContainerContext`), components/, theme/; later nav/, screens/, sheets/, today/ (scroll effect), hooks/
+src/domain/                  pure logic: task, rank, day, dates, labels, punMatches, character, packs, settings, errors, alarmPlan, widgetSnapshot, sync/ (mapping, reconcile); words in text, textReminders, textSync; later backup/
+src/ports/                   interfaces only: clock, sql, store, native, logger, files, packs, notion
+src/services/                taskActions, drain, publisher, readSettings, errorCode, reminders, widgetSnapshot, characters, packReader; later sync/, backup
+src/adapters/                sqlite/, native/, files/, system/, notion/, secure/
+src/app/                     container.ts (composition root), headless.ts, triggers.ts, speedTest/ (§11.2); background.ts in M3
+src/ui/                      Root, services.ts (`ContainerContext`), nav/, screens/, sheets/, today/ (scroll effect), crew/, hooks/, components/, theme/
 modules/backlog-native/      Expo module: Kotlin, res/, unit tests (§13)
   android/src/main/java/app/dailybacklog/nativekit/
-    logic/  store/  alarms/  notify/  widget/  widget/ui/  pictures/  sounds/  module/
-plugins/                     withBuildTools.js, withIncludedPacks.js, withReleaseSigning.js
+    logic/  store/  alarms/  notify/  widget/  widget/ui/  pictures/  sounds/  dialogs/  module/
+plugins/                     withBuildTools.js, withIncludedPacks.js, withReleaseSigning.js, withDarkTheme.js
 scripts/                     check.sh, check-private.mjs, check-limits.mjs, check-permissions.mjs, android-env.sh, build-apk.sh, build-crew-sounds.mjs, build-crew.mjs (M2)
 skill/backlog/SKILL.md       Claude skill (§12)
 tests/                       domain/ services/ adapters/ app/ ui/ native/ scripts/ fakes/ fixtures/shared/
@@ -147,9 +147,9 @@ Not used: any navigation, state, SVG, mask, notification, audio, widget, analyti
 
 ## §1 Task rules
 - **Responsibility:** decide order, dates, limits, wording and character state from data passed in.
-- **Path(s):** `src/domain/` (`task.ts`, `rank.ts`, `dates.ts`, `character.ts`, `text.ts`; `day.ts` in M2)
+- **Path(s):** `src/domain/` (`task.ts`, `rank.ts`, `day.ts`, `dates.ts`, `character.ts`, `text.ts`, `textReminders.ts`, `textSync.ts`)
 - **Depends on:** none
-- **As built:** `Day`, `Clock24`, `Now` and `addDays` are in `dates.ts`, with `parseDay`, `parseClock24`, `dayOf`, `clockOf`, `daysBetween`, `weekdayOf`, `minutesOfDay` and `startOfToday`. `rank.ts` has `compareRank`, `tasksOn` and `leftoversUpTo`. `dueText` is in `text.ts` and needs only `deadline` and `done`. `character.ts` has `faceFor(done, total, day)`, the state and lines without "given up", late or "a lot" (those are chosen in §7.2). The other functions below come in M2
+- **As built:** `Day`, `Clock24`, `Now` and `addDays` are in `dates.ts`, with `parseDay`, `parseClock24`, `dayOf`, `clockOf`, `daysBetween`, `weekdayOf`, `minutesOfDay` and `startOfToday`. `rank.ts` has `compareRank`, `tasksOn`, `backlogOf`, `laterOf`, `leftoversUpTo` and `leftOver`. `day.ts` has `isLate`, `dayIsFull`, `checkWhen`, `afterDeadline` and `DAY_LIMIT` (5). `task.ts` has the limits `TITLE_MAX`, `TITLE_COUNTER_FROM` and `NOTES_MAX`, with `textLength`, `titleOf` (null for a blank title) and `notesOf`. `dueText` is in `text.ts` and needs only `deadline` and `done`. `character.ts` has `characterView`, and `faceFor(done, total, day)`, the state and lines without "given up", late or "a lot" (the widget chooses those in §7.2)
 
 ### §1.1 Interfaces / signatures
 ```ts
@@ -201,13 +201,13 @@ addDays(d: Day, n: number): Day                      // calendar arithmetic in U
 - **Due text:** "Overdue since 22 Dec" (hot), "Due today" (hot), "Due Fri 25 Dec", hot up to today + 2. Not shown on done tasks.
 - "Tomorrow" is always `now.day + 1` at the moment of the tap.
 - Titles are trimmed, 1 to 200 characters; the counter shows from 180. Notes stop at 2,000.
-- All wording lives in `text.ts`. Dates use fixed English day and month names, not the phone's language.
+- All wording lives in three files, because `text.ts` is near the 300-line limit: `text.ts`; `textReminders.ts` for reminder messages, the reminder and widget rows of Settings, Reminder setup, Evening review and Plan (D-70); `textSync.ts` for Notion (D-77). Dates use fixed English day and month names, not the phone's language.
 
 ## §2 Labels
 - **Responsibility:** give the four button labels for a task, always valid.
-- **Path(s):** `src/domain/labels.ts`, `src/domain/punMatches.ts` (M2)
+- **Path(s):** `src/domain/labels.ts`, `src/domain/punMatches.ts`
 - **Depends on:** §1 types
-- **As built:** until M2, `buttonLabels` in `text.ts` gives the three notification buttons: the plain ones, else the approved label, else the default. It does no word match and no length check
+- **As built:** all of it. The notification buttons (§6) come from `labelsFor` too, without `pick`
 
 ### §2.1 Interfaces / signatures
 ```ts
@@ -228,7 +228,7 @@ Valid: 1 to 21 characters after trimming, counted as code points; snooze contain
 
 ## §3 Local store
 - **Responsibility:** keep the phone's copy of the tasks, unsent changes and settings, safely.
-- **Path(s):** `src/ports/store.ts`, `src/ports/sql.ts`, `src/domain/settings.ts`, `src/adapters/sqlite/`, `src/adapters/secure/` (M3)
+- **Path(s):** `src/ports/store.ts`, `src/ports/packs.ts`, `src/ports/sql.ts`, `src/domain/settings.ts`, `src/adapters/sqlite/`, `src/adapters/secure/`
 - **Depends on:** §1 types
 
 ### §3.1 Interfaces / signatures
@@ -267,12 +267,12 @@ interface Settings {
   sync: SyncState;                                         // §5
 }
 ```
-**As built:** `TaskTx` has no `enqueue` or `outbox` yet, and `KeyVault` has no adapter yet. A setting that is missing or unreadable gives its default.
+**As built:** all of it. The pack tables have a port of their own, `PackStore` (`src/ports/packs.ts`). `KeyVault` has its adapter (`src/adapters/secure/secureKeyVault.ts`), but the container does not create it yet (M3). A setting that is missing or unreadable gives its default.
 
 ### §3.3 Data / schema owned
 File `backlog.db`, opened only by TypeScript. `PRAGMA journal_mode=WAL`; every connection, including the one opened for an exclusive transaction, sets `busy_timeout=5000`, `synchronous=FULL` and `foreign_keys=ON`. FULL means that a power cut cannot lose a saved tap (D-38). `PRAGMA user_version` drives numbered migrations; all pending ones run in one transaction.
 
-**As built:** migration 1 makes `tasks` (without `local_rev`, `base_json`, `remote_edited_at` and `missing_since`), its two indexes, `applied_actions`, `settings` and `meta`. The rest below comes in later migrations.
+**As built:** migration 1 makes `tasks` (without `local_rev`, `base_json`, `remote_edited_at` and `missing_since`), its two indexes, `applied_actions`, `settings` and `meta`. Migration 2 adds those four columns, `outbox` with its index, `packs`, `pack_pictures`, `pack_sounds` and `included_seen`.
 ```mermaid
 erDiagram
   tasks ||--o| outbox : "has unsent change"
@@ -380,8 +380,8 @@ Three places can change a task at the same time: a screen, a notification button
 
 ## §4 Task actions
 - **Responsibility:** the only way a task changes; save, then publish, then ask for a sync.
-- **Path(s):** `src/services/taskActions.ts` (M2), `src/services/publisher.ts`, `src/services/drain.ts`, `src/app/headless.ts`, `src/app/triggers.ts`
-- **Depends on:** §1, §2, §3, §6, §7, §13 through `NativeBridge`; ports `Logger` and `SoundFiles`
+- **Path(s):** `src/services/taskActions.ts`, `src/services/publisher.ts`, `src/services/drain.ts`, `src/app/headless.ts`, `src/app/triggers.ts`
+- **Depends on:** §1, §2, §3, §6, §7, §8 `PackReader`, §13 through `NativeBridge`; port `Logger`
 
 ### §4.1 Interfaces / signatures
 ```ts
@@ -417,19 +417,13 @@ class Publisher {
 interface SyncRequester { afterChange(): void }              // returns at once
 ```
 
-Two small ports (D-40):
+One small port (D-40). The second one, `SoundFiles`, is gone: the publisher takes sounds from `PackReader` (§8.1).
 ```ts
 interface LogEntry { at: number; event: string; data: Record<string, string | number> }
 interface Logger {                                           // FileLogger: a file in the private folder
   log(event: string, data?: LogEntry['data']): void;         // never throws; event names, ids, counts and error codes only
   entries(): LogEntry[];                                     // oldest first, the last 200
   subscribe(listener: () => void): () => void;
-}
-interface SoundFiles {                                       // ExpoSoundFiles: packs/<packId>/sounds
-  pick(): Promise<string | null>;
-  folder(packId: string): string;
-  newest(packId: string): Sound | null;
-  removeOthers(packId: string, keep: string): void;
 }
 ```
 
@@ -475,6 +469,7 @@ sequenceDiagram
   | No answer for 30 s | false | No retry beside it. When it answers after all, that answer counts as in the rows above |
 
 - **Retry:** the publisher itself calls `publishChecked()` again after 5 s, then 15 s, then every 60 s, until a row with "true" is reached. There is one retry timer at most, and any attempt that starts first cancels it. A retry reads the store afresh and still carries a wanted `quietPast`. It never repeats the save. The same error code is logged once until an attempt is accepted, so retries do not fill the log.
+- **A publish that never answers (D-72, accepted):** later publishes wait behind it, so nothing is tried again until the app restarts, and the "not up to date" line stays (§9.5). If the app is killed before an update went through, a new time that has just passed may ring once. No data is lost.
 - With the app closed there is no timer: the next app start, return or tap publishes. The background run joins in M3 (T-50).
 - A listener that throws does not stop the others or the publish.
 - The headless task always ends within 20 s, below the 30 s of `DrainService`. Work not done by then is repeated at the next trigger.
@@ -486,6 +481,7 @@ The drain runs, as part of a publish, at app start, on returning to the app, on 
 - Order is always save → publish → sync. A failed publish is logged and repeated, by the publisher's own retry (M4, §4.4) or the next trigger; it never undoes the save.
 - The action's `message` does not wait for the publish. That the reminders are behind is shown separately, from `upToDate()` (T-89), as "Saved, but your reminders aren't up to date. Trying again." (D-65, §9.5).
 - `snooze` on a day already called off still saves `snoozedUntil`, but promises no time, because the plan leaves that reminder out (§6.2). Its `message` is then "Saved. Reminders are off for today." (D-64). It reads `gaveUpOn` in the same transaction. `keepGoing` brings back a snooze that is still ahead (D-60, M4).
+- With the Reminders switch off no message promises a reminder (D-76): `snooze` says "Saved. Reminders are off.", also on a day called off; `callItADay` "Done for today. Reminders are off."; `keepGoing` "You're back on. Reminders are off." The Backlog then shows no reminder time, nor one that a day called off keeps quiet.
 - Moving clears `done`, `doneOn` and `snoozedUntil`. `toBacklog` also clears `time`.
 - `toTomorrow` message: "Moved. Friday now has 6 tasks" above 5, else "Moved to Friday".
 - `setDone(false)` keeps the day and time; a reminder still in the future is set again.
@@ -496,6 +492,7 @@ The drain runs, as part of a publish, at app start, on returning to the app, on 
 - **Responsibility:** make the local store and the Notion database agree without losing tasks.
 - **Path(s):** `src/services/sync/` (`syncService`, `pull`, `push`, `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
 - **Depends on:** §1, §3, §4 `Publisher` and `ActionDrain`
+- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, and both files of `src/domain/sync/`. `src/services/sync/` does not exist yet and the container creates no Notion client, so the app does not sync yet
 
 ### §5.1 Interfaces / signatures
 ```ts
@@ -504,9 +501,12 @@ interface NotionApi {
   getSchema(ds: string): Promise<Record<string, string>>;                 // column name -> type
   queryRange(ds: string, doneSince: Day, doneBefore?: Day): Promise<{ rows: RemoteTask[]; complete: boolean }>;
   findCreated(ds: string, title: string, sinceMs: number): Promise<RemoteTask[]>;
-  getPage(id: string): Promise<{ row: RemoteTask; inTrash: boolean; dataSourceId: string | null } | 'not_found'>;
+  getPage(id: string): Promise<{ row: RemoteTask | null; inTrash: boolean; dataSourceId: string | null } | 'not_found'>;
+                                                                          // row null: the page lacks the columns, as after a move (D-74)
   createPage(ds: string, f: Partial<RemoteFields>): Promise<RemoteTask>;
   updatePage(id: string, f: Partial<RemoteFields>, inTrash?: boolean): Promise<RemoteTask>;
+  cancelWaits(): void;                                                    // D-74: ends a wait Notion asked for; that request fails as busy
+  skewMs(): number;                                                       // D-74: Notion's clock minus the phone's, 0 before the first answer
 }
 interface RemoteTask { pageId: string; createdMs: number; editedMs: number; fields: RemoteFields }
 type SyncState =
@@ -568,7 +568,9 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 | yes | yes, same values | settle: update base, clear the outbox row |
 | yes | yes, different | compare minutes, below |
 
-`last_edited_time` is only exact to the minute, so both times are cut to the minute. The phone's time is first corrected by `skewMs` (Notion's `Date` header minus the phone's clock, from the latest response). The later minute wins for the whole task. **Same minute: the phone wins** (D-13), because its change is a direct tap that exists nowhere else yet. The five columns the app never sends always follow Notion, so approving puns in chat is never undone by a tick on the phone.
+**What counts as different.** With a change unsent, only the six columns an update sends count, on both sides: title, day, deadline, done, done on and notes (D-71). So approving a pun later never throws away an unsent tick. With nothing unsent, any of the 12 columns counts. Two texts for the same minute are the same value.
+
+`last_edited_time` is only exact to the minute, so both times are cut to the minute. The phone's time is first corrected by `NotionApi.skewMs()` (Notion's `Date` header minus the phone's clock, from the latest response). The later minute wins for the whole task. **Same minute: the phone wins** (D-13), because its change is a direct tap that exists nowhere else yet. The five columns the app never sends always follow Notion, so approving puns in chat is never undone by a tick on the phone.
 
 **B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, for each linked local task that is missing:
 
@@ -592,7 +594,7 @@ At most 20 such checks per sync; the rest wait. An incomplete read (cursor error
 **D. Failures**
 | Answer | What happens |
 |---|---|
-| 429, 529 | Wait exactly `Retry-After` seconds (30 if absent). Over 60 s: stop, state `busy`, no request before then, and show the time |
+| 429, 529 | Wait exactly `Retry-After` seconds (30 if absent), at most three times and 60 s in all for one request. Beyond that, or after `cancelWaits()`: stop, state `busy`, no request before then, and show the time |
 | 409, 500, 502, 503, 504, timeout on reads and updates | Retry after 1, 2 and 4 s plus up to 30% random, then leave it queued |
 | Timeout, 5xx or crash during **create** | Outbox becomes `uncertain`. Never resent blindly: `findCreated` looks for the title with Source "App", created since `sent_at` minus 1 minute, and not linked to another task. Found: link it. Not found: create again |
 | 400 | Read the schema. A missing or wrongly typed column: state `missing_column`, pause. Otherwise mark that row `failed`, continue, show "1 change couldn't be sent" |
@@ -629,14 +631,15 @@ sequenceDiagram
 - Offline is a state, not an error message: "Offline. 3 changes waiting."
 - Before connecting, tasks work locally and wait in the outbox as `create`; they are sent after `choose`.
 - `choose` checks all 12 columns and types before saving anything. A different database than before is allowed only with an empty outbox, asks first, and replaces the local copy.
-- `disconnect` deletes the key and keeps the tasks.
+- `disconnect` deletes the key and keeps the tasks. The question before it says that tasks stay on the phone and in Notion, and how many unsent changes will not reach Notion (D-77).
+- The words are in `src/domain/textSync.ts` (D-77). It also has words for "online, but reading failed after its retries"; `SyncState` has no state for that yet.
 - The key goes only into the `Authorization` header. Error objects carry status, Notion's error code and path, never headers or bodies.
 
 ## §6 Reminders
 - **Responsibility:** work out which notifications the phone should hold, and guide the owner through setup.
 - **Path(s):** `src/services/reminders.ts`, `src/domain/alarmPlan.ts`
 - **Depends on:** §1, §2, §3, §8 (picture and sound), §13
-- **As built:** the plan is built and tested, but until T-58 the publisher sends an empty one (`REMINDERS_BEFORE_M4`). `ReminderSetup` has `status` and `open`. Everything marked M4 below is agreed and not built yet
+- **As built:** all of it, also what is marked M4 below. The publisher sends the full plan
 
 ### §6.1 Interfaces / signatures
 ```ts
@@ -649,12 +652,13 @@ interface AlarmPlan {
   taskTime: Clock24 | null;                                  // used by the Tomorrow button
 }
 buildAlarmPlan(tasks: Task[], s: Settings, now: Now): AlarmPlan[]
-const SNOOZE_MS = 3_600_000;                                 // M4: moves here from services/drain.ts
+const SNOOZE_MS = 3_600_000;                                 // drain.ts and taskActions.ts import it from here
+calledOff(snoozedUntil: number, gaveUpOn: Day | null): boolean   // M4, D-60: the rule of §6.2, also for the Backlog's words
 taskLink(taskId: string): string                             // M4: 'dailybacklog://today?task=…' (§0.5)
 testAlarm(now: Now): AlarmPlan                               // M4: see below
 interface ReminderStatus { notifications: boolean; channelOn: boolean; exactAlarms: boolean; batteryUnrestricted: boolean }
 type TappedTask = 'open' | 'done' | 'gone';                  // M4
-class ReminderSetup {                                        // the constructor is an M4 change; today it takes `system` alone
+class ReminderSetup {
   constructor(d: { system: ReminderSystem; store: TaskStore; drain: Pick<ActionDrain, 'drain'>;
     publisher: Pick<Publisher, 'publish'>; clock: ClockPort });
   status(): Promise<ReminderStatus>;
@@ -663,13 +667,14 @@ class ReminderSetup {                                        // the constructor 
   setTime(which: 'morning' | 'evening', time: Clock24): Promise<Outcome>;   // M4
   setRemindersOn(on: boolean): Promise<Outcome>;             // M4
   setCharacterSoundsOn(on: boolean): Promise<Outcome>;       // M4
+  setHideNamesOnWidget(on: boolean): Promise<Outcome>;       // M5, T-69
   taskState(taskId: string): Promise<TappedTask>;            // M4, D-61
 }
 ```
-**Who builds what (M4):** T-56 the domain part (`SNOOZE_MS`, `taskLink`, `testAlarm`, `TappedTask` and the plan, all in `alarmPlan.ts`); T-58 the class, and `drain.ts` and `taskActions.ts` then import `SNOOZE_MS` from the domain. Until then the number stands in both places. `AlarmPlan` keeps its shape, so Kotlin needs no change for the link: it stores and opens `openUrl` as it is, and Snooze and Tomorrow copy it to the new alarm.
+**Where it is:** the types, constants and functions are in `src/domain/alarmPlan.ts`, the class in `src/services/reminders.ts`. `AlarmPlan` kept its shape, so Kotlin needed no change for the link: it stores and opens `openUrl` as it is, and Snooze and Tomorrow copy it to the new alarm.
 
-- **`testAlarm`:** `id: 'test'`, `kind: 'test'`, `taskId: null`, `taskTime: null`, `when: { epochMs: now.ms + 10_000 }`, `openUrl: 'dailybacklog://today'`, and the three default button labels of §2.5. Its title is "Test reminder" and its text "This is how your reminders will look and sound." (D-66), both in `text.ts`. It works with reminders switched off too.
-- **Settings:** each setter writes one setting in one transaction, then publishes without waiting for the answer. It answers `{ task: null, message }` with "Saved", or "That didn't save. Try again." when the store is busy. `setTime` and `setRemindersOn(true)` publish with `quietPast`; the other two do not. None asks for a sync, because settings stay on the phone.
+- **`testAlarm`:** `id: 'test'`, `kind: 'test'`, `taskId: null`, `taskTime: null`, `when: { epochMs: now.ms + 10_000 }`, `openUrl: 'dailybacklog://today'`, and the three default button labels of §2.5. Its title is "Test reminder" and its text "This is how your reminders will look and sound." (D-66), both in `textReminders.ts`. It works with reminders switched off too.
+- **Settings:** each setter writes one setting in one transaction, then publishes without waiting for the answer. It answers `{ task: null, message }` with "Saved", or "That didn't save. Try again." when the store is busy. `setTime` and `setRemindersOn(true)` publish with `quietPast`; the others do not. The publish after `setHideNamesOnWidget` redraws the widget, with or without names (§7.2). None asks for a sync, because settings stay on the phone.
 - **`taskState`:** first `drain()`, so a tap on Done a moment ago counts, then looks the task up: not in the store → `gone`; `done` → `done`; else `open`. If the drain fails, it answers from the store as it is. If the store cannot be read, it rejects and the app shows no message. It publishes nothing itself, because coming to the front already does.
 
 ### §6.2 Contracts: what is planned
@@ -738,7 +743,7 @@ interface WidgetRow {
 }
 ```
 
-**`art[state]`, one entry for each of the six states (M4: T-57 reads it, T-58 fills it)**
+**`art[state]`, one entry for each of the six states (M4)**
 | Field | Value |
 |---|---|
 | `file` | The pack's **still** picture (`stillFile` in §3.3), never the animated file: a path relative to the app's private folder, like `Sound.path`. Exactly `packs/<packId>/<name>.webp`, where `<packId>` is a UUID and `<name>` is 1 to 80 of `A–Z a–z 0–9 _ -`. Not a `file://` address. `null`: The Crew chosen, no picture for this state, or the file is gone |
@@ -749,7 +754,7 @@ interface WidgetRow {
 - Kotlin checks the form of `file` when it uses it, not when the publish arrives: a bad path costs one picture, never the reminders.
 - The shape and `version: 1` do not change. A stored snapshot with only `null` stays valid.
 
-**As built:** the snapshot is complete, except that `art` still names The Crew for every pack until T-58.
+**As built:** the snapshot is complete, `art` included: the publisher passes `PackReader.stillFor` to `src/services/widgetSnapshot.ts`. Known: `total` counts every task of the day but `rows` stops at 50, and the number done is counted from the rows, so it is too low on a day with more than 50 tasks.
 
 ### §7.2 Contracts: what Kotlin computes
 `WidgetModel.build(snapshot, pendingActions, undo, now)` is pure Kotlin:
@@ -760,7 +765,7 @@ interface WidgetRow {
 5. Line, unless given up: first open late row's `lateLine`; else `tooMany`, if the day still has more than 5 tasks and one is open; else the face's line.
 6. Progress = done ÷ total; 0 when total is 0, with "Nothing planned today".
 
-`hideNames`: TypeScript already sends empty titles and metas, and "One task is still waiting." as `lateLine`, so no task name reaches the widget's data at all. Kotlin then always draws the walk.
+`hideNames`: TypeScript already sends empty titles and metas, and "One task is still waiting." as `lateLine`, so no task name reaches the widget's data at all. Kotlin then always draws the walk, also in the setup and "Nothing planned today" states. The walk shows the short line, so that late sentence is in the data but not seen.
 
 ### §7.4 Key sequence: tick and undo
 ```mermaid
@@ -798,9 +803,9 @@ The tick is saved at once, not after 5 seconds, so a killed process never loses 
 
 ## §8 Characters
 - **Responsibility:** know every pack and give the right picture for a state, everywhere.
-- **Path(s):** `src/services/characters.ts`, `src/domain/packs.ts`, `src/ui/crew/`, `assets/crew/`, picture work in §13
+- **Path(s):** `src/services/characters.ts`, `src/services/packReader.ts`, `src/domain/packs.ts`, `src/ports/packs.ts`, `src/ports/files.ts`, `src/ui/crew/`, `assets/crew/`, picture work in §13
 - **Depends on:** §3 (`packs` tables), §13
-- **As built:** `CrewName` (the same six names as `CharacterState`), `Sound` and `SoundProblem` in `src/domain/character.ts`, The Crew's tones, and saving and playing a sound in Kotlin. Until packs exist, the publisher sends The Crew's tone per state, or for any other pack id the newest file in its sound folder for every state (M1 proof only)
+- **As built:** `Characters` has `list`, `artFor`, `soundFor`, `select`, `remove` and `addIncluded`; its other methods come in M6. Reading is a class of its own, `PackReader` (`load`, `tryLoad`, `summaries`, `has`, `forget`, `artFor`, `stillFor`, `soundFor`), which the publisher uses too. Ports: `PackStore` for the pack tables and `PackFiles` for the folders. `CrewName` (the same six names as `CharacterState`), `Sound` and `SoundProblem` are in `src/domain/character.ts`; `Art` is in `src/domain/packs.ts`
 
 ### §8.1 Interfaces / signatures
 ```ts
@@ -889,7 +894,7 @@ They are plain tones made for this project. No recording, known melody or known 
 - **Responsibility:** show state and pass taps to services; no rules here.
 - **Path(s):** `src/ui/`, `App.tsx`
 - **Depends on:** services of §4 to §8 and §10 through `ContainerContext`; §1 and §2 functions
-- **As built:** `Root` (starting, failed with "Try again", ready), `services.ts` with `ContainerContext` and `useServices()`, `useLoad`, `useOnReturn`, `components/Button`, the first colours in `theme/tokens.ts`, and the M1 test screen in `proof/`, which T-17 removes (§15)
+- **As built:** `Root` (starting, failed with "Try again", ready), `services.ts` with `ContainerContext` and `useServices()`, the shell in `nav/Shell.tsx`, the three tabs and the sheets of M2 and M4. `ConnectSheet` (M3), `RestoreSheet` and `DeletePackSheet` (M6) are placeholders. The M1 test screen is gone
 
 ### §9.1 Interfaces / signatures
 ```ts
@@ -905,6 +910,8 @@ useNow(): Now               // updates each minute, at midnight and on return to
 useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 ```
 - `navReducer` is pure and tested. Sheets draw in one React Native `Modal`; Android back closes the top sheet, then goes to Today, then leaves the app.
+- **Leaving a sheet (T-88):** Close, back and a tap beside the sheet are the action `leave`. A sheet tells the reducer that it holds unsaved input (`useUnsaved`) or that a save is running (`useSaving`). With unsaved input, `leave` sets `asking` and the discard question (§9.5) stands in the sheet's place; `leave` again means Keep writing. While a save runs, `leave` does nothing, for 10 s at most. `close` is for after a save and never asks.
+- `sheets/Question.tsx` draws every question with two answers: the safe one first, outlined; the one that loses something in the `danger` colour. Delete and Discard both use it (D-69).
 - Links from §0.5 arrive through React Native `Linking` and become `go` or `open`.
 - Toasts: one at a time, 2.6 s, announced to screen readers.
 
@@ -915,21 +922,21 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 | Backlog | `screens/BacklogScreen` (FlatList) | Prototype | M2 |
 | Week, with "Later" | `screens/WeekScreen` | Prototype; Later is one more day block titled "Later", its rows showing the date. It holds `laterOf` (§1.1), so tasks more than 6 days ahead, and is not drawn when that is empty (D-58) | M2 |
 | New task, Pick a day, Task, Delete | `sheets/` | Prototype | M2 |
-| Settings, Character | `sheets/` | Prototype. To draw: a "Character sounds" switch under Reminders (M4); under each state in the pack editor, Add sound, or Play, Replace and Remove; Play only for The Crew (M6) | M2; pack editing M6 |
+| Settings, Character | `sheets/` | Prototype. Settings holds the reminder rows with the "Character sounds" switch (M4), Character, "Hide task names on widget" and, last, "Add widget" (M5). Add widget is there only while `canPin()` (§13.1) answers true; if the launcher then refuses, its note says how to add the widget by hand. To draw: under each state in the pack editor, Add sound, or Play, Replace and Remove; Play only for The Crew (M6) | M2, M4, M5; pack editing M6 |
 | Connect Notion | `sheets/ConnectSheet` | To draw: hidden-text key field, database list, result line | M3 |
-| Evening review, Plan | `sheets/` | Prototype | M4 |
-| Reminder setup | `sheets/ReminderSetupSheet` | To draw: four rows with On or a Turn on pill, then Send a test | M4 |
+| Evening review, Plan | `sheets/` | Prototype. Plan offers the 8 most pressing backlog tasks (D-75) | M4 |
+| Reminder setup | `sheets/ReminderSetupSheet` | Four rows with On or a Turn on pill, then Send a test. The phone is asked on opening and on each return to the app | M4 |
 | Restore | `sheets/RestoreSheet` | To draw: file date and count, then the removal list | M6 |
 
 ### §9.5 Errors and edge cases
 - Review covers open tasks up to a day: today when opened in the app; the notification's own day when opened from it, so after midnight the new day's tasks are not offered. "Tomorrow" is always named from the phone's date.
-- Review choices save one by one, so closing halfway keeps them.
+- Review choices save one by one, so closing halfway keeps them. "Another day" starts with no day chosen. In Plan, more than 5 tasks for tomorrow gives a warning and still adds (D-75).
 - New task: warnings in this order: time passed (blocks), full day (Pick another day / Add anyway), after deadline (information only).
 - Add stays open and empty after saving, keeping the day picker open if it was.
 - Every tap calls one service method and shows its `message`. Buttons are disabled while their call runs, so a double tap acts once.
-- **Unsaved text (D-59, T-88):** closing a sheet that holds unsaved text asks "Discard what you typed?" with **Keep writing** and **Discard**, whichever way it is closed (Close, Android back, a tap beside it). Keep writing leaves the sheet and its text as they were. A sheet without unsaved text closes at once. A link never closes such a sheet and never asks (D-51).
+- **Unsaved text (D-59, T-88):** closing a sheet that holds unsaved text asks "Discard what you typed?" with **Keep writing** and **Discard**, whichever way it is closed (Close, Android back, a tap beside it). Keep writing leaves the sheet and its text as they were. A changed day, time or deadline counts as unsaved too, with the same words, and Discard has the danger colour (D-69). A sheet with nothing unsaved closes at once. A link never closes such a sheet and never asks (D-51).
 - **Tapped reminder (D-61, T-89):** a link with `task` opens Today, then asks `taskState` (§6.1): `done` shows "Already done", `gone` shows "This task is gone", `open` shows nothing. Once per tap. A sheet with unsaved text stays open.
-- **Reminders behind (D-62, T-89):** while `upToDate()` (§4.1) is false, a small line above the tabs says "Saved, but your reminders aren't up to date. Trying again." It stays until they are up to date again, then goes by itself (D-65). The owner sees a drawing before T-89 is finished.
+- **Reminders behind (D-62, T-89):** when `upToDate()` (§4.1) has been false for 2 s, a thin strip above the tabs says "Saved, but your reminders aren't up to date. Trying again." (D-73). A failure that is over sooner, as one at app start can be, is never shown. The strip stays until the reminders are up to date again, then goes by itself (D-65). It takes room of its own, so it covers nothing, and a screen reader says it once.
 
 ### §9.6 Today scroll effect
 All sizes are dp and equal the prototype's px. Reanimated, UI thread only. Per frame only `transform` and `opacity` change.
@@ -1077,6 +1084,8 @@ sequenceDiagram
 5. Stop if the APK's permissions differ from this design. Copy to `dist/daily-backlog-<version>.apk`, under a temporary name first; print the pack count and "Contains private pictures or sounds. Do not share this file." when it is above 0.
 6. Print the install command: `adb install -r <file>`
 
+**Speed test app (D-52):** `scripts/build-apk.sh --speed-test` builds a second app beside the real one, with its own id `app.dailybacklog.speedtest`, name and link scheme. The script sets `BACKLOG_SPEED_TEST` for its own commands and `app.config.ts` reads it. The test's code is in `src/app/speedTest/`; it prepares the store through `setStorePreparation` in `container.ts`.
+
 Setup needs JDK 17, Node 22.13+, Android command-line tools, platform 37, build-tools 37.0.0, NDK 27.1.12297006 and CMake 3.31.6. Windows long paths are needed and already on.
 
 Every project script that runs Gradle passes `-Pandroid.cmakeVersion=3.31.6` and `-Pandroid.builder.sdkDownload=false`, so Gradle never downloads SDK parts nobody approved. Neither goes in a user-level Gradle file (D-22).
@@ -1125,7 +1134,10 @@ interface PublishPayload {
   sounds: { on: boolean; packId: string; byState: Partial<Record<CharacterState, Sound>> };  // missing = phone's default
 }
 interface ReminderSystem { status(): Promise<ReminderStatus>; openSettings(w: string): Promise<void>; scheduleTest(a: AlarmPlan): Promise<void> }
-interface WidgetHost { requestPin(): Promise<boolean> }
+interface WidgetHost {
+  canPin(): Promise<boolean>;                              // D-80: whether the launcher can add the widget for the app; false on any failure
+  requestPin(): Promise<boolean>;                          // true: the launcher took the request, the owner may still say no
+}
 interface PictureTools {
   inspect(uri: string): Promise<PictureReport>;
   save(uri: string, folder: string, name: string): Promise<SavedPicture>;
@@ -1143,14 +1155,16 @@ interface SoundTools {
 interface SystemDialogs { pickDate(start: Day | null, min: Day | null): Promise<Day | null>; pickTime(start: Clock24 | null): Promise<Clock24 | null> }
 interface IdPort { newId(): string }                       // UUID
 ```
-All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answers cross as JSON text with `version: 1`. A payload that cannot be read, or has an unknown version, is refused whole with `ERR_BAD_PAYLOAD`: nothing is saved and no alarm changes. A sound call that fails gives `ERR_SOUND`.
+All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answers cross as JSON text with `version: 1`. A payload that cannot be read, or has an unknown version, is refused whole with `ERR_BAD_PAYLOAD`: nothing is saved and no alarm changes. A sound call that fails gives `ERR_SOUND`; a dialog `ERR_DIALOG`; a picture or pack call `ERR_PICTURE`, `ERR_BAD_PICTURE` or `ERR_NOT_A_PACK`.
 
-**As built:** `NativeBridge`, `ReminderSystem` and `SoundTools`. `IdPort` is met by `src/adapters/system/expoIds.ts`. `PictureTools` and `SystemDialogs` come in M2, `WidgetHost` in M5.
+**As built:** all of them, except `PictureTools.exportPack` (M6). `IdPort` is met by `src/adapters/system/expoIds.ts`.
 
 | Kotlin class | Job |
 |---|---|
 | `module/BacklogNativeModule` | The one module. On creation it arms all alarms again and redraws; on creation and each time the app comes to the front it removes a reminder header left alone (§13.6) |
 | `module/ReminderCommands`, `module/ReminderSettings`, `module/SoundCommands` | Behind `NativeBridge` and the test reminder; `status` and `openSettings`; `SoundTools` |
+| `module/PictureCommands`, `module/DialogCommands` | `PictureTools`; `SystemDialogs`, drawn by `dialogs/PickerDialogs` |
+| `module/OldLinkPackage` | Drops a link that was used before (§13.5). Expo finds it by its name |
 | `module/DrainSignal`, `module/DrainService` | Tells the app in front, else starts the service: `HeadlessJsTaskService`, task `BacklogDrain`, 30 s, allowed in foreground |
 | `store/NativeDb`, `store/NativeStore` | `SQLiteOpenHelper` for `backlog_native.db`, one per process; reads rows, asks a rule and writes its answer in one transaction |
 | `logic/AlarmRules`, `logic/ScheduleRules`, `logic/ActionRules`, `logic/WidgetModel`, `logic/WidgetRules`, `logic/NoticeRules`, `logic/SoundRules` | Pure decisions, no Android imports, JUnit-tested |
@@ -1160,14 +1174,19 @@ All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answer
 | `alarms/AlarmReceiver`, `alarms/SystemEventReceiver` | Alarm fired; restart, update, clock, zone, permission |
 | `alarms/ReminderNotices` | The reminders on screen and their shared header (§13.6) |
 | `notify/ReminderNotifier`, `notify/ActionReceiver`, `notify/DismissReceiver` | Show; handle the three buttons; a reminder swiped away |
+| `notify/NoticePictures` | Reads the character's picture for a notification shown now (§13.2) |
 | `notify/ReminderChannels` | The channels `reminders` and `confirmations` |
+| `pictures/AndroidPictureCodec`, `pictures/PictureFiles` | Picture work and files behind `PictureTools` |
 | `sounds/SoundChannels` | Creates and clears channels (§13.6) |
 | `sounds/SoundProvider`, `logic/SoundCallers`, `logic/SoundFolder` | Read-only file access for Android's own sound player; who may read; which paths are valid |
 | `sounds/SoundChecker`, `logic/SoundImport`, `logic/SoundWorkers`, `sounds/SoundDecoder`, `sounds/SoundPreview` | Checks and time limit of §8.7; Play in the editor |
 | `logic/MissedSounds` | Which of several missed reminders stays quiet |
 | `widget/BacklogWidgetProvider`, `widget/TickReceiver` | Android's widget events, the undo alarm and midnight; ticks |
 | `widget/WidgetRedraw`, `widget/WidgetAlarms` | Draws every placed widget; arms the undo alarms and midnight |
-| `widget/ui/WidgetRenderer`, `widget/ui/WalkPainter` (M5) | RemoteViews and the walk picture |
+| `widget/WidgetPin` | Behind `WidgetHost`: asks the launcher; every Android exception is a no |
+| `widget/ui/WidgetFrame` | What each size puts on the widget, pure Kotlin. Only what is in the frame can reach a view |
+| `widget/ui/WidgetRenderer` | Fills the RemoteViews from the frame |
+| `widget/ui/WalkPainter`, `widget/ui/CharacterPictures` | The walk picture and the list's character; the pack's picture, else The Crew's |
 
 **Open, no decision yet:** some Kotlin packages import each other both ways (`alarms` with `notify` and `widget`; `notify` with `widget`; `notify` and `widget` with `module`), and no check looks at it. A small clean-up; behaviour is not affected.
 
@@ -1190,8 +1209,9 @@ All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answer
 | Snooze | New alarm `snooze:<task>:<tap + 60 min>`. Only an older snooze is replaced; a planned time still ahead stays | "I'll remind you in an hour", 5 s |
 | Snooze, on a day already called off (D-60, M4) | No new alarm. The tapped alarm and an older snooze are held | Notification closes, with no words |
 | Tomorrow | Alarm moves to tap day + 1 at `taskTime` (none if no time) | That day's `movedLine`, 5 s; just closes if the snapshot does not reach that day |
+| Snooze or Tomorrow, on a task that is already done (D-61) | No action. The tapped alarm is held | "Already done", 5 s |
 
-Snooze or Tomorrow on a task that is already done only closes the notification; no action is saved. Confirmations use a silent channel. Each task has one notification (tag = task id), so a repeat replaces it. A second tap on the same alarm is ignored; if a notification with buttons is still there for an alarm that is no longer valid, it is removed.
+A task counts as done here if its last tap not applied yet says so, else as last published. The publish that follows a tick removes the reminder, so "Already done" shows only if the button is pressed before it, or if the drain could not run. Confirmations use a silent channel. Each task has one notification (tag = task id), so a repeat replaces it. A second tap on the same alarm is ignored; if a notification with buttons is still there for an alarm that is no longer valid, it is removed.
 
 **Snooze after "Call it a day" (D-60, M4).** A reminder from an earlier day can still be on screen then (D-39).
 ```kotlin
@@ -1215,7 +1235,8 @@ fun picture(model: WidgetModel): NoticePicture
 ```
 - The state is worked out when the notification fires, as for the sound (§13.6), from `WidgetModel` for today. With no entry for today the model's state is `nothing_done`.
 - `Pack` if `model.art.file` has the exact form of §7.1, else `Crew`. Anything else, such as `..`, is never turned into a file.
-- A pack file is read from the private folder and scaled to at most 256 px on its longer side while decoding, then flipped if `mirror`. Missing, damaged or out of memory: The Crew's picture for the state. If that fails as well: no picture.
+- `notify/NoticePictures` works out the picture for `ReminderNotifier` each time a reminder is shown.
+- A pack file is read from the private folder and scaled to at most 256 px on its longer side while decoding, then flipped if `mirror`. A tall one is centred on a see-through square, because Android would crop off head and feet. A file over 4 MB or 4096 px is not read. Missing, damaged or out of memory: The Crew's picture for the state. If that fails as well: no picture.
 - The Crew's pictures are named in code as `R.drawable.crew_*`, so the release build keeps them.
 - A picture never stops or changes a notification, its sound or its buttons. The log gets the error type only, no path.
 
@@ -1243,13 +1264,18 @@ Apart from the last row, which comes with the start of JavaScript, no row needs 
 
 Receivers: `AlarmReceiver`, `SystemEventReceiver`, `ActionReceiver`, `DismissReceiver`, `BacklogWidgetProvider`, `TickReceiver`. Service: `DrainService`. All own receivers and services are `exported="false"`. Only `SoundProvider` is exported, with the caller check in §13.6.
 
-**Widget drawing** (M5). **As built** is a plain widget: the line, "3 of 5", up to `min(5, (height − 72) ÷ 44)` rows with ticks, and "2 more". So the first row needs about 116 dp, more than 4 × 2 gives on some phones. With names hidden it lists no rows.
+**Widget drawing** (M5, as built). `WidgetModel.layout` and `listedRows` decide, `WidgetFrame` sizes, the renderer draws.
 | | Walk | Full list |
 |---|---|---|
-| Used when | Lower than 250 dp, or names hidden | 250 dp or higher |
-| Text | Short line, "3 of 5" | Line, up to 5 rows, "2 more" |
-| Drawing | One picture: 6 dp path in `line`, finished part in `accent`, flag at the right end, character 96 × 88 dp at `(width − 104) × done ÷ total`; finished part ends 40 dp after the character's left edge | Character 96 × 80 dp, one bar segment per task (up to 10, then one bar) |
-| Rows shown | none | `min(5, (height − 128) ÷ 44)`, each 44 dp, fixed views, no scrolling |
+| Used when | Lower than 250 dp, no height given, names hidden, or nothing to list (D-78) | 250 dp or higher |
+| Text | Short line, "3 of 5". Setup and "Nothing planned today": that message instead of both, centred above the picture | Line, up to 5 rows, "2 more" |
+| Drawing | One picture: 6 dp path in `line`, finished part in `accent`, flag at the right end, character 96 × 88 dp at `(width − 104) × done ÷ total`; finished part ends 40 dp after the character's left edge. The picture is 104 dp high, down to 48 on a low widget; character and flag then shrink with it, and the path still spans the width | Character 96 × 80 dp, one bar segment per task (up to 10, then one bar) |
+| Rows shown | none | `min(5, (height − 128) ÷ 44)`, no scrolling. Each row and its tick are 48 dp (D-79) |
+
+- **48 dp rows, 44 in the sum:** the list has only 4 dp of padding above and below, so five rows fit from 348 dp. When large text or the rows need the room, the character shrinks towards 56 dp and the line goes from two lines to one.
+- **A row:** a done one is struck through and shows no due text. The due text is at most 140 dp wide, so the title keeps room at large text.
+- **TalkBack (D-79):** a tick reads "Done: {title}" or "Not done: {title}", also while it can still be undone. The bar reads "3 of 5".
+- **Size:** taken in portrait. Without a width, 320 dp is used.
 
 Background `bg`, radius 26 or the system's on Android 12+. System font: custom fonts are not reliable in widgets. Pictures are scaled to the drawn size to stay under Android's memory limit. The provider declares 4 × 2, resizable both ways, `updatePeriodMillis = 0`.
 
@@ -1309,7 +1335,7 @@ The work of all receivers runs on one background thread, one piece at a time. A 
 - If the service cannot start, the action is applied at the next app open or background run. The phone already looks right, because Kotlin did the visible part.
 - App in front: Kotlin sends `actionsRecorded` and does not start the service.
 - `taskId` null (test reminder): buttons only close the notification.
-- A link is used once. Android can hand the old link over again when it reopens the app from the recent apps list after ending it, and JavaScript cannot tell that from a new tap. **VERIFY (M4, emulator):** the native side has to drop the link of a start that carries `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY` before JavaScript reads it.
+- A link is used once. Android can hand the old link over again when it reopens the app from the recent apps list after ending it, and JavaScript cannot tell that from a new tap. So `module/OldLinkPackage` drops the link before the screen is made, if the start carries `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY` **or has a saved state**, which means that Android is rebuilding a screen it had removed. A new tap that arrives just after such a rebuild is kept as the link of that start. Passed on the emulator for the Backlog link after a kill; **VERIFY (M4, emulator):** the other cases.
 - Broken snapshot or missing picture file: draw The Crew's picture or the setup text, never crash the widget.
 - Logs hold action kinds and ids, and errors by type only, never titles or sound file names.
 - The group header cannot be posted: the reminder is already on screen and has sounded; only the error type is logged.
@@ -1388,7 +1414,7 @@ Android lists a new notification a moment late, so a reminder posted in the last
 ## §15 M1 proof
 - **Responsibility:** show on the owner's phone that the risky parts work, using code that stays.
 - **Kept for the real app:** all of §13 except pictures; `store_seq`, drain and publisher (§4) with a small version of §3; `plugins/`, `scripts/`.
-- **Thrown away in M2:** `src/ui/proof/` (one plain screen: set a reminder at 2, 7 or 60 minutes, choose or replace a sound file, the reminder permissions, log of actions with times), removed by T-17, and then its service `src/services/proofSetup.ts`. The plain widget layout stays until M5.
+- **Thrown away in M2:** `src/ui/proof/` (one plain screen: set a reminder at 2, 7 or 60 minutes, choose or replace a sound file, the reminder permissions, log of actions with times), and its service `src/services/proofSetup.ts`. Both are gone. The plain widget layout went in M5 (T-67).
 - **The version to test:** the owner's phone tests use the tag `m1-phone`, the last version with the test screen (D-42).
 
 | # | Proof, release build | Pass | If it fails |
@@ -1432,6 +1458,15 @@ D-36 to D-39 and D-41 were made while the owner was away (D-34) and still wait f
 
 | Milestone | Section | Change | Why | Ref |
 |---|---|---|---|---|
+| M5 | §7.2, §13.1, §13.2 | The walk and the full list as built; the walk when nothing can be listed; 48 dp rows; TalkBack says whether a task is done | Final widget; a tall widget must not be empty; touch size | D-78, D-79 |
+| M5 | §6.1, §9.2, §13.1 | `setHideNamesOnWidget`, `canPin`, the two widget rows in Settings | Add widget shows only where the launcher allows it | D-80, T-69 |
+| M5 | §13.2 | Snooze or Tomorrow on a done task says "Already done" | It used to close without a word | D-61, T-68 |
+| M4 | §4.4, §4.5 | A publish that never answers; messages with reminders off | Accepted as rare; no false promise | D-72, D-76 |
+| M4 | §9.1, §9.2, §9.5 | How a sheet is left, danger colour, 2 s before the "not up to date" strip, Plan's 8 tasks | As built | D-69, D-73, D-75 |
+| M4 | §13.1, §13.2, §13.5 | `NoticePictures`, `OldLinkPackage` with the saved-state rule, square pictures and size limits | As built | T-57 |
+| M4 | §6, §7.1 | The full plan and the pack's pictures are published | As built | T-58 |
+| M3, so far | §5.1, §5.3, §5.5 | `skewMs`, `cancelWaits`, `row` may be null; six columns count beside an unsent change; waits per request; words for Notion | Conflict rules, disconnecting, moved pages | D-71, D-74, D-77 |
+| M2, M3 | §0.2, §1 to §4, §8, §9, §11.2, §15 | Real files; three word files; `SoundFiles` gone, `PackReader`, `PackStore` and `PackFiles` new; migration 2; speed test app | As built | D-52, D-70, code |
 | Before M4 | §0.5, §6.1, §9.5, §13.5 | A task's reminder link names the task by id; `taskState`; an old link is not used twice | The app has to say "Already done" or "This task is gone" | D-61 |
 | Before M4 | §4.1, §4.4, §4.5, §9.5 | `upToDate`, `subscribe` and the publisher's own retry; constructors as in the code | Say that the reminders are behind, and try again | D-62 |
 | Before M4 | §6.1, §6.5 | Test reminder, times and switches in `ReminderSetup` | Needed by the M4 screens | D-57 |

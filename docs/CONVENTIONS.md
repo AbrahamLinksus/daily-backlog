@@ -17,7 +17,7 @@
 - Receivers: save first, then act on screen, then start JavaScript. Use `goAsync()` and finish within 5 s.
 - Only platform APIs. A new Gradle dependency is a Tier 1 decision, like a package.
 
-**Words shown to the owner** live in `src/domain/text.ts` and follow DESIGN.md "Words". Kotlin has fixed text only for the setup message, "Nothing planned today", "{n} more", "{n} of {n}", "I'll remind you in an hour" and channel names, all in `strings.xml`, and the sound provider's fixed title "Character sound" (LLD §13.6).
+**Words shown to the owner** live in `src/domain/text.ts`, `textReminders.ts` (reminders, their Settings rows, setup, review, Plan, widget rows) and `textSync.ts` (Notion), and follow DESIGN.md "Words". Kotlin has fixed text only for the setup message, "Nothing planned today", "{n} more", "{n} of {n}", "I'll remind you in an hour", "Already done", what TalkBack says for a widget tick ("Done: {title}", "Not done: {title}") and channel names, all in `strings.xml`, and the sound provider's fixed title "Character sound" (LLD §13.6).
 
 ## 2. Layering (dependencies point inward only)
 ```
@@ -29,7 +29,7 @@ app (wiring)  →  ui        →  services  →  ports  →  domain
 - `services`: use cases. Get ports through the constructor.
 - `adapters`: SQLite, Notion, native module, files, secure storage. The only place for I/O.
 - `ui`: components → hooks → services. Never SQL, `fetch` or the native module.
-- `app/container.ts` is the one composition root, used by the screens, the headless task and the background task.
+- `app/container.ts` is the one composition root, used by the screens, the headless task and the background task. Only the speed test (`src/app/speedTest/`) may call its `setStorePreparation`.
 - Kotlin: `module`, `alarms`, `notify`, `sounds`, `widget` → `store` → `logic`. `widget/ui` receives a finished `WidgetModel` and only draws it.
 - A task changes only through `TaskActions`, sync or restore, each inside `TaskStore.mutate`.
 
@@ -43,7 +43,7 @@ app (wiring)  →  ui        →  services  →  ports  →  domain
 | **I**nterface segregation | Native features are separate ports (`NativeBridge`, `ReminderSystem`, `WidgetHost`, `PictureTools`, `SoundTools`, `SystemDialogs`), so a service sees only what it uses. |
 | **D**ependency inversion | Services never create adapters. Wiring happens only in `src/app/container.ts`. |
 
-**Variation points that need an interface:** `NotionApi`, `SqlDriver`, `KeyVault`, `ClockPort`, `FolderAccess`, `Logger`, `SoundFiles`, the native ports above, and in Kotlin `AlarmStyle` (alarm clock or while idle).
+**Variation points that need an interface:** `NotionApi`, `SqlDriver`, `KeyVault`, `ClockPort`, `FolderAccess`, `Logger`, `PackStore`, `PackFiles`, the native ports above, and in Kotlin `AlarmStyle` (alarm clock or while idle).
 Nowhere else. Plain functions and concrete classes are the default.
 
 ## 4. Limits

@@ -181,8 +181,12 @@ The `-r` part means "replace the app that is already installed, and keep its dat
 
 This part is used twice: for P5 (install the file with packs over the file without packs, and check the data survives), and for every later version.
 
-55. Open **Daily Backlog** and press **60 min** under **Test reminder**, so there is data to keep.
-56. Add the widget if it is not there (see P4, step 3). Check that **Water the plants** is on it. Tick it once on the widget, so **Recorded actions** has a row to keep. Then open **Daily Backlog** and write down the rows that **Recorded actions** lists.
+55. Make some data to keep.
+    - **M1 test app only** (tag `m1-phone`): open **Daily Backlog** and press **60 min** under **Test reminder**.
+    - **From M2 on** (branch `main`): the test screen is gone. Open **Daily Backlog**, tap the **+** button, type a title, and tap the button that starts with **Add to**.
+56. Write down what is there to keep.
+    - **M1 test app only:** add the widget if it is not there (see P4, step 3). Check that **Water the plants** is on it. Tick it once on the widget, so **Recorded actions** has a row to keep. Then open **Daily Backlog** and write down the rows that **Recorded actions** lists.
+    - **From M2 on:** open **Daily Backlog** and write down the line at the top of **Today**, for example **1 of 3 done**, and the title from step 55.
 57. Run this in **PowerShell**. It installs the file **with** packs over the file without packs. Replace `<full path of your project folder>` with the full path of the project folder:
 
     ```powershell
@@ -190,7 +194,10 @@ This part is used twice: for P5 (install the file with packs over the file witho
     ```
 
 58. Wait until the last line says **Success**.
-59. Open **Daily Backlog**. Check that **Recorded actions** still lists the rows you wrote down in step 56, and that **Water the plants** is still on the widget. If either is missing, write down what you see and stop. Do not uninstall.
+59. Open **Daily Backlog**.
+    - **M1 test app only:** check that **Recorded actions** still lists the rows you wrote down in step 56, and that **Water the plants** is still on the widget.
+    - **From M2 on:** check that the title from step 55 is still in the app, and that the line at the top of **Today** is the same as you wrote down in step 56.
+    - If anything is missing, write down what you see and stop. Do not uninstall.
 60. If the phone refuses the update, do not uninstall. Write down the exact message and stop. The project files say the version number must go up with each milestone (LLD section 11.5), so a refusal can mean the version did not change.
 61. For a later version, do not do steps 36 to 38. Run `git switch main` and `git pull` instead, or switch to the version the project's developer names. Then do the rest of Part 6, using the same key. Install the new file with the command in step 57, with its file name, then do step 59 again.
 
