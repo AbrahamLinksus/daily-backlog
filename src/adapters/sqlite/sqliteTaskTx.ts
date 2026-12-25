@@ -18,6 +18,18 @@ export async function readSetting<K extends keyof Settings>(
   return decodeSetting(key, row?.value_json);
 }
 
+export async function writeSetting<K extends keyof Settings>(
+  to: Pick<SqlTx, 'run'>,
+  key: K,
+  value: Settings[K],
+): Promise<void> {
+  await to.run(
+    `INSERT INTO settings (key, value_json) VALUES (?, ?)
+      ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`,
+    [key, JSON.stringify(value)],
+  );
+}
+
 /** The store's operations inside one transaction. */
 export class SqliteTaskTx implements TaskTx {
   readonly outbox: SqliteOutboxTx;
@@ -65,11 +77,7 @@ export class SqliteTaskTx implements TaskTx {
     return readSetting(this.tx, k);
   }
 
-  async setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void> {
-    await this.tx.run(
-      `INSERT INTO settings (key, value_json) VALUES (?, ?)
-        ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json`,
-      [k, JSON.stringify(v)],
-    );
+  setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void> {
+    return writeSetting(this.tx, k, v);
   }
 }
