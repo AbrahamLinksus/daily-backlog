@@ -792,12 +792,12 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: debugger
 - Depends on: T-60
 - Context: SPEC F-4, F-5, F-10 · LLD §9 · files: src/ui/nav/Panels.tsx, src/ui/today/*, src/ui/nav/ToastSlot.tsx, src/ui/components/Toast.tsx, src/domain/text.ts, tests/ui/**, tests/domain/**
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Opened by a link to the Backlog, then Week and Today: no crash, 10 times in a row on the emulator, also in every other order of tabs
-  - [ ] The evening reminder says "Decide where it goes" for one task
+  - [x] Opened by a link to the Backlog, then Week and Today: no crash, 10 times in a row on the emulator, also in every other order of tabs
+  - [x] The evening reminder says "Decide where it goes" for one task
   - [ ] A message never covers the button at the bottom of a sheet
-- Result: —
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2014 tests; emulator: 69 starts in 9 tab orders, 0 crashes (the old build with the same steps: 1 crash and 7 lost views in 4 starts); OPEN: message above a sheet not yet seen on a screen · approved under D-34 · 73dd904
 
 ### T-60 · Reminder rows in Settings, with Character sounds
 - Owner: frontend-coder
