@@ -31,6 +31,12 @@ enum class WidgetStatus {
     DAY,
 }
 
+/** The two drawings of the one widget (docs/LLD.md section 13.2, Widget drawing). */
+enum class WidgetLayout {
+    WALK,
+    FULL_LIST,
+}
+
 /** [done] is true for a filled tick; [undoable] while a second tap still reverses it. */
 data class ModelRow(
     val taskId: String,
@@ -59,11 +65,30 @@ data class WidgetModel(
 ) {
     val progress: Float get() = if (total == 0) 0f else done.toFloat() / total
 
+    /** [heightDp] is the widget's height. Null, when Android gives none, is the default 4 × 2. */
+    fun layout(heightDp: Int?): WidgetLayout =
+        if (walkOnly || heightDp == null || heightDp < LIST_MIN_DP) {
+            WidgetLayout.WALK
+        } else {
+            WidgetLayout.FULL_LIST
+        }
+
+    /** The rows the full list has room for, 5 at most; none on the walk. */
+    fun listedRows(heightDp: Int?): List<ModelRow> {
+        if (heightDp == null || layout(heightDp) == WidgetLayout.WALK) return emptyList()
+        return rows.take(minOf(LIST_ROWS, (heightDp - LIST_CHROME_DP) / ROW_DP))
+    }
+
     companion object {
         private const val SETUP_URL = "dailybacklog://setup"
         private const val BACKLOG_URL = "dailybacklog://backlog"
         private const val TODAY_URL = "dailybacklog://today"
         private const val DAY_LIMIT = 5
+
+        private const val LIST_MIN_DP = 250
+        private const val LIST_CHROME_DP = 128
+        private const val ROW_DP = 44
+        private const val LIST_ROWS = 5
 
         fun build(
             snapshot: WidgetSnapshot?,
@@ -73,7 +98,12 @@ data class WidgetModel(
         ): WidgetModel {
             val day = snapshot?.days?.firstOrNull { it.day == now.day }
             if (snapshot == null || !snapshot.connected || day == null) {
-                return WidgetModel(WidgetStatus.SETUP, SETUP_URL, art = snapshot.artFor())
+                return WidgetModel(
+                    WidgetStatus.SETUP,
+                    SETUP_URL,
+                    walkOnly = snapshot?.hideNames == true,
+                    art = snapshot.artFor(),
+                )
             }
             val rows = overlay(day.rows, pendingActions)
             val total = day.total - (day.rows.size - rows.size)

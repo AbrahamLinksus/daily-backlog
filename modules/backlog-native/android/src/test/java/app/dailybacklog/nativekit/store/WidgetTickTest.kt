@@ -51,7 +51,7 @@ class WidgetTickTest {
         assertEquals(Triple(id(1), NOON, "2026-12-24"), Triple(saved.taskId, saved.at, saved.tapDay))
         assertEquals(mapOf(id(1) to NOON + 5_000), undo())
         assertEquals(mapOf("r1" to AlarmState.HELD), phone.states())
-        assertEquals(listOf("1", "2", "3", "4", "5"), phone.order())
+        assertEquals(listOf("2", "1", "3", "4", "5"), phone.order())
         assertEquals(true to true, phone.row(1).done to phone.row(1).undoable)
         assertEquals(1, phone.model().done)
     }
@@ -86,7 +86,7 @@ class WidgetTickTest {
     fun atFiveSecondsTheRowSettlesAtTheBottom() {
         phone.tap(1, drawnDone = false)
 
-        assertEquals(listOf("1", "2", "3", "4", "5"), phone.order(4_999))
+        assertEquals(listOf("2", "1", "3", "4", "5"), phone.order(4_999))
         assertEquals(listOf("2", "3", "4", "5", "1"), phone.order(5_000))
         assertTrue(WidgetRules.isSettled(phone.row(1, 5_000)))
     }
@@ -115,7 +115,7 @@ class WidgetTickTest {
         phone.tap(1, drawnDone = false)
         phone.tap(2, drawnDone = false, afterMs = 2_000)
 
-        assertEquals(listOf("1", "2", "3", "4", "5"), phone.order(2_000))
+        assertEquals(listOf("2", "1", "3", "4", "5"), phone.order(2_000))
         assertEquals(listOf("2", "3", "4", "5", "1"), phone.order(5_000))
 
         phone.tap(2, drawnDone = true, afterMs = 6_000)
@@ -151,7 +151,7 @@ class WidgetTickTest {
         phone.publish(done(1), ack = listOf(tick.id), seen = tick.seq, atMs = NOON + 1_000)
 
         assertEquals(true, phone.row(1, 2_000).undoable)
-        assertEquals("1", phone.order(2_000).first())
+        assertEquals(listOf("2", "1", "3", "4", "5"), phone.order(2_000))
         assertEquals(ActionKind.REOPEN, phone.tap(1, drawnDone = true, afterMs = 3_000)?.action?.kind)
         assertEquals(false, phone.row(1, 3_000).done)
         assertEquals(mapOf("r1" to AlarmState.ARMED), phone.states())
@@ -223,7 +223,7 @@ class WidgetTickTest {
         assertEquals(CharacterState.ALL_DONE, model.state)
         val faces = fiveOpen().getJSONArray("days").getJSONObject(0).getJSONArray("faces")
         assertEquals(faces.getJSONObject(5).getString("line"), model.line)
-        assertEquals(listOf("1", "2", "3", "4", "5"), phone.order(evening))
+        assertEquals(listOf("2", "1", "3", "4", "5"), phone.order(evening))
         assertTrue(model.rows.all(WidgetRules::isSettled))
         assertNull(phone.tap(3, drawnDone = true, afterMs = evening))
     }

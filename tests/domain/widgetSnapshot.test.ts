@@ -22,10 +22,7 @@ const tasks = rows.map((row, i) =>
 it('widgetDays gives the day that Kotlin reads in the shared cases', () => {
   const [day] = widgetDays(tasks, today, false);
 
-  // A timed task ranks first, so the shared rows are compared by task, not by position.
-  const byTask = (list: typeof rows) =>
-    [...list].sort((a, b) => a.taskId.localeCompare(b.taskId)).map((r) => ({ ...r, order: 0 }));
-  expect(byTask(day?.rows ?? [])).toEqual(byTask(rows));
+  expect(day?.rows).toEqual(rows);
   expect(day).toMatchObject({
     dayName: 'Thursday',
     total: 5,

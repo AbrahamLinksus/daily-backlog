@@ -33,14 +33,15 @@ const PRIVATE_TITLE = 'Made-up private name';
 function built(name: SnapshotName) {
   const shared = cases.snapshots[name];
   const tasks = shared.days.flatMap((day) =>
-    day.rows.map((row, i) =>
+    day.rows.map((row) =>
       task({
         id: row.taskId,
         title: row.title || PRIVATE_TITLE,
         day: parseDay(day.day),
         time: row.time === null ? null : parseClock24(row.time),
         done: row.done,
-        createdAt: i,
+        // Age follows the made-up id, so it stays the same when a tick reorders the rows.
+        createdAt: Number(row.taskId.slice(-12)),
       }),
     ),
   );
@@ -49,16 +50,6 @@ function built(name: SnapshotName) {
   return widgetSnapshot(tasks, chosen, today, shared.connected, () => null);
 }
 
-/**
- * The shared rows were numbered by hand, but a timed task ranks first. So rows are matched by
- * task, and their place and `order` are left to the rank tests.
- */
-const byTask = <T extends { taskId: string; order: number }>(rows: T[]) =>
-  [...rows].sort((a, b) => a.taskId.localeCompare(b.taskId)).map((row) => ({ ...row, order: 0 }));
-
-const comparable = <D extends { rows: { taskId: string; order: number }[] }>(days: D[]) =>
-  days.map((day) => ({ ...day, rows: byTask(day.rows) }));
-
 it.each(cases.cases)('widgetSnapshot holds what the shared case needs: $name', (shared) => {
   const name = shared.snapshot as SnapshotName;
   const expected = cases.snapshots[name];
@@ -66,10 +57,7 @@ it.each(cases.cases)('widgetSnapshot holds what the shared case needs: $name', (
   const snapshot = built(name);
 
   const days = snapshot.days.slice(0, expected.days.length);
-  expect({ ...snapshot, days: comparable(days) }).toEqual({
-    ...expected,
-    days: comparable(expected.days),
-  });
+  expect({ ...snapshot, days }).toEqual(expected);
   // What Kotlin shows for this case comes out of the data: it writes no words of its own.
   const day = snapshot.days.find((d) => d.day === shared.now.day);
   if (shared.expected.status !== 'day') return;
@@ -105,4 +93,14 @@ it('widgetSnapshot with names hidden holds no task name or note in any of the 8 
 
   expect(snapshot.days.map((d) => d.total)).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
   expect(JSON.stringify(snapshot)).not.toContain(PRIVATE_TITLE);
+});
+
+it('widgetSnapshot with 51 tasks on a day sends 50 rows and the full total', () => {
+  const tasks = Array.from({ length: 51 }, (_, i) =>
+    task({ id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, day: today }),
+  );
+
+  const [day] = widgetSnapshot(tasks, settings({}), today, true, () => null).days;
+
+  expect([day?.rows.length, day?.total]).toEqual([50, 51]);
 });
