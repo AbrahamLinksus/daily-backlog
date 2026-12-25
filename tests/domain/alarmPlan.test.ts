@@ -1,12 +1,17 @@
 import { expect, it } from '@jest/globals';
 
 import { buildAlarmPlan, snoozeAlarmId, taskAlarmId } from '../../src/domain/alarmPlan';
-import { clockOf, dayOf, minutesAhead, startOfToday } from '../../src/domain/dates';
+import { clockOf, dayOf, epochOf, minutesAhead, startOfToday } from '../../src/domain/dates';
 import type { Settings } from '../../src/domain/settings';
 import { task } from '../adapters/sqlite/fixtures';
 import ids from '../fixtures/shared/alarm-ids.json';
 
-const now = { ms: 1_800_000_000_000, day: dayOf(2026, 12, 24), time: clockOf(14, 10) };
+// The moment and its wall time agree, as the plan asks the zone which day a snooze is on.
+const now = {
+  ms: epochOf(dayOf(2026, 12, 24), clockOf(14, 10)),
+  day: dayOf(2026, 12, 24),
+  time: clockOf(14, 10),
+};
 const settings: Settings = {
   morning: clockOf(8, 0),
   evening: clockOf(21, 0),

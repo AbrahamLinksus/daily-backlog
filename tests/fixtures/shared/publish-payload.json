@@ -13,7 +13,7 @@
       },
       "title": "Old errand",
       "text": "It's time. Future you says thanks.",
-      "openUrl": "dailybacklog://today",
+      "openUrl": "dailybacklog://today?task=00000000-0000-4000-8000-000000000007",
       "buttons": {
         "done": "Done and dusted",
         "snooze": "Snooze for 1h",
@@ -43,7 +43,7 @@
       },
       "title": "Return the library book",
       "text": "It's time. Future you says thanks.",
-      "openUrl": "dailybacklog://today",
+      "openUrl": "dailybacklog://today?task=00000000-0000-4000-8000-000000000002",
       "buttons": {
         "done": "Back on the shelf",
         "snooze": "Snooze for 1h",
@@ -60,7 +60,7 @@
       },
       "title": "Water the plants",
       "text": "It's time. Future you says thanks.",
-      "openUrl": "dailybacklog://today",
+      "openUrl": "dailybacklog://today?task=00000000-0000-4000-8000-000000000001",
       "buttons": {
         "done": "Done and dusted",
         "snooze": "Snooze for 1h",
@@ -77,7 +77,7 @@
       },
       "title": "Ask the \"corner\" café about Friday’s bread",
       "text": "It's time. Future you says thanks.",
-      "openUrl": "dailybacklog://today",
+      "openUrl": "dailybacklog://today?task=00000000-0000-4000-8000-000000000003",
       "buttons": {
         "done": "Closed that chapter",
         "snooze": "Bookmark for 1h",
@@ -146,7 +146,7 @@
       },
       "title": "Plan the week",
       "text": "It's time. Future you says thanks.",
-      "openUrl": "dailybacklog://today",
+      "openUrl": "dailybacklog://today?task=00000000-0000-4000-8000-000000000008",
       "buttons": {
         "done": "Done and dusted",
         "snooze": "Snooze for 1h",

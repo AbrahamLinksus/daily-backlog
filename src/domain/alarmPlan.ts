@@ -5,6 +5,7 @@ import {
   daysBetween,
   minutesOfDay,
   startOfToday,
+  wallClock,
   type Clock24,
   type Day,
   type Now,
@@ -14,6 +15,7 @@ import { compareRank, leftoversUpTo, tasksOn } from './rank';
 import type { Settings } from './settings';
 import type { Task } from './task';
 import { eveningText, morningText, reminderText } from './text';
+import { testReminderText } from './textReminders';
 
 /** `wall` is 'YYYY-MM-DDTHH:MM' in the phone's zone. */
 export type AlarmWhen = { wall: string } | { epochMs: number };
@@ -38,7 +40,13 @@ export interface ReminderStatus {
   batteryUnrestricted: boolean;
 }
 
+/** What became of the task whose reminder was tapped (D-61). */
+export type TappedTask = 'open' | 'done' | 'gone';
+
 export const ALARM_LIMIT = 400;
+/** How long a snooze lasts, always. So a snooze was set that long before it rings. */
+export const SNOOZE_MS = 3_600_000;
+const TEST_DELAY_MS = 10_000;
 const SUMMARY_DAYS = 14;
 const TODAY_URL = 'dailybacklog://today';
 const REVIEW_URL = 'dailybacklog://review?day=';
@@ -47,6 +55,30 @@ const REVIEW_URL = 'dailybacklog://review?day=';
 export const taskAlarmId = (taskId: string, wall: string): string => `task:${taskId}:${wall}`;
 export const snoozeAlarmId = (taskId: string, epochMs: number): string =>
   `snooze:${taskId}:${epochMs}`;
+
+/** Where a task's reminder leads: Today, naming the task by id and never by title (D-61). */
+export const taskLink = (taskId: string): string =>
+  `${TODAY_URL}?task=${encodeURIComponent(taskId)}`;
+
+/** The reminder the setup screen sends, 10 seconds ahead. It names no task. */
+export function testAlarm(now: Now): AlarmPlan {
+  const noOwnLabels = { done: '', snooze: '', tomorrow: '', pick: '' };
+  const { done, snooze, tomorrow } = labelsFor({
+    title: '',
+    plainLabels: false,
+    labels: noOwnLabels,
+  });
+  return {
+    id: 'test',
+    kind: 'test',
+    taskId: null,
+    when: { epochMs: now.ms + TEST_DELAY_MS },
+    ...testReminderText,
+    openUrl: TODAY_URL,
+    buttons: { done, snooze, tomorrow },
+    taskTime: null,
+  };
+}
 
 /** A plan with its moment, which is only used to order and cap the list. */
 interface Timed {
@@ -67,7 +99,7 @@ function reminder(t: Task, kind: 'task' | 'snooze', id: string, when: AlarmWhen)
     when,
     title: t.title,
     text: reminderText,
-    openUrl: TODAY_URL,
+    openUrl: taskLink(t.id),
     buttons: { done, snooze, tomorrow },
     taskTime: t.time,
   };
@@ -85,15 +117,18 @@ function ownReminder(t: Task, now: Now, gaveUpOn: Day | null): Timed[] {
   return [{ at: wallAt(day, time, now), plan }];
 }
 
-/** Whether the moment falls on `day`, counted from today so that the zone is not needed. */
-function fallsOn(at: number, day: Day, now: Now): boolean {
-  const start = startOfToday(now) + daysBetween(now.day, day) * DAY_LENGTH_MS;
-  return at >= start && at < start + DAY_LENGTH_MS;
+/**
+ * No snooze set on the day called off rings, and none rings on that day (D-60). The phone's zone is
+ * asked for each moment, so a night with a clock change counts right.
+ */
+function calledOff(snoozedUntil: number, gaveUpOn: Day | null): boolean {
+  if (gaveUpOn === null) return false;
+  return [snoozedUntil - SNOOZE_MS, snoozedUntil].some((ms) => wallClock(ms).day === gaveUpOn);
 }
 
-function snoozeReminder(t: Task, now: Now, gaveUpOn: Day | null): Timed[] {
+function snoozeReminder(t: Task, gaveUpOn: Day | null): Timed[] {
   const at = t.snoozedUntil;
-  if (at === null || (gaveUpOn !== null && fallsOn(at, gaveUpOn, now))) return [];
+  if (at === null || calledOff(at, gaveUpOn)) return [];
   const plan = reminder(t, 'snooze', snoozeAlarmId(t.id, at), { epochMs: at });
   return [{ at, plan }];
 }
@@ -139,14 +174,14 @@ function capped(all: Timed[], nowMs: number): Timed[] {
 
 /**
  * Earliest first, 400 at most. Past alarms of open, unmoved tasks stay (LLD §6.2). The day given
- * up stays left out after midnight, so its reminders do not turn up then.
+ * up stays left out after midnight, so its reminders do not turn up then. Its evening review stays.
  */
 export function buildAlarmPlan(tasks: Task[], s: Settings, now: Now): AlarmPlan[] {
   if (!s.remindersOn) return [];
   const open = tasks.filter((t) => !t.done).sort(compareRank);
   const reminders = open.flatMap((t) => [
     ...ownReminder(t, now, s.gaveUpOn),
-    ...snoozeReminder(t, now, s.gaveUpOn),
+    ...snoozeReminder(t, s.gaveUpOn),
   ]);
   const days = Array.from({ length: SUMMARY_DAYS }, (_, i) => addDays(now.day, i));
   const all = [...reminders, ...days.flatMap((day) => summaries(open, day, s, now))];
