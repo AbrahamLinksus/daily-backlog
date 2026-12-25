@@ -12,7 +12,6 @@ import type { NativeModuleApi } from '../../../src/adapters/native/nativeModule'
 import { parsePlayed, parseSavedSound, parseStatus } from '../../../src/adapters/native/parse';
 import { clockOf, dayOf } from '../../../src/domain/dates';
 import { ActionDrain } from '../../../src/services/drain';
-import { PROOF_PACK_ID } from '../../../src/services/proofSetup';
 import { Publisher } from '../../../src/services/publisher';
 import { FakeClock, FakeLogger, FakeSoundFiles } from '../../fakes/fakes';
 import { openFakeExpo, sandbox, task } from '../sqlite/fixtures';
@@ -20,6 +19,8 @@ import { openFakeExpo, sandbox, task } from '../sqlite/fixtures';
 const SHARED = join(__dirname, '../../fixtures/shared');
 const NOON_UTC = Date.UTC(2026, 11, 31, 14, 10);
 const HASH = 'c'.repeat(64);
+/** A pack of the owner's, as named in publish-after-taps.json. */
+const FILE_PACK = '00000000-0000-4000-8000-0000000000f1';
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const readShared = (name: string): unknown => JSON.parse(readFileSync(join(SHARED, name), 'utf8'));
 
@@ -107,10 +108,10 @@ describe('hand-over to Kotlin', () => {
   it('after Kotlin’s recorded taps it produces exactly publish-after-taps.json', async () => {
     const a = await app(JSON.stringify(recorded().answer));
     await a.store.mutate(async (tx) => {
-      await tx.setSetting('selectedPackId', PROOF_PACK_ID);
+      await tx.setSetting('selectedPackId', FILE_PACK);
       await tx.setSetting('hideNamesOnWidget', true);
     });
-    const path = `packs/${PROOF_PACK_ID}/sounds/${HASH}.wav`;
+    const path = `packs/${FILE_PACK}/sounds/${HASH}.wav`;
     a.sounds.stored = { kind: 'file', path, hash: HASH };
 
     await a.publisher.publish();

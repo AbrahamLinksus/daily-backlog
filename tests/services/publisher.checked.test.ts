@@ -1,5 +1,6 @@
 import { expect, it, jest } from '@jest/globals';
 
+import { action } from '../fakes/fakeNative';
 import { servicesFixture } from './setup';
 
 const services = servicesFixture();
@@ -74,4 +75,32 @@ it('publishChecked after an attempt that threw still runs', async () => {
   broken = false;
 
   expect([first, await s.publisher.publishChecked()]).toEqual([false, true]);
+});
+
+it.each([
+  ['is refused', async () => ({ result: 'older_store' as const })],
+  [
+    'throws',
+    async (): Promise<never> => {
+      throw new Error('native broke');
+    },
+  ],
+])('publishChecked when the publish %s is false and the change stays', async (_, publish) => {
+  const s = await services();
+  await s.seed();
+  s.native.publish = publish;
+
+  expect(await s.publisher.publishChecked()).toBe(false);
+  expect(await s.saved()).toBeDefined();
+});
+
+it('publishChecked refused with newer_actions and then accepted is true', async () => {
+  const s = await services();
+  let taps = 1;
+  s.native.beforePublish = () => {
+    if (taps-- > 0) s.native.pending.push(action());
+  };
+
+  expect(await s.publisher.publishChecked()).toBe(true);
+  expect(s.native.published).toHaveLength(2);
 });

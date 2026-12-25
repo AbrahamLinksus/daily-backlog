@@ -4,16 +4,13 @@ import { FileLogger } from '../adapters/files/fileLogger';
 import { ExpoNativeBridge } from '../adapters/native/nativeBridge';
 import { backlogNative } from '../adapters/native/nativeModule';
 import { ExpoReminderSystem } from '../adapters/native/reminderSystem';
-import { ExpoSoundTools } from '../adapters/native/soundTools';
 import { openExpoSqlDriver } from '../adapters/sqlite/openExpoSqlDriver';
 import { SqliteTaskStore } from '../adapters/sqlite/sqliteTaskStore';
-import { ExpoIds } from '../adapters/system/expoIds';
 import { SystemClock } from '../adapters/system/systemClock';
 import type { ClockPort } from '../ports/clock';
 import type { Logger } from '../ports/logger';
 import { ActionDrain } from '../services/drain';
 import { errorCode } from '../services/errorCode';
-import { ProofSetup } from '../services/proofSetup';
 import { Publisher } from '../services/publisher';
 import { ReminderSetup } from '../services/reminders';
 
@@ -22,7 +19,6 @@ async function build(clock: ClockPort, logger: Logger) {
   const store = await SqliteTaskStore.open({ driver: await openExpoSqlDriver(), clock });
   const bridge = new ExpoNativeBridge(native);
   const soundFiles = new ExpoSoundFiles();
-  const soundTools = new ExpoSoundTools(native);
   const drain = new ActionDrain({ store, bridge, logger });
   const publisher = new Publisher({
     store,
@@ -34,13 +30,11 @@ async function build(clock: ClockPort, logger: Logger) {
     // TODO(T-50): M1 has no Notion, so no setup to finish. With it: s.dataSourceId !== null.
     connected: () => true,
   });
-  const ids = new ExpoIds();
   return {
     bridge,
     drain,
     publisher,
     reminders: new ReminderSetup(new ExpoReminderSystem(native)),
-    proof: new ProofSetup({ store, publisher, clock, ids, logger, soundTools, soundFiles }),
   };
 }
 

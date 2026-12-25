@@ -6,7 +6,7 @@ module.exports = {
   testMatch: ['<rootDir>/tests/**/*.test.{ts,tsx}'],
   // A time limit for hangs, not a speed test: a busy PC can pass the 5 s default.
   testTimeout: 30000,
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/ui/proof/**'],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}'],
   coverageThreshold: {
     global: { lines: 80 },
     './src/domain/': { lines: 90 },

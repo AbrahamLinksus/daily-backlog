@@ -1,7 +1,7 @@
 import { expect, it } from '@jest/globals';
 
 import { dayOf } from '../../src/domain/dates';
-import { action, FakeNative } from '../fakes/fakeNative';
+import { action, FakeNative, TASK_ID } from '../fakes/fakeNative';
 import { task } from '../adapters/sqlite/fixtures';
 import { servicesFixture } from './setup';
 
@@ -55,4 +55,19 @@ it('drain for a task that is gone is applied and changes nothing', async () => {
   s.native.pending = [action()];
 
   expect(await s.drain.drain()).toMatchObject({ applied: 1, changed: false });
+});
+
+it('drain logs a tap with what was tapped, where and when', async () => {
+  const s = await services();
+  await s.seed();
+  s.native.pending = [action({ kind: 'snooze', from: 'notification' })];
+
+  await s.drain.drain();
+
+  expect(s.logger.lines.map(({ event, data }) => ({ event, data }))).toEqual([
+    {
+      event: 'action',
+      data: { kind: 'snooze', from: 'notification', taskId: TASK_ID, tappedAt: 5000 },
+    },
+  ]);
 });

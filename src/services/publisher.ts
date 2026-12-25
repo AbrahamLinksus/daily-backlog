@@ -118,7 +118,7 @@ export class Publisher {
     }
   }
 
-  /** The Crew has a tone per state. Another pack's newest sound serves every state (M1 proof). */
+  /** The Crew has a tone per state. Another pack's newest sound serves every state. */
   private soundsFor(s: Settings): PublishPayload['sounds'] {
     const packId = s.selectedPackId;
     const own = packId === CREW_PACK ? null : this.ownSound(packId);

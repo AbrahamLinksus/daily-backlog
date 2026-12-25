@@ -3,10 +3,9 @@ import { beforeEach, expect, it, jest } from '@jest/globals';
 
 import { FileLogger } from '../../../src/adapters/files/fileLogger';
 import { ActionDrain } from '../../../src/services/drain';
-import { ProofSetup } from '../../../src/services/proofSetup';
 import { Publisher } from '../../../src/services/publisher';
 import { action, FakeNative, TASK_ID } from '../../fakes/fakeNative';
-import { FakeClock, FakeSoundFiles, FakeSoundTools } from '../../fakes/fakes';
+import { FakeClock, FakeSoundFiles } from '../../fakes/fakes';
 import { servicesFixture } from '../../services/setup';
 import { task } from '../sqlite/fixtures';
 
@@ -50,35 +49,22 @@ async function app() {
     sounds,
     connected: () => true,
   });
-  const soundTools = new FakeSoundTools();
-  const proof = new ProofSetup({
-    store: s.store,
-    publisher,
-    clock: s.clock,
-    ids: { newId: () => TASK_ID },
-    logger,
-    soundTools,
-    soundFiles: sounds,
-  });
-  return { s, logger, native, sounds, soundTools, publisher, proof };
+  return { s, logger, native, sounds, publisher };
 }
 
-it('taps, failures and sound choices log no title, note, file name, path or key', async () => {
-  const { s, logger, native, sounds, soundTools, publisher, proof } = await app();
-  await s.store.mutate((tx) =>
-    tx.put(task({ id: TASK_ID, title: 'Secret title', notes: 'Secret note' })),
-  );
-  sounds.picked = 'content://media/secret-file.wav';
-  soundTools.answer = {
-    file: 'packs/p/sounds/secret-file.wav',
-    hash: 'h',
-    type: 'wav',
-    bytes: 1,
-    durationMs: 1,
-  };
+it('taps, failures and file sounds log no title, note, file name, path or key', async () => {
+  const { s, logger, native, sounds, publisher } = await app();
+  await s.store.mutate(async (tx) => {
+    await tx.put(task({ id: TASK_ID, title: 'Secret title', notes: 'Secret note' }));
+    await tx.setSetting('selectedPackId', 'p');
+  });
+  sounds.stored = { kind: 'file', path: 'packs/p/sounds/secret-file.wav', hash: 'h' };
   native.pending = [action({ kind: 'snooze' })];
 
-  await proof.chooseSound();
+  await publisher.publish();
+  sounds.newest = () => {
+    throw leak();
+  };
   native.beforePublish = () => {
     throw leak();
   };
@@ -89,7 +75,7 @@ it('taps, failures and sound choices log no title, note, file name, path or key'
   await publisher.publish();
 
   expect(logger.entries().map((e) => e.event)).toEqual(
-    expect.arrayContaining(['action', 'publish.failed']),
+    expect.arrayContaining(['action', 'sound.unreadable', 'publish.failed']),
   );
   for (const word of PRIVATE) expect(log()).not.toContain(word);
 });
