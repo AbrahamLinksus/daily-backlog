@@ -534,12 +534,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: docs
 - Depends on: T-34, T-35, T-36, T-37, T-38, T-39, T-40
 - Context: SPEC US-03 to US-07, US-12 to US-16, US-23 to US-25, US-27 · LLD §8.6 (VERIFY), §9.6 (VERIFY, Accept in M2) · files: docs/phone/m2-checklist.md, docs/phone/build-and-install.md
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Each story above has a step and what the owner should see
-  - [ ] It starts with the speed test build, how to time the start, and uninstalling it
-  - [ ] It checks that The Crew's drawings are sharp and an animated picture plays once
-- Result: —
+  - [x] Each story above has a step and what the owner should see
+  - [x] It starts with the speed test build, how to time the start, and uninstalling it
+  - [x] It checks that The Crew's drawings are sharp and an animated picture plays once
+- Result: ✅ docs/phone/m2-checklist.md; reviewed three times, last look 0 critical, 4 major fixed; not yet used on the phone · approved under D-34 · 6c2015f
 
 ### T-42 · Owner step: M2 on the phone
 - Owner: tester (records the result) · **Owner step**
@@ -679,13 +679,13 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-43
 - Context: SPEC US-01, US-09, US-24, US-26, F-1, F-2, F-7, F-11 · LLD §5.2 (Column mapping), §12 · files: skill/backlog/SKILL.md, tests/fixtures/shared/ranking-cases.json (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] It says that equal deadlines are ordered by time, then oldest first
-  - [ ] Column names, "Chat", 21 characters, "1h" and "tomorrow" match §5.2 and §2.5
-  - [ ] Every rule and edge case in F-1 and F-2 is in the skill
-  - [ ] It still contains `REPLACE_DURING_SETUP`, and the private content check passes
-- Result: —
+  - [x] It says that equal deadlines are ordered by time, then oldest first
+  - [x] Column names, "Chat", 21 characters, "1h" and "tomorrow" match §5.2 and §2.5
+  - [x] Every rule and edge case in F-1 and F-2 is in the skill
+  - [x] It still contains `REPLACE_DURING_SETUP`, and the private content check passes
+- Result: ✅ skill/backlog/SKILL.md, written ahead of T-43; reviewed; no contact with Notion yet, so how the connector stores a time of day is checked in T-55 · approved under D-34 · 6c2015f
 
 ### T-54 · M3 guide and phone checklist
 - Owner: docs
@@ -840,13 +840,13 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: docs
 - Depends on: T-60, T-61, T-62
 - Context: SPEC US-08, US-10, US-11, US-13, US-15, US-19, US-20, US-29, F-4, F-5 · LLD §13.6 (Cases) · D-57, D-60, D-61, D-62 · files: docs/phone/m4-checklist.md, .results/T-63/*
-- Status: Backlog
+- Status: In progress
 - Acceptance criteria:
-  - [ ] Each story above has a step and what the owner should see or hear
-  - [ ] It covers airplane mode, a restart, silent mode, Do Not Disturb, a full tomorrow, and a snooze followed by Call it a day
-  - [ ] It says first that the reminders are not to be relied on until T-64 has passed, and that Notion is not needed
+  - [x] Each story above has a step and what the owner should see or hear
+  - [x] It covers airplane mode, a restart, silent mode, Do Not Disturb, a full tomorrow, and a snooze followed by Call it a day
+  - [x] It says first that the reminders are not to be relied on until T-64 has passed, and that Notion is not needed
   - [ ] The tester ran every step that needs no real phone on the emulator, and the result is in `.results/T-63/`
-- Result: —
+- Result: checklist written and reviewed; OPEN: the emulator run (.results/T-63/emulator.md lists what is left)
 
 ### T-64 · Owner step: M4 on the phone
 - Owner: tester (records the result) · **Owner step**
@@ -937,11 +937,11 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: docs
 - Depends on: T-69
 - Context: SPEC US-21, US-22, F-10 · files: docs/phone/m5-checklist.md
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Steps cover adding, both sizes, tick and undo, hidden names, a late task, midnight and a restart
-  - [ ] Each step says what the owner should see
-- Result: —
+  - [x] Steps cover adding, both sizes, tick and undo, hidden names, a late task, midnight and a restart
+  - [x] Each step says what the owner should see
+- Result: ✅ docs/phone/m5-checklist.md; reviewed three times, last look 0 critical, 4 major fixed; not yet used on the phone · approved under D-34 · 6c2015f
 
 ### T-71 · Owner step: M5 on the phone
 - Owner: tester (records the result) · **Owner step**

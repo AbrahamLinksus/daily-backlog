@@ -88,3 +88,8 @@ export class MissingColumnError extends Error {
 export class KeyVaultError extends Error {
   override name = 'KeyVaultError';
 }
+
+/** The backup just written does not read back whole. No older backup was removed. */
+export class BackupNotSavedError extends Error {
+  override name = 'BackupNotSavedError';
+}

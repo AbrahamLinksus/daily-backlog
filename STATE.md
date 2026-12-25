@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Checklists M2, M4, M5 and the skill are in main. T-63: finish the emulator steps still open. Ticked tasks of an earlier day cannot be opened on any screen (by design, rank.ts).
 - T-90: look at a message above a sheet on the emulator (200% text, landscape, keyboard open), then tick its third criterion. Later: collapsable={false} in Panels.tsx too; a tap on the message over a short sheet closes the sheet.
 - T-69, for later: ask canPin() again when the app comes back to the front, and test reopening Settings; LLD 6.1 needs setHideNamesOnWidget.
 - T-68 docs open: LLD 13.1 canPin, 13.2 "Already done" (D-61). The 5 s timeout and the string wiring have no test.

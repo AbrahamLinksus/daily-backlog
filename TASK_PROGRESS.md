@@ -1,6 +1,6 @@
 # T-75 · Daily backup
-Agents: 
+Agents: backend-coder=ae69ae18f3d795b24
 | Step | Agent | Status | Note |
 |---|---|---|---|
-| 1 Build | backend-coder | ⏳ | from wip/T-72; ahead of the owner's phone step (D-68) |
-| 3 Review | reviewer | · | |
+| 1 Build | backend-coder | ✅ | Jest 2129; cloud folders not supported yet |
+| 3 Review | reviewer | ⏳ | |
