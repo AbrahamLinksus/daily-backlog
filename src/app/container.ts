@@ -72,7 +72,8 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
   const characters = new Characters({
     ...{ reader, packs, files, pictures, store, publisher, ids, logger },
   });
-  const reminders = new ReminderSetup(new ExpoReminderSystem(native));
+  const system = new ExpoReminderSystem(native);
+  const reminders = new ReminderSetup({ system, store, drain, publisher, clock });
   const dialogs = new ExpoSystemDialogs(native);
   return { store, clock, bridge, drain, publisher, actions, characters, reminders, dialogs };
 }

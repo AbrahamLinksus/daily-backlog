@@ -14,8 +14,9 @@ import { widgetSnapshot } from './widgetSnapshot';
 
 const MAX_REDRAINS = 3;
 const STUCK_MS = 30_000;
-/** No reminders reach the phone until M4. T-58 removes this and the `reminders` dependency. */
-const REMINDERS_BEFORE_M4 = false;
+/** The waits before the first retries; every later one waits `LATER_RETRY_MS` (D-62). */
+const FIRST_RETRIES_MS = [5_000, 15_000];
+const LATER_RETRY_MS = 60_000;
 const STATES: CharacterState[] = [
   'nothing_done',
   'started',
@@ -31,11 +32,88 @@ interface PublisherDeps {
   bridge: NativeBridge;
   clock: ClockPort;
   logger: Pick<Logger, 'log'>;
-  packs: Pick<PackReader, 'tryLoad' | 'soundFor'>;
+  packs: Pick<PackReader, 'tryLoad' | 'soundFor' | 'stillFor'>;
   /** False makes the widget ask to finish setup. */
   connected: (s: Settings) => boolean;
-  /** Only tests of the reminder plan set it. */
-  reminders?: boolean;
+}
+
+/** What became of one attempt. `older_store`: a newer publish has won already. */
+type Answer = 'ok' | 'older_store' | 'failed';
+
+/** Whether the phone's reminders are behind, and the retry while they are (D-62). In memory only. */
+class Freshness {
+  private behind = false;
+  private retries = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Failures logged since the last accepted attempt: retries must not fill the log. */
+  private readonly logged = new Set<string>();
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    private readonly logger: Pick<Logger, 'log'>,
+    private readonly retry: () => void,
+  ) {}
+
+  upToDate(): boolean {
+    return !this.behind;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  /** Any attempt takes the place of a waiting retry. */
+  started(): void {
+    clearTimeout(this.timer);
+  }
+
+  /** No retry beside an attempt that hangs: its answer, if one comes, is handled as usual. */
+  noAnswer(): void {
+    this.logger.log('publish.stuck');
+    this.setBehind(true);
+  }
+
+  logFailure(event: string, code?: string): void {
+    const key = code ?? event;
+    if (this.logged.has(key)) return;
+    this.logged.add(key);
+    this.logger.log(event, code === undefined ? {} : { code });
+  }
+
+  answered(answer: Answer): void {
+    if (answer === 'failed') {
+      this.scheduleRetry();
+    } else {
+      this.retries = 0;
+      this.logged.clear();
+    }
+    this.setBehind(answer === 'failed');
+  }
+
+  private scheduleRetry(): void {
+    const wait = FIRST_RETRIES_MS[this.retries] ?? LATER_RETRY_MS;
+    this.timer = setTimeout(() => {
+      this.retries += 1;
+      this.retry();
+    }, wait);
+  }
+
+  private setBehind(behind: boolean): void {
+    if (behind === this.behind) return;
+    this.behind = behind;
+    this.listeners.forEach((listener) => this.tell(listener));
+  }
+
+  private tell(listener: () => void): void {
+    try {
+      listener();
+    } catch (error) {
+      this.logger.log('publish.listener_failed', { code: errorCode(error) });
+    }
+  }
 }
 
 export class Publisher {
@@ -43,13 +121,26 @@ export class Publisher {
   /** `quietPast` requests made, and how many an accepted publish has carried out. */
   private quietAsked = 0;
   private quietDone = 0;
+  private readonly freshness: Freshness;
 
-  constructor(private readonly d: PublisherDeps) {}
+  constructor(private readonly d: PublisherDeps) {
+    this.freshness = new Freshness(d.logger, () => void this.publishChecked());
+  }
+
+  /** False while the phone's reminders are behind what is saved (D-62). */
+  upToDate(): boolean {
+    return this.freshness.upToDate();
+  }
+
+  /** Told only when `upToDate()` changes. Returns the function that unsubscribes. */
+  subscribe(listener: () => void): () => void {
+    return this.freshness.subscribe(listener);
+  }
 
   /**
-   * One at a time. Never rejects: a failed publish is logged and repeated at the next trigger, and
-   * the recorded actions stay with Kotlin until a publish is accepted. `quietPast` stays wanted
-   * until then too.
+   * One at a time. Never rejects: a failed publish is logged and repeated, by a retry of its own
+   * or the next trigger, and the recorded actions stay with Kotlin until a publish is accepted.
+   * `quietPast` stays wanted until then too.
    */
   async publish(opts: { quietPast?: boolean } = {}): Promise<void> {
     await this.publishChecked(opts);
@@ -66,30 +157,34 @@ export class Publisher {
     return accepted;
   }
 
-  /** Only reports an attempt that hangs: the next one never starts beside it. */
+  /** An attempt that hangs is only reported: the next one never starts beside it. */
   private async watched(): Promise<boolean> {
-    const watchdog = setTimeout(() => this.d.logger.log('publish.stuck'), STUCK_MS);
-    const accepted = await this.attempt();
+    this.freshness.started();
+    const watchdog = setTimeout(() => this.freshness.noAnswer(), STUCK_MS);
+    const answer = await this.attempt();
     clearTimeout(watchdog);
-    return accepted;
+    this.freshness.answered(answer);
+    return answer === 'ok';
   }
 
-  private async attempt(): Promise<boolean> {
+  private async attempt(): Promise<Answer> {
     try {
       for (let redrains = 0; redrains <= MAX_REDRAINS; redrains += 1) {
         const seen = await this.d.drain.drain();
         const asked = this.quietAsked;
         const payload = await this.payload(seen, asked > this.quietDone);
+        // A `quietPast` change was saved during the reading: read again, or it could ring.
+        if (asked !== this.quietAsked) continue;
         const { result } = await this.d.bridge.publish(payload);
         if (result === 'ok') this.quietDone = asked;
         if (result === 'older_store') this.d.logger.log('publish.older_store');
-        if (result !== 'newer_actions') return result === 'ok';
+        if (result !== 'newer_actions') return result;
       }
-      this.d.logger.log('publish.gave_up');
+      this.freshness.logFailure('publish.gave_up');
     } catch (error) {
-      this.d.logger.log('publish.failed', { code: errorCode(error) });
+      this.freshness.logFailure('publish.failed', errorCode(error));
     }
-    return false;
+    return 'failed';
   }
 
   private async payload(seen: Drained, quietPast: boolean): Promise<PublishPayload> {
@@ -104,10 +199,12 @@ export class Publisher {
       storeSeq,
       seenActionSeq: seen.seq,
       ackActionIds: seen.ids,
-      alarms: (this.d.reminders ?? REMINDERS_BEFORE_M4) ? buildAlarmPlan(tasks, settings, now) : [],
+      alarms: buildAlarmPlan(tasks, settings, now),
       quietPast,
       alarmStyle: 'alarmClock',
-      snapshot: widgetSnapshot(tasks, settings, now.day, this.d.connected(settings)),
+      snapshot: widgetSnapshot(tasks, settings, now.day, this.d.connected(settings), (state) =>
+        this.d.packs.stillFor(settings.selectedPackId, state),
+      ),
       sounds: this.soundsFor(settings),
     };
   }

@@ -1,17 +1,13 @@
 /**
  * T-27 · One minute before and after midnight, the daylight saving days of the test zone
- * (Europe/Berlin), emoji at the length limits, and the "not yet" switches as the app ships them.
+ * (Europe/Berlin) and emoji at the length
+ * limits.
  */
 import { expect, it } from '@jest/globals';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 
 import { clockOf, dayOf, type Now } from '../../src/domain/dates';
 import { textLength } from '../../src/domain/task';
-import { Publisher } from '../../src/services/publisher';
-import { TaskActions } from '../../src/services/taskActions';
 import { task } from '../adapters/sqlite/fixtures';
-import { FakeIds } from '../fakes/fakes';
 import { TASK_ID } from '../fakes/fakeNative';
 import { servicesFixture } from './setup';
 
@@ -105,28 +101,4 @@ it('a cut that ends on a space is trimmed, and notes keep 2,000 emoji and their 
     notes: ` ${'🐸'.repeat(1999)}`,
   });
   await s.sync.reached(1);
-});
-
-it('as the app ships, no action of any kind publishes an alarm', async () => {
-  const s = await seeded({ day: dayOf(2026, 12, 24), time: clockOf(17, 0) });
-  const { store, drain, native, clock, logger, shelf, sync } = s;
-  const publisher = new Publisher({
-    ...{ store, drain, clock, logger, packs: shelf.reader, bridge: native },
-    connected: () => true,
-  });
-  const actions = new TaskActions({
-    ...{ store, drain, publisher, sync, clock },
-    ids: new FakeIds(),
-  });
-
-  await actions.snooze(TASK_ID);
-  await actions.callItADay();
-  await actions.keepGoing();
-  await actions.add({ title: 'x', day: clock.value.day, time: clockOf(18, 0), deadline: null });
-  await sync.reached(4);
-
-  expect(native.published).toHaveLength(4);
-  expect(native.published.flatMap((p) => p.alarms)).toEqual([]);
-  const container = readFileSync(join(__dirname, '../../src/app/container.ts'), 'utf8');
-  expect(container).not.toMatch(/reminders:\s*true/);
 });

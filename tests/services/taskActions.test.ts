@@ -254,3 +254,20 @@ it.each([
 });
 
 type Actions = Awaited<ReturnType<typeof services>>['actions'];
+
+it('snooze on a day called off promises no time, and keepGoing brings it back', async () => {
+  const s = await seeded();
+  // The plan asks which day a snooze falls on, so the moment must be that of the fake day.
+  s.clock.value = { ...s.clock.value, ms: new Date(2026, 11, 24, 14, 10).getTime() };
+  await s.actions.callItADay();
+
+  const outcome = await s.actions.snooze(TASK_ID);
+  await s.sync.reached(2);
+
+  expect(outcome.message).toBe('Saved. Reminders are off for today.');
+  const snoozes = () => s.native.published.at(-1)?.alarms.filter((a) => a.kind === 'snooze');
+  expect(snoozes()).toEqual([]);
+  await s.actions.keepGoing();
+  await s.sync.reached(3);
+  expect(snoozes()).toHaveLength(1);
+});

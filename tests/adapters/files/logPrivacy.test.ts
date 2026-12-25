@@ -1,5 +1,5 @@
 /** `log.jsonl` as the app writes it: nothing of the owner's in it, and it stays small. */
-import { beforeEach, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 
 import { FileLogger } from '../../../src/adapters/files/fileLogger';
 import { ActionDrain } from '../../../src/services/drain';
@@ -7,6 +7,7 @@ import { Publisher } from '../../../src/services/publisher';
 import { action, FakeNative, TASK_ID } from '../../fakes/fakeNative';
 import { FakeClock } from '../../fakes/fakes';
 import { packShelf, soundPack } from '../../fakes/fakePacks';
+import { silenceRetries } from '../../fakes/retries';
 import { servicesFixture } from '../../services/setup';
 import { task } from '../sqlite/fixtures';
 
@@ -32,7 +33,10 @@ const leak = () => new Error(PRIVATE.join(' '));
 const services = servicesFixture();
 const log = () => mockDisk.get('log.jsonl') ?? '';
 
+const made: Publisher[] = [];
+
 beforeEach(() => mockDisk.clear());
+afterEach(() => made.splice(0).forEach(silenceRetries));
 
 /** The services with the real log file behind them. */
 async function app() {
@@ -50,6 +54,7 @@ async function app() {
     packs: shelf.reader,
     connected: () => true,
   });
+  made.push(publisher);
   return { s, logger, native, shelf, publisher };
 }
 

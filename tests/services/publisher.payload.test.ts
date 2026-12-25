@@ -59,3 +59,18 @@ it('publish when the chosen pack is gone still arms, with no sound per state', a
   expect(sent?.sounds).toEqual({ on: true, packId: 'x', byState: {} });
   expect(s.logger.lines).toEqual([]);
 });
+
+it('publish names the chosen pack’s still picture and Mirror for each state', async () => {
+  const s = await services();
+  const picture = { width: 4, height: 4, animated: false, mirror: true };
+  const file = 'packs/x/a.webp';
+  const started = { ...picture, file, stillFile: file };
+  s.shelf.add({ id: 'x', name: 'x', origin: 'made', pictures: { started }, sounds: {} });
+  await s.store.mutate((tx) => tx.setSetting('selectedPackId', 'x'));
+
+  await s.publisher.publish();
+
+  const art = s.native.published[0]?.snapshot.art;
+  expect(art?.started).toEqual({ file, crew: 'started', mirror: true });
+  expect(art?.all_done).toEqual({ file: null, crew: 'all_done', mirror: false });
+});

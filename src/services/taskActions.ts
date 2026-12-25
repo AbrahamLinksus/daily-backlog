@@ -1,4 +1,5 @@
 /** The only way the app changes a task: save, then publish, then ask for a sync (LLD §4). */
+import { SNOOZE_MS } from '../domain/alarmPlan';
 import { addDays, clockAt, type Clock24, type Day, type Now } from '../domain/dates';
 import { DAY_LIMIT } from '../domain/day';
 import { StoreBusyError } from '../domain/errors';
@@ -6,10 +7,11 @@ import { labelsFor } from '../domain/labels';
 import { backlogOf, tasksOn } from '../domain/rank';
 import { notesOf, titleOf, type Task } from '../domain/task';
 import { movedLine, saveFailedText, toastText } from '../domain/text';
+import { reminderMessageText } from '../domain/textReminders';
 import type { ClockPort } from '../ports/clock';
 import type { IdPort } from '../ports/native';
 import type { StoredTask, TaskStore, TaskTx } from '../ports/store';
-import { lastChange, SNOOZE_MS, type ActionDrain } from './drain';
+import { lastChange, type ActionDrain } from './drain';
 import type { Publisher } from './publisher';
 
 export interface NewTask {
@@ -148,11 +150,17 @@ export class TaskActions {
     });
   }
 
-  /** Day and time stay. A done task has nothing to be reminded of. */
+  /**
+   * Day and time stay. A done task has nothing to be reminded of. On a day called off the snooze
+   * is saved, and no time is promised: the plan leaves it out (D-64).
+   */
   snooze(id: string): Promise<Outcome> {
     return this.onTask(id, async (t, tx, now) => {
       if (t.done) return { task: t, message: toastText.saved };
       const task = await this.save(tx, t, { snoozedUntil: now.ms + SNOOZE_MS }, now.ms);
+      if ((await tx.getSetting('gaveUpOn')) === now.day) {
+        return { task, message: reminderMessageText.snoozedWhileOff };
+      }
       return { task, message: toastText.snoozed(labelsFor(t).snooze, clockAt(now.ms + SNOOZE_MS)) };
     });
   }

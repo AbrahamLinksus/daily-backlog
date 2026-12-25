@@ -1,11 +1,10 @@
 /** Applies the taps Kotlin recorded to the task store (LLD §4.2, §4.4). */
+import { SNOOZE_MS } from '../domain/alarmPlan';
 import { addDays } from '../domain/dates';
 import type { ClockPort } from '../ports/clock';
 import type { Logger } from '../ports/logger';
 import type { NativeBridge, RecordedAction } from '../ports/native';
 import type { StoredTask, TaskStore, TaskTx } from '../ports/store';
-
-export const SNOOZE_MS = 3_600_000;
 
 /** Null when the action no longer fits the task. */
 type Change = (t: StoredTask, a: RecordedAction) => StoredTask | null;

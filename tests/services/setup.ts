@@ -8,11 +8,14 @@ import { openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
 import { FakeClock, FakeIds, FakeLogger, FakeSync } from '../fakes/fakes';
 import { FakeNative, TASK_ID } from '../fakes/fakeNative';
 import { packShelf } from '../fakes/fakePacks';
+import { silenceRetries } from '../fakes/retries';
 
 /** A builder of services. Calls in one test share the database file, as after a restart. */
 export function servicesFixture() {
   let box: ReturnType<typeof sandbox> | null = null;
+  const made: Publisher[] = [];
   afterEach(() => {
+    made.splice(0).forEach(silenceRetries);
     box?.dispose();
     box = null;
   });
@@ -31,8 +34,8 @@ export function servicesFixture() {
       logger,
       packs: shelf.reader,
       connected: () => true,
-      reminders: true,
     });
+    made.push(publisher);
     const sync = new FakeSync();
     const ids = new FakeIds();
     const actions = new TaskActions({ store, drain, publisher, sync, clock, ids });

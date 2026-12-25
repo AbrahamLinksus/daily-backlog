@@ -10,6 +10,7 @@ import { fixedClock, openFakeExpo, sandbox, task } from '../adapters/sqlite/fixt
 import { FakeClock, FakeIds, FakeLogger, FakeSync } from '../fakes/fakes';
 import { packShelf } from '../fakes/fakePacks';
 import { FakeNative, TASK_ID } from '../fakes/fakeNative';
+import { silenceRetries } from '../fakes/retries';
 
 /** Fails the `failAt`th statement of the next transactions; one past the last is the commit. */
 function faultyDriver(inner: SqlDriver) {
@@ -45,6 +46,8 @@ function faultyDriver(inner: SqlDriver) {
   return { driver, fault, arm };
 }
 
+const made: Publisher[] = [];
+
 function wire(store: SqliteTaskStore, native: FakeNative) {
   const logger = new FakeLogger();
   const clock = new FakeClock();
@@ -54,6 +57,7 @@ function wire(store: SqliteTaskStore, native: FakeNative) {
     ...{ store, drain, bridge: native, clock, logger, packs },
     connected: () => true,
   });
+  made.push(publisher);
   const sync = new FakeSync();
   const ids = new FakeIds();
   const actions = new TaskActions({ store, drain, publisher, sync, clock, ids });
@@ -64,6 +68,7 @@ function wire(store: SqliteTaskStore, native: FakeNative) {
 export function faultyFixture() {
   let box: ReturnType<typeof sandbox> | null = null;
   const dispose = () => {
+    made.splice(0).forEach(silenceRetries);
     box?.dispose();
     box = null;
   };

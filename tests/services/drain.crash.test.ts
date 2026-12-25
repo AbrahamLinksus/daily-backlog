@@ -12,6 +12,7 @@ import { ActionDrain } from '../../src/services/drain';
 import { Publisher } from '../../src/services/publisher';
 import { fixedClock, openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
 import { action, FakeNative } from '../fakes/fakeNative';
+import { silenceRetries } from '../fakes/retries';
 import { packShelf } from '../fakes/fakePacks';
 import { FakeClock, FakeLogger } from '../fakes/fakes';
 
@@ -59,7 +60,10 @@ class Dying implements SqlDriver {
 }
 
 let box: ReturnType<typeof sandbox> | null = null;
+const made: Publisher[] = [];
+const silence = () => made.splice(0).forEach(silenceRetries);
 afterEach(() => {
+  silence();
   box?.dispose();
   box = null;
 });
@@ -68,7 +72,7 @@ const publisherOn = (store: TaskStore, bridge: FakeNative) => {
   const logger = new FakeLogger();
   const clock = new FakeClock();
   const drain = new ActionDrain({ store, bridge, logger, clock });
-  return new Publisher({
+  const publisher = new Publisher({
     store,
     drain,
     bridge,
@@ -77,6 +81,8 @@ const publisherOn = (store: TaskStore, bridge: FakeNative) => {
     packs: packShelf(new FakeLogger()).reader,
     connected: () => true,
   });
+  made.push(publisher);
+  return publisher;
 };
 
 const taps = () => [
@@ -88,6 +94,7 @@ const taps = () => [
 ];
 
 async function seeded() {
+  silence();
   box?.dispose();
   box = sandbox(openFakeExpo);
   const store = await box.store();

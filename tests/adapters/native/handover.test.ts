@@ -90,7 +90,6 @@ async function app(actionsAnswer: string) {
     logger,
     packs: shelf.reader,
     connected: () => true,
-    reminders: true,
   });
   return { store, publisher, shelf, sent, logger };
 }

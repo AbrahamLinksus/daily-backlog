@@ -50,3 +50,45 @@ it('load running while a pack is removed does not bring it back', async () => {
 
   expect(shelf.reader.has('x')).toBe(false);
 });
+
+/** A pack with one still picture for `started`, mirrored. */
+function picturePack(): Pack {
+  const picture = {
+    file: 'packs/x/a.gif',
+    stillFile: 'packs/x/a_still.webp',
+    mirror: true,
+    width: 4,
+    height: 4,
+    animated: true,
+  };
+  return { id: 'x', name: 'x', origin: 'made', pictures: { started: picture }, sounds: {} };
+}
+
+it('stillFor gives the still picture, and null where The Crew shows', async () => {
+  const shelf = packShelf(new FakeLogger());
+  shelf.add(picturePack());
+  await shelf.reader.load();
+
+  expect(shelf.reader.stillFor('x', 'started')).toEqual({
+    file: 'packs/x/a_still.webp',
+    mirror: true,
+  });
+  expect(shelf.reader.stillFor('x', 'all_done')).toBeNull();
+  expect(shelf.reader.stillFor('crew', 'started')).toBeNull();
+  shelf.files.disk.delete('packs/x/a_still.webp');
+  expect(shelf.reader.stillFor('x', 'started')).toBeNull();
+});
+
+it('stillFor with files that cannot be read is null and logs once', async () => {
+  const logger = new FakeLogger();
+  const shelf = packShelf(logger);
+  shelf.add(picturePack());
+  await shelf.reader.load();
+  shelf.files.uri = () => {
+    throw Object.assign(new Error('private'), { code: 'EACCES' });
+  };
+
+  expect(shelf.reader.stillFor('x', 'started')).toBeNull();
+  expect(shelf.reader.stillFor('x', 'started')).toBeNull();
+  expect(logger.lines.map((l) => l.event)).toEqual(['pack.unreadable']);
+});

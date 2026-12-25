@@ -19,14 +19,14 @@ export class PackReader {
   /** Reads started, and the latest one whose rows are held: an older answer never replaces them. */
   private asked = 0;
   private held = 0;
-  /** One line per load, so per publish: an unreadable pack must not fill the log. */
-  private soundFailureLogged = false;
+  /** One line per kind and load, so per publish: an unreadable pack must not fill the log. */
+  private readonly failuresLogged = new Set<string>();
 
   constructor(private readonly d: PackReaderDeps) {}
 
   async load(): Promise<void> {
     const turn = (this.asked += 1);
-    this.soundFailureLogged = false;
+    this.failuresLogged.clear();
     const packs = await this.d.packs.all();
     if (turn < this.held) return;
     this.held = turn;
@@ -67,20 +67,36 @@ export class PackReader {
     }
   }
 
+  /**
+   * The still picture for the widget and notifications, as a path in the app's private folder.
+   * Null wherever `artFor` gives The Crew. Never throws.
+   */
+  stillFor(packId: string, state: CharacterState): { file: string; mirror: boolean } | null {
+    try {
+      const pack = this.loaded.get(packId);
+      const art = artOf(pack, state, (path) => this.d.files.uri(path));
+      const file = pack?.pictures[state]?.stillFile;
+      return art.kind === 'file' && file !== undefined ? { file, mirror: art.mirror } : null;
+    } catch (error) {
+      this.logOnce('pack.unreadable', error);
+      return null;
+    }
+  }
+
   /** Null is the phone's default sound. */
   soundFor(packId: string, state: CharacterState): Sound | null {
     try {
       const pack = this.loaded.get(packId);
       return soundOf(packId, pack, state, (path) => this.d.files.uri(path));
     } catch (error) {
-      this.logSoundFailure(error);
+      this.logOnce('sound.unreadable', error);
       return null;
     }
   }
 
-  private logSoundFailure(error: unknown): void {
-    if (this.soundFailureLogged) return;
-    this.soundFailureLogged = true;
-    this.d.logger.log('sound.unreadable', { code: errorCode(error) });
+  private logOnce(event: string, error: unknown): void {
+    if (this.failuresLogged.has(event)) return;
+    this.failuresLogged.add(event);
+    this.d.logger.log(event, { code: errorCode(error) });
   }
 }
