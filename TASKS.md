@@ -792,13 +792,13 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: frontend-coder
 - Depends on: T-59, T-61, T-89
 - Context: SPEC US-19, US-20, US-29, F-4 step 4 · LLD §3.1 (`Settings`), §6.5, §9.2 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, .results/T-60/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Morning time, evening time and the Reminders switch can be changed
-  - [ ] The Character sounds switch is on at first, and off means the phone's default sound
-  - [ ] A row opens Reminder setup
-  - [ ] To draw: the owner approved the drawing of the Character sounds row
-- Result: —
+  - [x] Morning time, evening time and the Reminders switch can be changed
+  - [x] The Character sounds switch is on at first, and off means the phone's default sound
+  - [x] A row opens Reminder setup
+  - [x] To draw: the owner approved the drawing of the Character sounds row
+- Result: ✅ reviewed, 0 critical, 0 major, 2 minor (1 fixed); 1814 tests; OPEN until the emulator run: 200% text, TalkBack, Reminder setup from Settings · approved under D-34 · dd553b4
 
 ### T-61 · Reminder setup screen
 - Owner: frontend-coder
