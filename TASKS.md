@@ -174,6 +174,18 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
   - [x] It contains no real path, name, password or key
 - Result: ✅ two guides, last review 0 major, steps corrected with emulator results · approved under D-34 · 06aaafe
 
+### T-87 · Fix: a reminder rings while an earlier one is still waiting
+- Owner: backend-coder
+- Depends on: T-09
+- Context: LLD §7.4 to §7.6, §13.2, §13.6 · found on the emulator (D-35) · files: modules/backlog-native/android/src/main/java/app/dailybacklog/nativekit/{notify,alarms,sounds}/*, their tests
+- Status: In progress
+- Acceptance criteria:
+  - [ ] With one or more reminders unanswered, the next one still makes its sound on Android 16 (checked on the emulator: `notification_alert` shows a sound, no `FLAG_SILENT`)
+  - [ ] Several missed reminders shown together still make only one sound
+  - [ ] Done, Snooze, Move, a swipe and a tap on the notification leave no empty group header behind, and never remove another reminder
+  - [ ] Each reminder keeps its own three buttons and its own channel sound
+- Result: —
+
 ### T-14 · Owner step: signing key and USB debugging
 - Owner: tester (records the result) · **Owner step**
 - Depends on: T-13
@@ -1051,8 +1063,8 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 
 ## Coverage
 
-86 tasks: M1 16, M2 27, M3 13, M4 9, M5 7, M6 13, handover 1.
-From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27).
+87 tasks: M1 17, M2 27, M3 13, M4 9, M5 7, M6 13, handover 1.
+From decisions, not a story: T-86 app icon (D-26), T-12 permission check (D-27). From an emulator test: T-87.
 
 | Story | Tasks |
 |---|---|
