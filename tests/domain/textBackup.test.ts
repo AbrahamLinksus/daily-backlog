@@ -27,6 +27,12 @@ it.each([
   expect(restoreText.willRemove(count)).toBe(words);
 });
 
+it('a folder that is refused has its sentence', () => {
+  expect(backupText.cannotSaveThere).toBe(
+    "The app can't save there. Choose a folder in the phone's storage.",
+  );
+});
+
 it('the restore row says that tasks and settings are put back', () => {
   expect(restoreText.note).toBe('Put your tasks and settings back as they were in a backup file');
 });

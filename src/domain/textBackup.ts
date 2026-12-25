@@ -10,6 +10,8 @@ export const backupText = {
   noFolder: 'Choose a folder to save a copy every day',
   chooseFolder: 'Choose folder',
   changeFolder: 'Change folder',
+  /** The folder picked is refused; the one before stays. */
+  cannotSaveThere: "The app can't save there. Choose a folder in the phone's storage.",
   folder: (name: string) => `Saving to ${name}`,
   notYet: 'No backup yet',
   lastSaved: (day: Day) => `Last backup on ${shortDate(day)}`,
