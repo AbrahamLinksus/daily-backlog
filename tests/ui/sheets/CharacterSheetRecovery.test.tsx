@@ -30,7 +30,10 @@ const broken = async (): Promise<never> => {
 /** The real service, over pack rows that cannot be read. */
 function withUnreadableRows(services: FakeServices) {
   const packs = { all: broken, mutate: broken };
-  const files = { uri: () => null, folders: () => [], removeFolder: () => undefined };
+  const files = {
+    ...{ uri: () => null, folders: () => [], removeFolder: () => undefined },
+    ...{ stored: () => [], remove: () => undefined, size: () => 0 },
+  };
   const logger = { log: () => undefined };
   const reader = new PackReader({ packs, files, logger });
   const tx = {
@@ -43,14 +46,18 @@ function withUnreadableRows(services: FakeServices) {
     packs,
     files,
     logger,
-    pictures: { importPack: broken, includedPacks: async () => [] },
+    pictures: {
+      ...{ importPack: broken, includedPacks: async () => [] },
+      ...{ inspect: broken, save: broken, exportPack: broken },
+    },
+    sounds: { save: broken, play: broken, stop: broken },
     store: {
       mutate: async (work: (t: never) => Promise<unknown>) => {
         await work(tx as never);
         services.store.change([]);
       },
     } as never,
-    publisher: { publish: async () => undefined },
+    publisher: { publish: async () => undefined, publishChecked: async () => true },
     ids: { newId: () => PACK.id },
   });
 }

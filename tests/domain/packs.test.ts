@@ -1,6 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { artOf, filesOf, freeName, soundOf, type Pack } from '../../src/domain/packs';
+import {
+  artOf,
+  filesOf,
+  freeName,
+  packFileBytes,
+  packFileName,
+  PACK_NAME_LIMIT,
+  soundOf,
+  type Pack,
+} from '../../src/domain/packs';
 
 const HASH = 'a'.repeat(64);
 const picture = {
@@ -93,4 +102,45 @@ describe('freeName', () => {
     const long = 'x'.repeat(30);
     expect(freeName(long, [long])).toBe(`${'x'.repeat(28)} 2`);
   });
+});
+
+describe('packFileBytes', () => {
+  const size = () => 3;
+
+  it('packFileBytes is at least the size of the file the pack would be', () => {
+    const data = (type: string) => `data:${type};base64,AAAA`;
+    const file = JSON.stringify({
+      format: 1,
+      name: 'Blue squares',
+      states: { started: { image: data('image/gif'), mirror: false, sound: data('audio/wav') } },
+    });
+
+    const counted = packFileBytes(pack, size);
+
+    expect(counted).toBeGreaterThanOrEqual(file.length);
+    expect(counted).toBeLessThan(file.length + 6 * PACK_NAME_LIMIT + 100);
+  });
+
+  it('packFileBytes counts any name as the longest, so a rename cannot fill the pack', () => {
+    const named = (name: string) => packFileBytes({ ...pack, name }, size);
+
+    expect(named('a')).toBe(named('"'.repeat(PACK_NAME_LIMIT)));
+    const bare = JSON.stringify({ format: 1, name: '', states: {} }).length;
+    const empty = packFileBytes({ ...pack, pictures: {}, sounds: {} }, size);
+    expect(empty).toBe(bare + 6 * PACK_NAME_LIMIT);
+  });
+
+  it('packFileBytes counts a picture once and not its still frame', () => {
+    const big = packFileBytes(pack, (path) => (path === picture.file ? 3_000 : 3));
+
+    expect(big - packFileBytes(pack, size)).toBe(3_996);
+  });
+});
+
+it.each([
+  ['Blue squares', 'blue-squares.pack.json'],
+  [' a/b: c?. ', 'a-b-c.pack.json'],
+  ['???', 'pack.pack.json'],
+])('packFileName of %s is %s', (name, file) => {
+  expect(packFileName(name)).toBe(file);
 });

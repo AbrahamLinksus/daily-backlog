@@ -29,6 +29,8 @@ export const packText = {
   soundsDropped: (count: number) => `${count} ${count === 1 ? 'sound' : 'sounds'} couldn't be used`,
   saveAsFile: 'Save pack as a file',
   saved: 'Pack saved',
+  /** Saving has not answered yet, as with a cloud folder that hangs. It goes on. */
+  saveSlow: "The pack hasn't been saved yet.",
   /** A pack with no picture and no sound is not saved as a file. */
   nothingToSave: 'Add a picture or sound first',
   /** A picture or sound that would take the pack over its size limit. */

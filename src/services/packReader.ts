@@ -19,6 +19,8 @@ export class PackReader {
   /** Reads started, and the latest one whose rows are held: an older answer never replaces them. */
   private asked = 0;
   private held = 0;
+  /** Removed packs: a read still running may bring their rows. Ids are never used again. */
+  private readonly gone = new Set<string>();
   /** One line per kind and load, so per publish: an unreadable pack must not fill the log. */
   private readonly failuresLogged = new Set<string>();
 
@@ -30,7 +32,8 @@ export class PackReader {
     const packs = await this.d.packs.all();
     if (turn < this.held) return;
     this.held = turn;
-    this.loaded = new Map(packs.map((pack) => [pack.id, pack]));
+    const there = packs.filter((pack) => !this.gone.has(pack.id));
+    this.loaded = new Map(there.map((pack) => [pack.id, pack]));
   }
 
   /** `load` that never rejects: after a failure the answers are those of the last good read. */
@@ -51,9 +54,9 @@ export class PackReader {
     return this.loaded.has(packId);
   }
 
-  /** Counts as the newest answer, so that a read still running cannot bring the pack back. */
+  /** For good: a read still running cannot bring the pack back. */
   forget(packId: string): void {
-    this.held = this.asked += 1;
+    this.gone.add(packId);
     this.loaded.delete(packId);
   }
 

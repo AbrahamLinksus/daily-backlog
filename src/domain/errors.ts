@@ -1,4 +1,5 @@
 /** Domain errors (docs/CONVENTIONS.md section 5). */
+import type { SoundProblem } from './character';
 
 /** The database stayed locked too long; nothing was saved (LLD §3.5). */
 export class StoreBusyError extends Error {
@@ -13,6 +14,34 @@ export class NotAPackError extends Error {
 /** The picture cannot be read or is too large. Nothing was changed. */
 export class PictureRejectedError extends Error {
   override name = 'PictureRejectedError';
+}
+
+/** Why a chosen sound was not added; the old one stays. */
+export class SoundRejectedError extends Error {
+  override name = 'SoundRejectedError';
+
+  constructor(readonly problem: SoundProblem) {
+    super(problem);
+  }
+}
+
+/** The picture would take the pack over its size limit. Nothing was changed. */
+export class PackFullError extends Error {
+  override name = 'PackFullError';
+}
+
+/** The pack has no picture and no sound, so no file is made of it. */
+export class NothingToSaveError extends Error {
+  override name = 'NothingToSaveError';
+}
+
+/** The Crew, or a pack that is not there any more: nothing was changed. */
+export class PackUnchangeableError extends Error {
+  override name = 'PackUnchangeableError';
+
+  constructor() {
+    super('PackUnchangeableError');
+  }
 }
 
 /** A stored row does not have the expected shape. */

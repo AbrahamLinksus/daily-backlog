@@ -22,6 +22,14 @@ class SqlitePackTx implements PackTx {
     await this.insertSounds(pack);
   }
 
+  async update(pack: Pack): Promise<void> {
+    await this.tx.run('UPDATE packs SET name = ? WHERE id = ?', [pack.name, pack.id]);
+    await this.tx.run('DELETE FROM pack_pictures WHERE pack_id = ?', [pack.id]);
+    await this.tx.run('DELETE FROM pack_sounds WHERE pack_id = ?', [pack.id]);
+    await this.insertPictures(pack);
+    await this.insertSounds(pack);
+  }
+
   async remove(id: string): Promise<boolean> {
     const found = await this.tx.read('SELECT 1 FROM packs WHERE id = ?', [id]);
     // The pictures and sounds go with it (ON DELETE CASCADE).
@@ -40,6 +48,14 @@ class SqlitePackTx implements PackTx {
 
   async hasSelection(): Promise<boolean> {
     const rows = await this.tx.read("SELECT 1 FROM settings WHERE key = 'selectedPackId'");
+    return rows.length > 0;
+  }
+
+  async isSelected(packId: string): Promise<boolean> {
+    const rows = await this.tx.read(
+      "SELECT 1 FROM settings WHERE key = 'selectedPackId' AND value_json = ?",
+      [JSON.stringify(packId)],
+    );
     return rows.length > 0;
   }
 

@@ -5,6 +5,7 @@ import { ExpoNativeBridge } from '../adapters/native/nativeBridge';
 import { backlogNative, type NativeModuleApi } from '../adapters/native/nativeModule';
 import { ExpoPictureTools } from '../adapters/native/pictureTools';
 import { ExpoReminderSystem } from '../adapters/native/reminderSystem';
+import { ExpoSoundTools } from '../adapters/native/soundTools';
 import { ExpoSystemDialogs } from '../adapters/native/systemDialogs';
 import { ExpoWidgetHost } from '../adapters/native/widgetHost';
 import { openExpoSqlDriver } from '../adapters/sqlite/openExpoSqlDriver';
@@ -71,7 +72,8 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
   const actions = new TaskActions({ store, drain, publisher, sync: noSync, clock, ids });
   const pictures = new ExpoPictureTools(native);
   const characters = new Characters({
-    ...{ reader, packs, files, pictures, store, publisher, ids, logger },
+    ...{ reader, packs, files, pictures, sounds: new ExpoSoundTools(native) },
+    ...{ store, publisher, ids, logger },
   });
   const system = new ExpoReminderSystem(native);
   const reminders = new ReminderSetup({ system, store, drain, publisher, clock });

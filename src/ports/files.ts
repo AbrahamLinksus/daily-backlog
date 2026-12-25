@@ -6,6 +6,12 @@ export interface PackFiles {
   folders(): string[];
   /** Deletes the folder and all in it. Does nothing if there is none. */
   removeFolder(packId: string): void;
+  /** The pictures and sounds in the pack's folder. Half written and work files are not listed. */
+  stored(packId: string): string[];
+  /** Deletes one stored picture or sound. Does nothing for any other path, or if it is gone. */
+  remove(path: string): void;
+  /** In bytes; 0 if it is missing. */
+  size(path: string): number;
 }
 
 /** A file directly in the backup folder. Its address stays with the adapter. */

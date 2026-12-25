@@ -6,6 +6,8 @@ import { characterText } from './text';
 /** The Crew is built in: it has no row and no folder. */
 export const CREW_PACK_ID = 'crew';
 export const PACK_NAME_LIMIT = 30;
+/** A pack file, its pictures and sounds included, is at most this large (LLD §8.2). */
+export const PACK_BYTES_LIMIT = 40_000_000;
 /**
  * The folder of the sound chosen on the M1 test screen. It has no row, but it is not left by a
  * cut-off import, and deleting it is the owner's decision: the clean-up keeps it until then.
@@ -120,4 +122,48 @@ export function freeName(name: string, taken: string[]): string {
     free = cut(base, PACK_NAME_LIMIT - suffix.length) + suffix;
   }
   return free;
+}
+
+const SOUND_MIME: Record<PackSound['type'], string> = {
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+};
+
+const imageMime = (file: string): string => {
+  const ending = file.slice(file.lastIndexOf('.') + 1);
+  return `image/${ending === 'jpg' ? 'jpeg' : ending}`;
+};
+
+/** How long `bytes` are in base64. */
+const encoded = (bytes: number): number => 4 * Math.ceil(bytes / 3);
+
+/** The most the longest name takes in the file: 6 bytes a character, as an escaped one does. */
+const NAME_BYTES = 6 * PACK_NAME_LIMIT;
+
+/**
+ * The size of the pack as a file: its JSON with every picture and sound in it (LLD §8.7). Never
+ * under: the name counts as the longest one, and Mirror as off, so that neither a new name nor
+ * Mirror can take a saved pack over the limit.
+ */
+export function packFileBytes(pack: Pack, sizeOf: (path: string) => number): number {
+  const states: Record<string, Record<string, unknown>> = {};
+  let data = 0;
+  for (const [state, { file }] of Object.entries(pack.pictures)) {
+    states[state] = { image: `data:${imageMime(file)};base64,`, mirror: false };
+    data += encoded(sizeOf(file));
+  }
+  for (const [state, { file, type }] of Object.entries(pack.sounds)) {
+    states[state] = { ...states[state], sound: `data:${SOUND_MIME[type]};base64,` };
+    data += encoded(sizeOf(file));
+  }
+  const empty = JSON.stringify({ format: 1, name: '', states });
+  return empty.length + NAME_BYTES + data;
+}
+
+/** The name a saved pack file is given. The phone adds a number if the folder has it already. */
+export function packFileName(name: string): string {
+  const words = name.toLowerCase().split(/[\\/:*?"<>|.\s]+/);
+  return `${words.filter(Boolean).join('-') || 'pack'}.pack.json`;
 }

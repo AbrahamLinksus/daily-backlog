@@ -51,6 +51,21 @@ it('load running while a pack is removed does not bring it back', async () => {
   expect(shelf.reader.has('x')).toBe(false);
 });
 
+it('a delete during a read does not lose the pack that the read brings', async () => {
+  const shelf = packShelf(new FakeLogger());
+  shelf.add(soundPack('x', sound));
+  await shelf.reader.load();
+  let answer: (packs: Pack[]) => void = () => undefined;
+  shelf.store.all = () => new Promise<Pack[]>((resolve) => (answer = resolve));
+  const running = shelf.reader.load();
+
+  shelf.reader.forget('x');
+  answer([soundPack('x', sound), soundPack('imported', sound)]);
+  await running;
+
+  expect([shelf.reader.has('x'), shelf.reader.has('imported')]).toEqual([false, true]);
+});
+
 /** A pack with one still picture for `started`, mirrored. */
 function picturePack(): Pack {
   const picture = {
