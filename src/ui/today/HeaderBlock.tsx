@@ -1,20 +1,23 @@
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { colors, radii, type } from '../theme/tokens';
+import { Press } from '../components/Press';
+import { colors, LARGE_TEXT, radii, type } from '../theme/tokens';
+import { GearButton } from './GearButton';
 import { HERO_TOP } from './scrollEffect';
 import type { ScrollStyles } from './useScrollScene';
 
-export interface HeaderLink {
-  testID: string;
-  label: string;
-  onPress: () => void;
+export interface HeaderWords {
+  line: string;
+  status: string;
+  /** "Call it a day" or the way back; null when there is neither. */
+  link: { testID: string; label: string; onPress: () => Promise<unknown> } | null;
+  onSettings: () => void;
+  /** The line and link are not known yet: they keep their room, unseen. */
+  unread?: boolean;
 }
 
-interface Props {
-  line: string;
-  count: string;
-  links: HeaderLink[];
+interface Props extends HeaderWords {
   safeTop: number;
   heroHeight: number;
   tappable: boolean;
@@ -22,33 +25,46 @@ interface Props {
   onLayout: (event: LayoutChangeEvent) => void;
 }
 
-/** Pinned while the card slides over it: room for the character, the big line, count and links. */
+/** Pinned while the card slides over it: gear, room for the character, line, count and link. */
 export function HeaderBlock(props: Props) {
-  const { line, count, links, safeTop, heroHeight, tappable } = props;
+  const { line, status, link, safeTop, heroHeight, tappable, unread = false } = props;
+  // With large text the link goes under the count, with more room before the card.
+  const stacked = useWindowDimensions().fontScale >= LARGE_TEXT;
+  const touch = tappable ? 'box-none' : 'none';
   return (
     <Animated.View onLayout={props.onLayout} style={props.styles.pinned} testID="header-block">
-      <View style={{ height: safeTop + HERO_TOP + heroHeight }} />
       <Animated.View
-        pointerEvents={tappable ? 'box-none' : 'none'}
-        style={props.styles.big}
-        testID="header-words"
+        pointerEvents={touch}
+        style={[styles.gear, { top: safeTop + 10 }, props.styles.big]}
       >
-        <Text accessibilityRole="header" style={styles.line}>
-          {line}
-        </Text>
-        <Text style={styles.count}>{count}</Text>
-        <View style={styles.links}>
-          {links.map((link) => (
-            <Pressable
-              key={link.testID}
-              accessibilityRole="button"
-              onPress={link.onPress}
-              style={styles.link}
-              testID={link.testID}
-            >
-              <Text style={styles.linkText}>{link.label}</Text>
-            </Pressable>
-          ))}
+        <GearButton onPress={props.onSettings} />
+      </Animated.View>
+      <View style={{ height: safeTop + HERO_TOP + heroHeight }} />
+      <Animated.View pointerEvents={touch} style={props.styles.big} testID="header-words">
+        <View
+          importantForAccessibility={unread ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={unread ? 'none' : 'box-none'}
+          style={unread && styles.unseen}
+          testID="header-text"
+        >
+          <Text accessibilityRole="header" style={styles.line}>
+            {line}
+          </Text>
+          <View style={[styles.status, stacked && styles.stacked]} testID="header-status">
+            <Text style={styles.count}>{status}</Text>
+            {/* One button for both, so that a double tap cannot call it a day and take it back. */}
+            {link ? (
+              <Press
+                face={styles.face}
+                label={link.label}
+                onPress={link.onPress}
+                ripple={colors.accent}
+                testID={link.testID}
+              >
+                <Text style={styles.linkText}>{link.label}</Text>
+              </Press>
+            ) : null}
+          </View>
         </View>
       </Animated.View>
     </Animated.View>
@@ -56,6 +72,8 @@ export function HeaderBlock(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  gear: { position: 'absolute', right: 12, zIndex: 1 },
+  unseen: { opacity: 0 },
   line: {
     ...type.title,
     color: colors.text,
@@ -63,13 +81,25 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingHorizontal: 20,
   },
-  count: { ...type.count, color: colors.muted, textAlign: 'center', paddingHorizontal: 12 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16 },
-  link: {
-    minHeight: 48,
+  status: {
+    // As high without the link as with it (48 and the padding), so that the list does not jump.
+    minHeight: 56,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
-    borderRadius: radii.button,
+    columnGap: 8,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
   },
-  linkText: { ...type.count, color: colors.accent, textDecorationLine: 'underline' },
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap', paddingBottom: 16 },
+  count: { ...type.count, color: colors.muted, textAlign: 'center' },
+  // It never takes spare height (see `snug` in Button).
+  face: { flexGrow: 0, minHeight: 48, paddingHorizontal: 8, borderRadius: radii.row },
+  linkText: {
+    ...type.count,
+    color: colors.accent,
+    textDecorationLine: 'underline',
+    textAlign: 'center',
+  },
 });

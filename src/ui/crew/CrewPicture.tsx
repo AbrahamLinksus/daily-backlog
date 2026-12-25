@@ -1,12 +1,21 @@
 import { Image } from 'expo-image';
 import { StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import type { CrewName } from '../../domain/character';
 import { characterText } from '../../domain/text';
 import { CREW_ART, type Eye } from './art';
 import { eyeTransform } from './motion';
-import type { CrewMotion } from './useCrewMotion';
+
+export interface CrewMotion {
+  /** Degrees, positive to the right. */
+  lean: SharedValue<number>;
+  /** How far the eyes look toward the tasks, 0 to 1. */
+  look: SharedValue<number>;
+  /** 0 is open, 1 is shut. */
+  closed: SharedValue<number>;
+  reduced: boolean;
+}
 
 interface Props {
   name: CrewName;

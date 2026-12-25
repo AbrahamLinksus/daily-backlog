@@ -12,14 +12,16 @@ interface Props {
   disabled?: boolean;
   busy?: boolean;
   outline?: boolean;
+  /** Its own height only. Without this, a parent with height to spare can stretch it. */
+  snug?: boolean;
 }
 
-export function Button({ label, spoken, outline, ...press }: Props) {
+export function Button({ label, spoken, outline, snug, ...press }: Props) {
   return (
     <Press
       {...press}
       label={spoken ?? label}
-      face={[styles.button, outline && styles.outline]}
+      face={[styles.button, outline && styles.outline, snug && styles.snug]}
       ripple={outline ? colors.text : colors.bg}
     >
       <Text style={[styles.text, outline && styles.outlineText]}>{label}</Text>
@@ -36,6 +38,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   outline: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.control },
+  snug: { flexGrow: 0 },
   text: { ...type.button, color: colors.bg, textAlign: 'center' },
   outlineText: { color: colors.text },
 });

@@ -1,11 +1,12 @@
 /** The Crew's eyes, lean and blink on the Today screen (LLD §9.6). */
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { CREW_ART } from '../../../src/ui/crew/art';
 import { TodayScreen } from '../../../src/ui/today/TodayScreen';
 import { motion, resetMotion } from '../reanimatedMock';
+import { day, layout, show as showToday, todayServices } from '../today/harness';
 
 type Mocks = typeof import('../reanimatedMock');
 
@@ -42,14 +43,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-const layout = (height: number) => ({
-  nativeEvent: { layout: { x: 0, y: 0, width: 390, height } },
-});
-
-async function show() {
-  await render(<TodayScreen />);
-  await fireEvent(screen.getByTestId('today-panel'), 'layout', layout(760));
-  await fireEvent(screen.getByTestId('header-block'), 'layout', layout(420));
+async function show(services = todayServices()) {
+  await showToday(services);
   await wait(1000);
 }
 
@@ -250,7 +245,7 @@ describe('The Crew on Today: the pupils while the list moves', () => {
     await wait(1000);
     expect(lookX()).toBeCloseTo(-2.5 * unit());
 
-    await fireEvent(screen.getByTestId('header-block'), 'layout', layout(68 + END / 2));
+    await fireEvent(screen.getByTestId('header-block'), 'layout', layout(390, 68 + END / 2));
     await wait(120);
 
     expect(lookX()).toBeCloseTo(-5 * unit());
@@ -278,14 +273,16 @@ function pupilsIn(state: string) {
   return pupils;
 }
 
+/** How many of four are finished for each of The Crew; the last is also called off. */
+const DONE = { nothing_done: 0, started: 1, over_halfway: 2, nearly_there: 3, all_done: 4 };
+
 describe('The Crew on Today: fully scrolled', () => {
-  it.each(Object.keys(CREW_ART).map((state, presses) => ({ state, presses })))(
-    'The Crew $state keeps every pupil inside its white',
-    async ({ state, presses }) => {
-      await show();
-      for (let i = 0; i < presses; i += 1) {
-        await fireEvent.press(screen.getByTestId('trial-character'));
-      }
+  it.each(Object.entries({ ...DONE, given_up: 1 }))(
+    'The Crew %s keeps every pupil inside its white',
+    async (state, done) => {
+      const services = todayServices(day(done, 4));
+      if (state === 'given_up') await services.actions.callItADay();
+      await show(services);
 
       await scrollTo(END);
       await wait(120);

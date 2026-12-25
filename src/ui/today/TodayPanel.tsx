@@ -1,39 +1,48 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import type { CrewName } from '../../domain/character';
+import type { Art } from '../../domain/packs';
 import { CREW_ART } from '../crew/art';
-import { CrewPicture } from '../crew/CrewPicture';
-import { HeaderBlock, type HeaderLink } from './HeaderBlock';
-import type { SampleRow } from './sample';
+import { CharacterLayer } from './CharacterLayer';
+import { HeaderBlock, type HeaderWords } from './HeaderBlock';
 import { SmallHeader } from './SmallHeader';
 import { TaskCard } from './TaskCard';
 import { CARD_BOTTOM_GAP, cardMinHeight, glowSize, heroBox, sideGap } from './scrollEffect';
+import { usePlaying } from './usePlaying';
 import { useScene } from './useScene';
 import { useScrollScene } from './useScrollScene';
 
 interface Props {
-  crew: CrewName;
-  rows: SampleRow[];
-  line: string;
+  /** Null until the chosen pack is read. */
+  art: Art | null;
+  onPictureFail: (uri: string) => void;
+  header: HeaderWords;
+  /** The count of the small header, which says the header's line again. */
   count: string;
-  links: HeaderLink[];
   safeTop: number;
   wide: boolean;
+  /** What stands in the card. */
+  children: ReactNode;
+}
+
+function pictureSize(art: Art | null) {
+  if (!art) return { nw: 0, nh: 0 };
+  const { width, height } = art.kind === 'crew' ? CREW_ART[art.name] : art;
+  return { nw: width, nh: height };
 }
 
 /** LLD §9.6, back to front: character, scroll view (header block, card), small header. */
-export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Props) {
+export function TodayPanel({ art, header, safeTop, wide, ...props }: Props) {
   const window = useWindowDimensions();
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [helloH, setHelloH] = useState(0);
-  const { width: nw, height: nh } = CREW_ART[crew];
   const measured = { area, helloH, safeTop, windowHeight: window.height, wide };
-  const scene = useScene(measured, { nw, nh });
+  const scene = useScene(measured, pictureSize(art));
   const glow = scene ? glowSize(scene, window) : { width: 0, height: 0 };
-  // Every character shown here is one of The Crew, so it leans.
-  const scroll = useScrollScene(scene, glow, true);
+  // Only The Crew leans.
+  const scroll = useScrollScene(scene, glow, art?.kind === 'crew');
+  const { playing, scrollEvents } = usePlaying(art, scroll.reduced);
   const side = area.width ? sideGap(area.width, wide) : 0;
 
   const measureArea = ({ nativeEvent: { layout } }: LayoutChangeEvent) =>
@@ -41,16 +50,18 @@ export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Pr
 
   return (
     <View onLayout={measureArea} style={styles.fill} testID="today-panel">
-      {scene ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.character, { width: scene.w, height: scene.h }, scroll.styles.character]}
-          testID="character"
-        >
-          <CrewPicture name={crew} width={scene.w} motion={scroll.crew} />
-        </Animated.View>
+      {scene && art ? (
+        <CharacterLayer
+          art={art}
+          motion={scroll.crew}
+          onFail={props.onPictureFail}
+          playing={playing}
+          scene={scene}
+          style={scroll.styles.character}
+        />
       ) : null}
       <Animated.ScrollView
+        {...scrollEvents}
         contentContainerStyle={styles.content}
         onScroll={scroll.onScroll}
         // Android's stretch would pull the card away from the character behind it.
@@ -60,9 +71,7 @@ export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Pr
         testID="today-scroll"
       >
         <HeaderBlock
-          line={line}
-          count={count}
-          links={links}
+          {...header}
           safeTop={safeTop}
           heroHeight={heroBox(area.width, window.height).height}
           tappable={scroll.headerTaps}
@@ -70,18 +79,19 @@ export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Pr
           onLayout={(event) => setHelloH(event.nativeEvent.layout.height)}
         />
         <TaskCard
-          rows={rows}
           side={side}
           minHeight={area.height ? cardMinHeight(area.height, safeTop) : 0}
           scene={scene}
           glow={glow}
           seeThrough={!scroll.reduced}
           styles={scroll.styles}
-        />
+        >
+          {props.children}
+        </TaskCard>
       </Animated.ScrollView>
       <SmallHeader
-        line={line}
-        count={count}
+        line={header.line}
+        count={props.count}
         safeTop={safeTop}
         side={side}
         style={scroll.styles.small}
@@ -93,6 +103,5 @@ export function TodayPanel({ crew, rows, line, count, links, safeTop, wide }: Pr
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  character: { position: 'absolute', left: 0, top: 0 },
   content: { paddingBottom: CARD_BOTTOM_GAP },
 });

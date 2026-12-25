@@ -1,14 +1,13 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { colors, radii, shadows } from '../theme/tokens';
 import { CARD_BORDER, ovalRadii, type Scene } from './scrollEffect';
-import type { SampleRow } from './sample';
-import { TaskRow } from './TaskRow';
 import type { ScrollStyles } from './useScrollScene';
 
 interface Props {
-  rows: SampleRow[];
+  children: ReactNode;
   side: number;
   minHeight: number;
   /** Null until measured, and then the card is simply solid. */
@@ -29,7 +28,7 @@ const gradient = (scene: Scene) => {
  * oval, which moves, and the solid colour above it, which fades.
  */
 export function TaskCard(props: Props) {
-  const { rows, side, minHeight, scene, glow, seeThrough } = props;
+  const { children, side, minHeight, scene, glow, seeThrough } = props;
   return (
     <View style={[styles.card, { marginHorizontal: side, minHeight }]} testID="task-card">
       {scene && seeThrough ? (
@@ -44,9 +43,7 @@ export function TaskCard(props: Props) {
         style={[StyleSheet.absoluteFill, styles.solid, scene && props.styles.solid]}
         testID="card-solid"
       />
-      {rows.map((row, index) => (
-        <TaskRow key={row.id} row={row} first={index === 0} />
-      ))}
+      {children}
     </View>
   );
 }

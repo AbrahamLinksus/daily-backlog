@@ -17,7 +17,7 @@ export function useScene(measured: Measured, picture: PictureSize): Scene | null
   const { nw, nh } = picture;
   return useMemo(
     () =>
-      P && V && helloH
+      P && V && helloH && nw && nh
         ? buildScene({ P, V, helloH, safeTop, windowHeight, wide }, { nw, nh })
         : null,
     [P, V, helloH, safeTop, windowHeight, wide, nw, nh],

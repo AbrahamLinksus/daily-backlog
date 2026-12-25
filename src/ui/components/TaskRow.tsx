@@ -50,17 +50,31 @@ function useSlideIn(fresh: boolean) {
   }));
 }
 
-/** Over the character every word is white, so what is due soon is not orange there. */
+/**
+ * Over the character every word is white. What is due soon stays orange there too, on a solid card
+ * fill of its own, so that it reads over any picture.
+ */
 function Meta({ parts, over }: { parts: MetaPart[]; over: boolean }) {
+  const line = over ? parts.filter((part) => !part.hot) : parts;
+  const pills = over ? parts.filter((part) => part.hot) : [];
   return (
-    <Text style={[styles.meta, over && [styles.shadow, styles.bright]]}>
-      {parts.map((part, index) => (
-        <Text key={part.text} style={part.hot && !over && styles.hot}>
-          {index > 0 ? taskMetaText.separator : ''}
-          {part.text}
+    <>
+      {line.length ? (
+        <Text style={[styles.meta, over && [styles.shadow, styles.bright]]}>
+          {line.map((part, index) => (
+            <Text key={part.text} style={part.hot && styles.hot}>
+              {index > 0 ? taskMetaText.separator : ''}
+              {part.text}
+            </Text>
+          ))}
         </Text>
+      ) : null}
+      {pills.map((part) => (
+        <View key={part.text} style={styles.pill} testID="due-pill">
+          <Text style={[styles.meta, styles.hot]}>{part.text}</Text>
+        </View>
       ))}
-    </Text>
+    </>
   );
 }
 
@@ -153,6 +167,17 @@ const styles = StyleSheet.create({
   hot: { color: colors.accent },
   bright: { color: colors.text },
   shadow: rowTextShadow,
+  pill: {
+    alignSelf: 'flex-start',
+    marginTop: 2,
+    // Its words start where the title's do. No further out than the name's padding, which clips.
+    marginStart: -6,
+    paddingStart: 6,
+    paddingEnd: 8,
+    paddingVertical: 1,
+    borderRadius: radii.pill,
+    backgroundColor: colors.card,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, paddingBottom: 10 },
   cell: { width: '50%', padding: 4 },
   whole: { width: '100%' },

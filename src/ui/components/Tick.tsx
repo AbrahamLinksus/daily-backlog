@@ -13,6 +13,7 @@ import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 import { durations, timing } from '../theme/motion';
 import { colors } from '../theme/tokens';
 import { Press } from './Press';
+import { IGNORED } from './useOnce';
 import { useProgress } from './useProgress';
 
 const BUZZ_MS = 12;
@@ -70,9 +71,11 @@ function Stroke({ drawn, line }: { drawn: SharedValue<number>; line: Line }) {
 export function Tick({ checked, title, onPress, ...press }: Props) {
   const drawn = useProgress(checked, durations.draw);
   const popped = usePop(checked);
+  // No buzz for a tap that does nothing.
   const tap = () => {
-    Vibration.vibrate(BUZZ_MS);
-    return onPress();
+    const result = onPress();
+    if (result !== IGNORED) Vibration.vibrate(BUZZ_MS);
+    return result;
   };
   return (
     <Press

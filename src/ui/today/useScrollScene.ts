@@ -7,7 +7,6 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useCrewMotion } from '../crew/useCrewMotion';
 import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 
 import {
@@ -21,6 +20,7 @@ import {
   tappable,
   type Scene,
 } from './scrollEffect';
+import { useCrewMotion } from './useCrewMotion';
 
 type Size = { width: number; height: number };
 

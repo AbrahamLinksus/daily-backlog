@@ -1,16 +1,24 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import {
-  AccessibilityInfo,
-  AppState,
-  StyleSheet,
-  type AppStateStatus,
-  type ViewStyle,
-} from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
-import { CREW_ART } from '../../../src/ui/crew/art';
-import { TodayScreen } from '../../../src/ui/today/TodayScreen';
-import { motion, resetMotion } from '../reanimatedMock';
+import { dayOf, clockOf } from '../../../src/domain/dates';
+import { colors } from '../../../src/ui/theme/tokens';
+import { resetMotion } from '../reanimatedMock';
+import { followMotion, styleOf, wait } from '../components/support';
+import { taskId } from '../fakes/fakeServices';
+import {
+  day,
+  failedSave,
+  nav,
+  planned,
+  press,
+  show,
+  tickId,
+  titles,
+  toasts,
+  todayServices,
+  YESTERDAY,
+} from './harness';
 
 type Mocks = typeof import('../reanimatedMock');
 
@@ -30,228 +38,257 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   default: () => mockWindow,
 }));
 
-/** What the phone's "remove animations" setting tells the app. */
-const motionListeners: ((reduced: boolean) => void)[] = [];
-const returnListeners: ((state: AppStateStatus) => void)[] = [];
-
 beforeEach(() => {
-  motionListeners.length = 0;
-  returnListeners.length = 0;
-  jest
-    .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
-    .mockImplementation(async () => motion.reduced);
-  jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation((_type, listener) => {
-    motionListeners.push(listener as unknown as (reduced: boolean) => void);
-    return { remove: () => undefined } as ReturnType<typeof AccessibilityInfo.addEventListener>;
-  });
-  jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
-    returnListeners.push(listener);
-    return { remove: () => undefined };
-  });
+  jest.useFakeTimers();
+  jest.clearAllMocks();
   resetMotion();
+  followMotion();
   mockWindow = { width: 390, height: 844, scale: 2, fontScale: 1 };
 });
-
-const layout = (width: number, height: number) => ({
-  nativeEvent: { layout: { x: 0, y: 0, width, height } },
+afterEach(() => {
+  jest.useRealTimers();
 });
 
-async function show(width = 390, height = 760) {
-  await render(<TodayScreen />);
-  await fireEvent(screen.getByTestId('today-panel'), 'layout', layout(width, height));
-  await fireEvent(screen.getByTestId('header-block'), 'layout', layout(width, 420));
-}
+const picture = (state: string) => screen.queryByTestId(`crew-${state}`);
+/** The header's line; the small header holds the same words. */
+const line = () => String(screen.getByRole('header').props.children);
 
-const styleOf = (testID: string) =>
-  StyleSheet.flatten(
-    screen.getByTestId(testID, { includeHiddenElements: true }).props.style,
-  ) as ViewStyle;
-const press = (testID: string) => fireEvent.press(screen.getByTestId(testID));
+describe('TodayScreen the day', () => {
+  it('TodayScreen shows the character, line, count and ranked tasks, finished ones last', async () => {
+    const tasks = [
+      planned(1, { done: true }),
+      planned(2),
+      planned(3, { deadline: dayOf(2026, 12, 25) }),
+      planned(4, { done: true }),
+      planned(5),
+    ];
 
-describe('TodayScreen', () => {
-  it('TodayScreen before it is measured shows the rows on a solid card, no character', async () => {
-    await render(<TodayScreen />);
+    await show(todayServices(tasks));
 
-    expect(screen.getByText('Water the plants')).toBeTruthy();
-    expect(screen.queryByTestId('character', { includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByTestId('see-through')).toBeNull();
+    expect(picture('started')).toBeTruthy();
+    expect(line()).toBe('Two down. I barely moved.');
+    expect(screen.getByText('Thursday, 2 of 5 done')).toBeTruthy();
+    expect(screen.getByText('2 of 5 done', { includeHiddenElements: true })).toBeTruthy();
+    expect(titles()).toEqual(['Task 3', 'Task 2', 'Task 5', 'Task 1', 'Task 4']);
   });
 
-  it('TodayScreen draws the character behind a see-through card, as one named image', async () => {
-    await show();
+  it.each([
+    [0, 'nothing_done', 'We have all day. Technically.'],
+    [1, 'started', 'One down. I barely moved.'],
+    [2, 'over_halfway', 'Two done. Smooth work.'],
+    [3, 'nearly_there', "One to go. Don't stop now."],
+    [4, 'all_done', 'All clear. Enjoy your evening.'],
+  ])('TodayScreen with %s of 4 done shows the %s picture and line', async (done, state, words) => {
+    await show(todayServices(day(done, 4)));
 
-    expect(styleOf('character').width).toBeGreaterThan(0);
-    expect(screen.getByRole('image', { name: 'The Crew' })).toBeTruthy();
-    expect(screen.getByTestId('character').props.pointerEvents).toBe('none');
-    expect(screen.getByTestId('see-through').props.style).toBeTruthy();
-    expect(JSON.stringify(styleOf('see-through'))).toContain('radial-gradient(ellipse');
-    expect(styleOf('task-card').marginHorizontal).toBe(20);
+    expect(picture(state)).toBeTruthy();
+    expect(line()).toBe(words);
   });
 });
 
-describe('TodayScreen trial switches', () => {
-  it('TodayScreen with one row keeps the card tall enough to finish the slide', async () => {
-    await show();
+describe('TodayScreen after a tick', () => {
+  it('TodayScreen after a tick changes the picture and line, and says the pun', async () => {
+    const services = todayServices(day(0, 2));
+    await show(services);
 
-    await press('trial-rows');
+    await press(tickId(1));
 
-    expect(screen.getAllByTestId(/^sample-/)).toHaveLength(1);
-    expect(styleOf('task-card').minHeight).toBe(760 - 68 - 16);
+    expect(services.actions.setDone).toHaveBeenCalledWith(taskId(1), true);
+    expect(picture('nearly_there')).toBeTruthy();
+    expect(line()).toBe("One to go. Don't stop now.");
+    expect(titles()).toEqual(['Task 2', 'Task 1']);
+    expect(toasts).toEqual(['Saved']);
+  });
+});
+
+describe('TodayScreen the line', () => {
+  it('TodayScreen with more than five tasks says that is a lot', async () => {
+    await show(todayServices(day(1, 6)));
+
+    expect(line()).toBe("That's a lot for one day. Move something?");
+    expect(titles()).toHaveLength(6);
   });
 
-  it('TodayScreen goes through the six of The Crew', async () => {
-    await show();
-    const names = ['snail', 'frog', 'owl', 'bear', 'lion', 'resting snail'];
+  it('TodayScreen names a late task and marks its time', async () => {
+    const due = dayOf(2026, 12, 24);
+    await show(todayServices([planned(1, { time: clockOf(9, 0), deadline: due })]));
 
-    for (const [index, state] of Object.keys(CREW_ART).entries()) {
-      expect(screen.getByText(`Character: ${names[index]}`)).toBeTruthy();
-      expect(screen.getByTestId(`crew-${state}`)).toBeTruthy();
-      await press('trial-character');
+    expect(line()).toBe('“Task 1” is still waiting.');
+    expect(styleOf('due-pill')).toMatchObject({ backgroundColor: colors.card });
+    expect(screen.getByText('Due today')).toHaveStyle({ color: colors.accent });
+    expect(screen.getByText('9:00 AM, late').parent).toHaveStyle({ color: colors.text });
+  });
+
+  it('TodayScreen with every task done offers no Call it a day', async () => {
+    await show(todayServices(day(2, 2)));
+
+    expect(screen.queryByTestId('call-it-a-day')).toBeNull();
+  });
+});
+
+describe('TodayScreen call it a day', () => {
+  it('TodayScreen shows the given up picture, and Keep going after all reverses it', async () => {
+    await show(todayServices(day(1, 3)));
+
+    await press('call-it-a-day');
+    expect(picture('given_up')).toBeTruthy();
+    expect(line()).toBe("That's enough for today.");
+    expect(screen.getByText('2 tasks can wait.')).toBeTruthy();
+
+    await press('keep-going');
+    expect(picture('started')).toBeTruthy();
+    expect(screen.getByText('Thursday, 1 of 3 done')).toBeTruthy();
+  });
+
+  it('TodayScreen tapped twice at once calls it a day and does not take it back', async () => {
+    const services = todayServices(day(0, 2));
+    const back = jest.fn(services.actions.keepGoing);
+    services.actions.keepGoing = back;
+    await show(services);
+
+    await fireEvent.press(screen.getByTestId('call-it-a-day'));
+    await fireEvent.press(screen.getByTestId('keep-going'));
+
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('TodayScreen ignores the call of an earlier day', async () => {
+    const services = todayServices(day(0, 2));
+    services.store.settings.gaveUpOn = YESTERDAY;
+
+    await show(services);
+
+    expect(picture('nothing_done')).toBeTruthy();
+    expect(screen.getByTestId('call-it-a-day')).toBeTruthy();
+  });
+});
+
+describe('TodayScreen left over', () => {
+  const tasks = [
+    planned(1, { done: true }),
+    planned(2),
+    planned(3, {}, YESTERDAY),
+    planned(4, {}, YESTERDAY),
+    planned(5, { done: true }, YESTERDAY),
+  ];
+
+  it('TodayScreen keeps open tasks of earlier days out of the list and the count', async () => {
+    await show(todayServices(tasks));
+
+    expect(screen.getByText('2 left over')).toBeTruthy();
+    expect(screen.getByText('From earlier')).toBeTruthy();
+    expect(screen.getByText('Thursday, 1 of 2 done')).toBeTruthy();
+    expect(line()).toBe("One to go. Don't stop now.");
+    expect(titles()).toEqual(['Task 2', 'Task 1']);
+  });
+
+  it('TodayScreen opens the review up to today from the block and from the link', async () => {
+    await show(todayServices(tasks));
+
+    await press('left-over-decide');
+    await press('today-review');
+
+    const review = { k: 'review', upTo: '2026-12-24' };
+    expect(jest.mocked(nav.open).mock.calls).toEqual([[review], [review]]);
+  });
+});
+
+describe('TodayScreen over night', () => {
+  it('TodayScreen at midnight turns the open tasks into left over ones', async () => {
+    const services = todayServices(day(1, 3));
+    await services.actions.callItADay();
+    await show(services);
+
+    services.clock.set(dayOf(2026, 12, 25), 0, 0);
+    await wait(60_000);
+
+    expect(screen.getByText('2 left over')).toBeTruthy();
+    expect(screen.getByText('Friday, 0 of 0 done')).toBeTruthy();
+    expect(line()).toBe('Nothing planned for Friday.');
+    expect(picture('nothing_done')).toBeTruthy();
+  });
+});
+
+describe('TodayScreen buttons in the card', () => {
+  // Jest lays nothing out: on a phone a face that may grow takes all the height the card has spare.
+  it('TodayScreen lets none of them stretch', async () => {
+    await show(todayServices([planned(1, {}, YESTERDAY)]));
+
+    for (const id of ['today-pick-backlog', 'today-review', 'left-over-decide']) {
+      expect(styleOf(`${id}-face`)).toMatchObject({ flexGrow: 0 });
     }
-
-    expect(screen.getByText('Character: snail')).toBeTruthy();
   });
 });
 
-const scrollTo = (y: number) =>
-  fireEvent.scroll(screen.getByTestId('today-scroll'), {
-    nativeEvent: { contentOffset: { x: 0, y } },
-  });
-/** The travel: the header's 420 less the small header. */
-const END = 420 - 68;
-const frame = () => ({
-  character: styleOf('character').transform,
-  header: styleOf('header-block').transform,
-  big: styleOf('header-words').opacity,
-  small: styleOf('small-header').opacity,
-  solid: styleOf('card-solid').opacity,
-});
-
-describe('TodayScreen scrolled', () => {
-  it('TodayScreen scrolled to the end and back shows the first frame again', async () => {
-    await show();
-    await scrollTo(0);
-    const start = frame();
-
-    await scrollTo(END);
-    const end = frame();
-    await scrollTo(0);
-
-    expect(start).toMatchObject({ header: [{ translateY: 0 }], big: 1, small: 0, solid: 1 });
-    expect(end.header).toEqual([{ translateY: END }]);
-    expect(end).toMatchObject({ big: 0, solid: 0 });
-    expect(end.small).toBeCloseTo(1);
-    expect(end.character).not.toEqual(start.character);
-    expect(frame()).toEqual(start);
-  });
-
-  it('TodayScreen stops taking taps on the header once it has faded', async () => {
-    await show();
-    const taps = () => screen.getByTestId('header-words').props.pointerEvents;
-
-    await scrollTo(END);
-    expect(taps()).toBe('none');
-    await scrollTo(0);
-
-    expect(taps()).toBe('box-none');
-  });
-});
-
-describe('TodayScreen with reduced motion', () => {
-  it('TodayScreen with reduced motion keeps the character at the top and the card solid', async () => {
-    motion.reduced = true;
-    await show();
-    await scrollTo(0);
-    const start = frame();
-
-    await scrollTo(END);
-
-    expect(screen.queryByTestId('see-through')).toBeNull();
-    expect(frame().character).toEqual(start.character);
-    expect(frame()).toMatchObject({ big: 0, solid: 1 });
-  });
-});
-
-describe('TodayScreen in a low or changing window', () => {
-  it('TodayScreen with a header taller than the scroll area scrolls it before pinning', async () => {
-    await show(800, 261);
-
-    await scrollTo(100);
-    expect(styleOf('header-block').transform).toEqual([{ translateY: 0 }]);
-    await scrollTo(200);
-
-    expect(styleOf('header-block').transform).toEqual([{ translateY: 200 - (420 - 261) }]);
-  });
-
-  it('TodayScreen resized while scrolled keeps the scroll position', async () => {
-    await show();
-    await scrollTo(200);
-
-    await fireEvent(screen.getByTestId('today-panel'), 'layout', layout(700, 600));
-    await press('trial-rows');
-
-    expect(styleOf('header-block').transform).toEqual([{ translateY: 200 }]);
-  });
-
-  it('TodayScreen does not let Android stretch the list at its ends', async () => {
+describe('TodayScreen without tasks today', () => {
+  it('TodayScreen offers the backlog', async () => {
     await show();
 
-    expect(screen.getByTestId('today-scroll').props.overScrollMode).toBe('never');
-  });
-});
+    expect(screen.getByText('Pick something small to start with.')).toBeTruthy();
+    expect(screen.queryByTestId('call-it-a-day')).toBeNull();
+    await press('today-pick-backlog');
 
-describe('TodayScreen when the motion setting changes', () => {
-  const solid = () => styleOf('card-solid').opacity;
-
-  it('TodayScreen follows it while the app runs', async () => {
-    await show();
-    await scrollTo(END);
-
-    await act(async () => motionListeners.forEach((listener) => listener(true)));
-    expect([screen.queryByTestId('see-through'), solid()]).toEqual([null, 1]);
-    await act(async () => motionListeners.forEach((listener) => listener(false)));
-
-    expect(screen.getByTestId('see-through')).toBeTruthy();
-    expect(solid()).toBe(0);
+    expect(nav.go).toHaveBeenCalledWith('backlog');
   });
 
-  it('TodayScreen reads it again on return to the app', async () => {
-    await show();
-    motion.reduced = true;
-
-    await act(async () => returnListeners.forEach((listener) => listener('active')));
-
-    expect(screen.queryByTestId('see-through')).toBeNull();
-  });
-});
-
-describe('TodayScreen for screen readers', () => {
-  it('TodayScreen says which rows are done', async () => {
-    await show();
-
-    expect(screen.getByRole('checkbox', { name: 'Water the plants, 9:00 AM' })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Pick up the parcel, 4:00 PM' })).not.toBeChecked();
-  });
-
-  it('TodayScreen offers the small header only once the big line has faded', async () => {
-    await show();
-    const reading = () =>
-      screen.getByTestId('small-header', { includeHiddenElements: true }).props
-        .importantForAccessibility;
-    expect(reading()).toBe('no-hide-descendants');
-
-    await scrollTo(END);
-
-    expect(reading()).toBe('auto');
-  });
-});
-
-describe('TodayScreen layout', () => {
-  it('TodayScreen from 1200 wide keeps the wide side gap', async () => {
+  it('TodayScreen from 1200 wide has no button to a tab that already shows', async () => {
     mockWindow = { width: 1200, height: 800, scale: 1, fontScale: 1 };
 
-    await show(492, 750);
+    await show(todayServices(), 492, 750);
 
-    expect(styleOf('task-card').marginHorizontal).toBeCloseTo(44.28);
+    expect(screen.queryByTestId('today-pick-backlog')).toBeNull();
+  });
+});
+
+describe('TodayScreen rows', () => {
+  it('TodayScreen opens the task and the settings', async () => {
+    await show(todayServices(day(0, 1)));
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Task 1' }));
+    await press('today-settings');
+
+    expect(jest.mocked(nav.open).mock.calls).toEqual([
+      [{ k: 'task', id: taskId(1) }],
+      [{ k: 'settings' }],
+    ]);
+  });
+});
+
+describe('TodayScreen rows that change', () => {
+  it('TodayScreen shows a change made elsewhere', async () => {
+    const services = await show(todayServices(day(0, 2)));
+
+    await act(async () => services.store.change([planned(7)]));
+
+    expect(titles()).toEqual(['Task 7']);
+  });
+
+  it('TodayScreen says when a tick was not saved, and the task stays open', async () => {
+    const services = todayServices(day(0, 2));
+    services.actions.setDone = failedSave;
+    await show(services);
+
+    await press(tickId(1));
+
+    expect(toasts).toEqual(["That didn't save. Try again."]);
+    expect(screen.getByTestId(tickId(1)).props.accessibilityState.checked).toBe(false);
+  });
+
+  it('TodayScreen slides in only a task that arrives while it shows', async () => {
+    const services = await show(todayServices(day(0, 1)));
+    await wait(1000);
+
+    await act(async () => services.store.change([...services.store.tasks, planned(2)]));
+
+    expect(styleOf(`today-${taskId(1)}`)).toMatchObject({ opacity: 1 });
+    expect(styleOf(`today-${taskId(2)}`)).toMatchObject({ opacity: 0 });
+  });
+
+  it('TodayScreen slides in the first task of an empty day', async () => {
+    const services = await show();
+
+    await act(async () => services.store.change([planned(1)]));
+
+    expect(styleOf(`today-${taskId(1)}`)).toMatchObject({ opacity: 0 });
   });
 });

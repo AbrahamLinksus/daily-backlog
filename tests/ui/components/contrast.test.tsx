@@ -10,7 +10,6 @@ import { PunButton } from '../../../src/ui/components/PunButton';
 import { SwitchRow } from '../../../src/ui/components/SwitchRow';
 import { TaskRow } from '../../../src/ui/components/TaskRow';
 import { colors } from '../../../src/ui/theme/tokens';
-import { TaskRow as TodayRow } from '../../../src/ui/today/TaskRow';
 
 type Mocks = typeof import('../reanimatedMock');
 type Rgb = number[];
@@ -63,15 +62,9 @@ const outlines = () =>
     JSON.stringify(screen.toJSON()).matchAll(/"borderColor":"(#\w+)"/g),
     (found) => found[1],
   );
-const meta = [{ text: '11:00 AM' }, { text: 'Due today', hot: true }];
+const meta = [{ text: '11:00 AM' }, { text: 'Due Sat 2 Jan' }];
 
 const rows = {
-  'a Today card row': (
-    <TodayRow first row={{ id: 'a', title: 'Call', meta: '4 PM', done: false }} />
-  ),
-  'a done Today card row': (
-    <TodayRow first row={{ id: 'b', title: 'Reply', meta: 'Done', done: true }} />
-  ),
   'a task row over the character': (
     <TaskRow title="Call" meta={meta} done={false} onToggle={nothing} overCharacter />
   ),
@@ -96,6 +89,17 @@ describe('text over the see-through card', () => {
     for (const colour of found) {
       expect(ratio(hex(colour), seeThroughOverWhite())).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('what is due soon stays orange over the character, on a solid card fill of its own', async () => {
+    const soon = [{ text: 'Due today', hot: true }];
+    await render(
+      <TaskRow title="Call" meta={soon} done={false} onToggle={nothing} overCharacter />,
+    );
+
+    expect(screen.getByTestId('due-pill')).toHaveStyle({ backgroundColor: colors.card });
+    expect(screen.getByText('Due today')).toHaveStyle({ color: colors.accent });
+    expect(ratio(hex(colors.accent), hex(colors.card))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('the line through a done title over the character is as bright as the title', async () => {

@@ -5,21 +5,11 @@ import {
   withDelay,
   withSequence,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 
-import { progress } from '../today/scrollEffect';
-import { BLINK_MS, EASE_MS, followed, IDLE_MS, leanFor } from './motion';
-
-export interface CrewMotion {
-  /** Degrees, positive to the right. */
-  lean: SharedValue<number>;
-  /** How far the eyes look toward the tasks, 0 to 1. */
-  look: SharedValue<number>;
-  /** 0 is open, 1 is shut. */
-  closed: SharedValue<number>;
-  reduced: boolean;
-}
+import type { CrewMotion } from '../crew/CrewPicture';
+import { BLINK_MS, EASE_MS, followed, IDLE_MS, leanFor } from '../crew/motion';
+import { progress } from './scrollEffect';
 
 /**
  * Reanimated only knows the motion setting from app start, and would skip these waits after it was

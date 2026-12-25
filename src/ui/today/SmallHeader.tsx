@@ -1,4 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { colors, type } from '../theme/tokens';
@@ -6,6 +6,9 @@ import { barHeight } from './scrollEffect';
 import type { ScrollStyles } from './useScrollScene';
 
 const MAX_TEXT_SCALE = 1.3;
+const TOP = 12;
+/** Larger text takes the room from above, so that the count stays clear of the card below. */
+const TOP_LARGE_TEXT = 4;
 
 interface Props {
   line: string;
@@ -19,13 +22,14 @@ interface Props {
 
 /** A copy of the big line, so screen readers skip it while that one shows. */
 export function SmallHeader({ line, count, safeTop, side, style, spoken }: Props) {
+  const top = useWindowDimensions().fontScale > 1 ? TOP_LARGE_TEXT : TOP;
   return (
     <Animated.View
       importantForAccessibility={spoken ? 'auto' : 'no-hide-descendants'}
       pointerEvents="none"
       style={[
         styles.bar,
-        { height: barHeight(safeTop), paddingTop: safeTop + 12, paddingHorizontal: side + 4 },
+        { height: barHeight(safeTop), paddingTop: safeTop + top, paddingHorizontal: side + 4 },
         style,
       ]}
       testID="small-header"
