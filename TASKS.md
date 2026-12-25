@@ -752,16 +752,16 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: backend-coder
 - Depends on: T-56
 - Context: SPEC US-13, US-15, US-19, US-20, US-29 · LLD §4.1, §4.4, §4.5, §6, §7.1 (`art`), §8.7 (Which sound), §13.1 · D-60, D-61, D-62, D-64 · files: src/services/{reminders,publisher,taskActions,drain,packReader,widgetSnapshot}.ts, src/domain/packs.ts (only if `stillFor` needs a helper beside `artOf`), src/app/container.ts (constructor calls only), tests/services/*, tests/domain/packs*.test.ts (only with packs.ts), tests/fakes/*, tests/app/container.test.ts, tests/adapters/native/handover.test.ts, tests/adapters/files/logPrivacy.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every edit, tick and move publishes the new plan with the chosen pack's sounds and still pictures. The switch that held reminders back until M4 is gone (after a sync: T-50)
-  - [ ] A new morning or evening time already past today does not ring. `status()` reports all four permissions, and the test reminder is set for 10 seconds later
-  - [ ] After Call it a day no snooze set that day is published, and Remind me in 1h says "Saved. Reminders are off for today." Keep going after all brings back a snooze still ahead (D-60, D-64)
-  - [ ] Asked about a tapped reminder's task, the service applies recorded taps first and then answers open, done or gone (D-61)
-  - [ ] After a failed publish, or one with no answer for 30 seconds, the service says the reminders are not up to date, tries again by itself without another tap, and says so when they are. `older_store` does not count as a failure (D-62)
-  - [ ] The snapshot names the chosen pack's still picture and its Mirror choice for each state. The Crew, a state without a picture and a missing file give `file: null` (LLD §7.1)
-  - [ ] `SNOOZE_MS` stands only in `src/domain/alarmPlan.ts`
-- Result: —
+  - [x] Every edit, tick and move publishes the new plan with the chosen pack's sounds and still pictures. The switch that held reminders back until M4 is gone (after a sync: T-50)
+  - [x] A new morning or evening time already past today does not ring. `status()` reports all four permissions, and the test reminder is set for 10 seconds later
+  - [x] After Call it a day no snooze set that day is published, and Remind me in 1h says "Saved. Reminders are off for today." Keep going after all brings back a snooze still ahead (D-60, D-64)
+  - [x] Asked about a tapped reminder's task, the service applies recorded taps first and then answers open, done or gone (D-61)
+  - [x] After a failed publish, or one with no answer for 30 seconds, the service says the reminders are not up to date, tries again by itself without another tap, and says so when they are. `older_store` does not count as a failure (D-62)
+  - [x] The snapshot names the chosen pack's still picture and its Mirror choice for each state. The Crew, a state without a picture and a missing file give `file: null` (LLD §7.1)
+  - [x] `SNOOZE_MS` stands only in `src/domain/alarmPlan.ts`
+- Result: ✅ reviewed, 0 critical, 0 major, 5 minor; 1701 tests; ringing is checked on the emulator with T-59 · approved under D-34 · 6a66650
 
 ### T-59 · Wiring for M4
 - Owner: backend-coder

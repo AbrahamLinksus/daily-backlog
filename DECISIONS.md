@@ -73,6 +73,7 @@
 | D-69 | 2026-12-25 | The discard question also asks after a changed day, time or deadline, with the same words; Discard uses the danger colour | Text only | The change would be lost too | T-88 |
 | D-70 | 2026-12-25 | New words for Settings, Reminder setup, Evening review and Plan tomorrow as built in src/domain/textReminders.ts; the row for exact alarms is called "On-time reminders" | Ask the owner first | D-68; the owner sees the list at the end and can change any of them | T-56 |
 | D-71 | 2026-12-25 | With a change unsent, only the 6 columns an update sends count as "Notion changed" (title, day, deadline, done, done on, notes) | Every column counts | A later pun approval must not throw away an unsent tick | T-46 |
+| D-72 | 2026-12-25 | A reminder update that never answers is not retried until the app restarts, and a just-passed new time may ring once if the app is killed before the update | A time limit on every update | Rare, no data lost, as LLD 4.4 says; looked at again if the emulator shows it | T-58 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
