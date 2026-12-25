@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- From the T-24 review: T-27 adds the title and notes length limits of LLD 1.5 (src/domain/task.ts, with a test; signatures to LLD 1.1); T-34 passes only tasksOn(tasks, now.day) to characterView and tests it with a left-over task; T-56 looks at day.ts in the two daylight-saving hours.
+- Where Call it a day is built: with 200% text in a short window the header links can be reached but are already dim.
 - Emulator, with T-30 or T-31: measure memory for a 64-megapixel interlaced PNG, lossless WebP and progressive JPEG, and look at the outlines of a 3400 px still scaled to 1000 (if jagged, halve in steps in `AndroidPictureCodec.writeWebp`). LLD 8.5 and 13.2 need D-46.
 - T-20 must also edit scripts/check.sh: remove the skip for a missing crew.json; and compile the Android vectors once.
 - T-33 (app shell): with 3-button navigation and the phone in light mode the back/home bar is light with white icons, so they cannot be seen (AppTheme is DayNight). Make the app theme always dark in our own config plugin, without a new package, and check it on the emulator.

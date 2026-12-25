@@ -233,14 +233,14 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-16
 - Context: SPEC US-23, F-6 · LLD §9.1 (`useLayout`), §9.6, §9.7 · files: src/ui/today/*, src/ui/theme/*, src/ui/hooks/useLayout.ts, src/ui/Root.tsx, src/ui/proof/* (delete), tests/ui/today/*, tests/ui/Root.test.tsx, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] The §9.6 formulas are pure functions with tests at 320, 390, 600 and 1200 wide
-  - [ ] The trial screen uses sample rows and a plain-shape stand-in built with the same layers as The Crew, in a wide, a square and a tall version
-  - [ ] The slide finishes even with one row, and scrolling back reverses it
-  - [ ] Only `transform` and `opacity` change per frame, and reduced motion keeps the character at the top
-  - [ ] The proof screen is gone
-- Result: —
+  - [x] The §9.6 formulas are pure functions with tests at 320, 390, 600 and 1200 wide
+  - [x] The trial screen uses sample rows and a plain-shape stand-in built with the same layers as The Crew, in a wide, a square and a tall version
+  - [x] The slide finishes even with one row, and scrolling back reverses it
+  - [x] Only `transform` and `opacity` change per frame, and reduced motion keeps the character at the top
+  - [x] The proof screen is gone
+- Result: ✅ scroll effect checked on the emulator (one row, three shapes, landscape, reduced motion); M1 test screen removed · approved under D-34 · 79ef129
 
 ### T-18 · Owner step: scroll effect on the phone
 - Owner: tester (records the result) · **Owner step**
