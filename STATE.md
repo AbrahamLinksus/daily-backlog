@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- LLD 9.6 needs D-47 and the pupil rule as built. ui/crew and ui/today import each other: tidy when T-34 builds the real Today.
 - From the T-30 review: T-31 wires addIncluded, keeps the exception for the M1 sound folder until the owner answers, moves the publisher from newest to soundFor (packs loaded first, also for taps with the app closed) and splits the reading part out of the characters service; T-58 does the pack art in src/services/widgetSnapshot.ts and tests soundFor; T-74 uses the exclusive queue and splits the class first. LLD needs the PackStore and PackFiles ports.
 - Owner: may the new version delete the app copy of the sound chosen on the M1 test screen? Until then the clean-up in T-30 keeps it.
 - Emulator, once T-31 or T-37 opens the date and time dialogs: greyed days before the minimum, dark look, and the date dialog in landscape (if it is cut off, lock the orientation while it is open). The screen that opens them must catch ERR_DIALOG. LLD 13.1 and CONVENTIONS need ERR_DIALOG and the dialogs package.

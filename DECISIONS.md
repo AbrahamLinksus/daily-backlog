@@ -48,6 +48,7 @@
 | D-44 | 2026-12-25 | Small design additions in M2 (under D-34, owner to confirm) | Scroll header moves by `max(0, y - max(0, helloH - V))`, so all of it can be reached in landscape; toast "Marked as not done"; from 7 days ahead a day shows its date ("Schedule for Thu 31 Dec"); "That day has passed..." for a past day | as first written | T-17, T-23 |
 | D-45 | 2026-12-25 | Eye positions of The Crew (under D-34) | The art generator writes `crew-eyes.json`, checked with the art | typed by hand | T-19, T-20 |
 | D-46 | 2026-12-25 | Picture and pack reading, additions to the LLD (under D-34, owner to confirm) | Imported pictures also carry `mirror`; the `SavedPicture` fields and `PictureRejectedError` as built; a storage failure ends an import, only a bad sound is dropped and counted | as first written | T-28, T-30 |
+| D-47 | 2026-12-25 | Pupils of The Crew (under D-34, owner to confirm) | Pupil travel is limited per eye, so a pupil never leaves its white; only the lion is affected, drawings unchanged | as in the prototype, slightly outside | T-20 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

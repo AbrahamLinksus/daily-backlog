@@ -268,12 +268,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-17, T-19
 - Context: SPEC F-6 (The Crew) · LLD §8.6, §9.6 (The Crew only) · files: assets/crew/crew.json, assets/crew/generated/*, res/drawable/crew_*, src/ui/crew/*, tests/ui/crew/*, scripts/build-crew.mjs (read, run), docs/design/prototype.html (read, `CREW` only)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] All six drawings are ported with every shape, colour and number unchanged. Nothing is redrawn
-  - [ ] `build-crew.mjs --check` passes
-  - [ ] Eyes move, blink and lean as in §9.6, and stay still with reduced motion
-- Result: —
+  - [x] All six drawings are ported with every shape, colour and number unchanged. Nothing is redrawn
+  - [x] `build-crew.mjs --check` passes
+  - [x] Eyes move, blink and lean as in §9.6, and stay still with reduced motion
+- Result: ✅ six original drawings unchanged from the prototype; eyes, blink, lean and reduced motion checked on the emulator · approved under D-34 · d3db87f
 
 ### T-21 · Contrast measuring page
 - Owner: backend-coder
