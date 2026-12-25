@@ -336,13 +336,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC F-8 step 1, §6 · LLD §3, §16 · files: src/ports/store.ts, src/adapters/sqlite/*, tests/adapters/sqlite/*
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] All tables and indexes in §3.3 exist through numbered migrations
-  - [ ] Outbox rules hold: one row per task, order kept, create then trash removes the row
-  - [ ] A busy database gives `StoreBusyError`, and a failed migration changes nothing
-  - [ ] Loading 5,000 tasks takes under 200 ms in the test on the PC
-- Result: —
+  - [x] All tables and indexes in §3.3 exist through numbered migrations
+  - [x] Outbox rules hold: one row per task, order kept, create then trash removes the row
+  - [x] A busy database gives `StoreBusyError`, and a failed migration changes nothing
+  - [x] Loading 5,000 tasks takes under 200 ms in the test on the PC
+- Result: ✅ migrations, outbox rules, 5,000 tasks load in 35 to 41 ms; review clean · approved under D-34 · b05a307
 
 ### T-27 · Task actions
 - Owner: backend-coder
