@@ -49,6 +49,10 @@ describe.each(EXAMPLE_DAYS)('warnings and lines for $name', ({ day, name, short,
       title: '2 tasks left',
       text: `Decide where they go and plan ${name}`,
     });
+    expect(eveningText(1, day)).toEqual({
+      title: '1 task left',
+      text: `Decide where it goes and plan ${name}`,
+    });
     expect(eveningText(0, day)).toEqual({ title: 'All done', text: `Plan ${name}` });
   });
 

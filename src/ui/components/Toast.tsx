@@ -1,4 +1,4 @@
-/** A short message above the tab bar, announced to screen readers. */
+/** A short message above the tab bar, or at the top over a sheet, announced to screen readers. */
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -11,6 +11,7 @@ export const TOAST_MS = 2600;
 /** The prototype's room between the toast and its tab bar. */
 const GAP = 21;
 const SLIDE = 20;
+const TOP_GAP = 8;
 
 interface Props {
   /** Null shows nothing. */
@@ -19,6 +20,8 @@ interface Props {
   id: number;
   /** Height of what the toast must stay clear of: the tab bar with its safe area. */
   above: number;
+  /** Over a sheet, whose last button is at the bottom: `above` is then the top safe area. */
+  atTop?: boolean;
   onHide: () => void;
   duration?: number;
   /** True when this toast was already on screen elsewhere: no announcement and no slide. */
@@ -60,14 +63,20 @@ function useSlideUp(still: boolean) {
   }));
 }
 
-function Shown({ message, above, onHide, duration = TOAST_MS, again = false }: ShownProps) {
+function Shown(props: ShownProps) {
+  const { message, above, atTop = false, onHide, duration = TOAST_MS, again = false } = props;
   const slide = useSlideUp(again);
   useTimeout(onHide, duration);
   useEffect(() => {
     if (!again) AccessibilityInfo.announceForAccessibility(message);
   }, [message, again]);
   return (
-    <View pointerEvents="box-none" style={[styles.place, { bottom: above + GAP }]} testID="toast">
+    <View
+      // At the top it can lie over the sheet's Close, which keeps working.
+      pointerEvents={atTop ? 'none' : 'box-none'}
+      style={[styles.place, atTop ? { top: above + TOP_GAP } : { bottom: above + GAP }]}
+      testID="toast"
+    >
       <Animated.View style={[styles.box, slide]}>
         <Text style={styles.message}>{message}</Text>
       </Animated.View>

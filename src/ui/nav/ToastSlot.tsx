@@ -7,15 +7,15 @@ import { useEffect, useState } from 'react';
 import { Toast } from '../components/Toast';
 import type { ToastState } from './useToastState';
 
-type Props = { toast: ToastState; above: number };
+type Props = { toast: ToastState; above: number; atTop?: boolean };
 
-function Slot({ toast, above }: Props) {
+function Slot({ toast, ...place }: Props) {
   const { message, id, drawn, markDrawn, hide } = toast;
   const [again] = useState(drawn === id);
   useEffect(() => markDrawn(id), [id, markDrawn]);
-  return <Toast above={above} again={again} id={id} message={message} onHide={hide} />;
+  return <Toast {...place} again={again} id={id} message={message} onHide={hide} />;
 }
 
-export function ToastSlot({ toast, above }: Props) {
-  return toast.message === null ? null : <Slot above={above} key={toast.id} toast={toast} />;
+export function ToastSlot(props: Props) {
+  return props.toast.message === null ? null : <Slot key={props.toast.id} {...props} />;
 }

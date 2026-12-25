@@ -92,10 +92,13 @@ export function morningText(count: number, first: string | undefined, due: numbe
 }
 
 export function eveningText(open: number, nextDay: Day) {
-  const plan = `plan ${dayName(nextDay)}`;
+  const where = open === 1 ? 'where it goes' : 'where they go';
   return open === 0
     ? { title: 'All done', text: `Plan ${dayName(nextDay)}` }
-    : { title: `${open} ${tasksWord(open)} left`, text: `Decide where they go and ${plan}` };
+    : {
+        title: `${open} ${tasksWord(open)} left`,
+        text: `Decide ${where} and plan ${dayName(nextDay)}`,
+      };
 }
 
 /** Saved on the phone, but the publish was not accepted. It is repeated on return to the app. */

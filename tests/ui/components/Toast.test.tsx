@@ -64,6 +64,18 @@ describe('Toast', () => {
   });
 });
 
+describe('Toast over a sheet', () => {
+  it('Toast stands at the top, is announced and lets taps through to what is under it', async () => {
+    await render(<Toast id={1} message="Saved" above={24} atTop onHide={hide} />);
+
+    const { top, bottom } = styleOf('toast');
+
+    expect([top, bottom]).toEqual([32, undefined]);
+    expect(screen.getByTestId('toast').props.pointerEvents).toBe('none');
+    expect(announce).toHaveBeenCalledWith('Saved');
+  });
+});
+
 describe('Toast when the phone asks for more time', () => {
   it('Toast stays as long as the phone asks', async () => {
     recommended = () => 10_000;

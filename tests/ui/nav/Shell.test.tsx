@@ -132,7 +132,7 @@ describe('Shell sheets', () => {
     expect(focus).toHaveBeenCalledWith(expect.anything(), 'focus');
   });
 
-  it('Shell draws the toast above the keyboard room, inside it', async () => {
+  it('Shell draws the toast over a sheet at the top, clear of its bottom button', async () => {
     await start();
     await press('add-task');
 
@@ -140,6 +140,8 @@ describe('Shell sheets', () => {
 
     const room = screen.getByTestId('sheet-room', hidden);
     expect(room.queryAll((node) => node.props.testID === 'toast')).toHaveLength(1);
+    expect(styleOf('toast').top).toBeGreaterThan(0);
+    expect(styleOf('toast').bottom).toBeUndefined();
   });
 });
 

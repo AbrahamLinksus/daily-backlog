@@ -2,6 +2,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen, within } from '@testing-library/react-native';
 
+import type { Tab } from '../../../src/ui/nav/navReducer';
 import { TabBar } from '../../../src/ui/nav/TabBar';
 import { styleOf } from '../components/support';
 
@@ -18,7 +19,7 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   default: () => mockWindow,
 }));
 
-async function show(width: number, fontScale: number) {
+async function show(width: number, fontScale: number, tab: Tab = 'today') {
   mockWindow = { width, height: 640, scale: 2, fontScale };
   await render(
     <TabBar
@@ -27,7 +28,7 @@ async function show(width: number, fontScale: number) {
       onTab={jest.fn()}
       safeBottom={48}
       side={20}
-      tab="today"
+      tab={tab}
     />,
   );
   return screen.getAllByTestId('tab-row');
@@ -64,4 +65,21 @@ describe('TabBar', () => {
       undefined,
     ]);
   });
+});
+
+describe('TabBar when the tab changes', () => {
+  // Android drops and remakes a view that loses its colour, and could then crash (T-90).
+  it.each<Tab>(['today', 'backlog', 'week'])(
+    'TabBar on %s keeps the line under every tab a view of its own',
+    async (tab) => {
+      await show(390, 1, tab);
+
+      const kept = (['today', 'backlog', 'week'] as const).map((name) => {
+        const line = screen.getByTestId(`tab-${name}-face`).children.at(-1);
+        return typeof line === 'object' && line.props.collapsable;
+      });
+
+      expect(kept).toEqual([false, false, false]);
+    },
+  );
 });

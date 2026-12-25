@@ -95,7 +95,7 @@ export function SheetHost({ state, dispatch, toast }: Props) {
     >
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Backdrop onPress={leave} shown={`${top?.key} ${asking}`} />
-        {/* The keyboard makes room by padding, which a toast placed from the bottom ignores. */}
+        {/* The keyboard makes room by padding, which the sheets keep to. */}
         <View pointerEvents="box-none" style={styles.fill} testID="sheet-room">
           <View pointerEvents="box-none" style={[styles.place, { paddingTop: insets.top }]}>
             {state.sheets.map((entry) => (
@@ -112,7 +112,7 @@ export function SheetHost({ state, dispatch, toast }: Props) {
               <DiscardQuestion onDiscard={() => dispatch({ type: 'discard' })} onKeep={leave} />
             ) : null}
           </View>
-          <ToastSlot above={insets.bottom} toast={toast} />
+          <ToastSlot above={insets.top} atTop toast={toast} />
         </View>
       </KeyboardAvoidingView>
     </Modal>

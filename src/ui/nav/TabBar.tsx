@@ -41,7 +41,12 @@ export function TabBar({ tab, onTab, onAdd, side, safeBottom, onLayout }: Props)
       testID={`tab-${name}`}
     >
       <Text style={[styles.text, name === tab && styles.on]}>{commonText[name]}</Text>
-      <View style={[styles.underline, name === tab && styles.underlineOn]} />
+      {/*
+        Without colour, Android would drop this view and make it anew when its tab is chosen. When
+        the tab changes in the first frame, as with a link, React Native 0.88 then loses track of it
+        and crashes at the next tap.
+      */}
+      <View collapsable={false} style={[styles.underline, name === tab && styles.underlineOn]} />
     </Press>
   );
   return (
