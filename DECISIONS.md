@@ -64,6 +64,11 @@
 | D-60 | 2026-12-25 | Snoozed reminder after "Call it a day" | does not ring | rings anyway | T-58 |
 | D-61 | 2026-12-25 | Tapping a reminder for a task already done or deleted | short message: "Already done" or "This task is gone" | open Today without a message | T-58 |
 | D-62 | 2026-12-25 | A change is saved but its reminder is not updated | short message in the app and an automatic retry | stay silent | T-58 |
+| D-63 | 2026-12-25 | Due words in Today's list | due within 2 days and overdue stay orange, on a solid patch; the rest is white (adds to D-53) | all white | T-34 |
+| D-64 | 2026-12-25 | "Remind me in 1h" tapped after "Call it a day" | stays quiet and says "Saved. Reminders are off for today." | rings anyway | T-56 |
+| D-65 | 2026-12-25 | Words when a change is saved but the reminders are not updated | "Saved, but your reminders aren't up to date. Trying again.", a small line above the tabs that stays until they are; the owner sees a drawing first | a message that goes after some seconds | T-56, T-89 |
+| D-66 | 2026-12-25 | Words of the test reminder | "Test reminder", "This is how your reminders will look and sound." | - | T-56 |
+| D-67 | 2026-12-25 | Look document (docs/DESIGN.md) | three edits so it matches D-53, D-54 and D-63, made by the orchestrator with the owner's yes | leave it | M4-docs |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
