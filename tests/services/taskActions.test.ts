@@ -271,3 +271,17 @@ it('snooze on a day called off promises no time, and keepGoing brings it back', 
   await s.sync.reached(3);
   expect(snoozes()).toHaveLength(1);
 });
+
+it.each([
+  ['on an ordinary day', false],
+  ['on a day called off too', true],
+])('snooze with reminders off %s saves and says they are off', async (_name, off) => {
+  const s = await seeded();
+  await s.store.mutate((tx) => tx.setSetting('remindersOn', false));
+  if (off) await s.actions.callItADay();
+
+  const outcome = await s.actions.snooze(TASK_ID);
+
+  expect(outcome.message).toBe('Saved. Reminders are off.');
+  expect(await s.saved()).toMatchObject({ snoozedUntil: 3_601_000 });
+});

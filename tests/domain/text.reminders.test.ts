@@ -15,6 +15,9 @@ it('the decided words read exactly as decided (D-61, D-64, D-65, D-66)', () => {
     alreadyDone: 'Already done',
     taskGone: 'This task is gone',
     snoozedWhileOff: 'Saved. Reminders are off for today.',
+    snoozedRemindersOff: 'Saved. Reminders are off.',
+    calledItADayRemindersOff: 'Done for today. Reminders are off.',
+    keptGoingRemindersOff: "You're back on. Reminders are off.",
     notUpToDate: "Saved, but your reminders aren't up to date. Trying again.",
   });
   expect(testReminderText).toEqual({

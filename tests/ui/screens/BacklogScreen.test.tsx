@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
-import { dayOf } from '../../../src/domain/dates';
+import { dayOf, wallClock } from '../../../src/domain/dates';
 import { rowWords } from '../../../src/ui/screens/backlog/rowWords';
 import { LEAVING_MS } from '../../../src/ui/screens/backlog/useBacklogList';
 import { durations } from '../../../src/ui/theme/motion';
@@ -238,5 +238,29 @@ describe('rowWords', () => {
     const words = rowWords(task(1, { snoozedUntil: AT - 1 }), { ...now, ms: AT });
 
     expect(words.reminder).toBeNull();
+  });
+
+  it.each([
+    ['set on', AT + 60_000],
+    ['set before and ringing on', AT + 1],
+  ])('rowWords of a reminder %s the day called off shows none', (_, snoozedUntil) => {
+    const now = new FakeServices().clock.value;
+    const off = wallClock(snoozedUntil).day;
+
+    const words = rowWords(task(1, { snoozedUntil }), { ...now, ms: AT }, off);
+
+    expect(words.reminder).toBeNull();
+  });
+
+  it('rowWords of a reminder after another day was called off shows it', () => {
+    const now = new FakeServices().clock.value;
+
+    const words = rowWords(
+      task(1, { snoozedUntil: AT + 1 }),
+      { ...now, ms: AT },
+      dayOf(2020, 1, 1),
+    );
+
+    expect(words.reminder).not.toBeNull();
   });
 });

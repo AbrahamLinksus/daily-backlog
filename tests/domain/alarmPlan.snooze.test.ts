@@ -1,7 +1,13 @@
 /** Snoozes and "Call it a day" (D-60), links (D-61) and the test reminder, in the test zone. */
 import { describe, expect, it } from '@jest/globals';
 
-import { buildAlarmPlan, SNOOZE_MS, taskLink, testAlarm } from '../../src/domain/alarmPlan';
+import {
+  buildAlarmPlan,
+  calledOff,
+  SNOOZE_MS,
+  taskLink,
+  testAlarm,
+} from '../../src/domain/alarmPlan';
 import { addDays, clockOf, dayOf, epochOf, type Day, type Now } from '../../src/domain/dates';
 import type { Settings } from '../../src/domain/settings';
 import type { Task } from '../../src/domain/task';
@@ -99,4 +105,8 @@ it('testAlarm arrives 10 seconds later, names no task and has the default button
     buttons: { done: 'Done and dusted', snooze: 'Snooze for 1h', tomorrow: 'Move to tomorrow' },
     taskTime: null,
   });
+});
+
+it('calledOff with no day called off keeps every snooze', () => {
+  expect(calledOff(at(dayOf(2026, 12, 24), 14, 0).ms, null)).toBe(false);
 });

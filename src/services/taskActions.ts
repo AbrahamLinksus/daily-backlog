@@ -151,13 +151,16 @@ export class TaskActions {
   }
 
   /**
-   * Day and time stay. A done task has nothing to be reminded of. On a day called off the snooze
-   * is saved, and no time is promised: the plan leaves it out (D-64).
+   * Day and time stay. A done task has nothing to be reminded of. With reminders off, or on a day
+   * called off (D-64), the snooze is saved and no time is promised: the plan leaves it out.
    */
   snooze(id: string): Promise<Outcome> {
     return this.onTask(id, async (t, tx, now) => {
       if (t.done) return { task: t, message: toastText.saved };
       const task = await this.save(tx, t, { snoozedUntil: now.ms + SNOOZE_MS }, now.ms);
+      if (!(await tx.getSetting('remindersOn'))) {
+        return { task, message: reminderMessageText.snoozedRemindersOff };
+      }
       if ((await tx.getSetting('gaveUpOn')) === now.day) {
         return { task, message: reminderMessageText.snoozedWhileOff };
       }
@@ -182,15 +185,28 @@ export class TaskActions {
       await tx.setSetting('gaveUpOn', now.day);
       return { task: null, message: toastText.calledItADay };
     };
-    return this.run(work, { quietPast: true });
+    const saved = this.run(work, { quietPast: true });
+    return this.unlessOff(saved, reminderMessageText.calledItADayRemindersOff);
   }
 
   /** An earlier day's flag has ended by itself and stays, or its reminders would ring now. */
   keepGoing(): Promise<Outcome> {
-    return this.run(async (tx, now) => {
+    const saved = this.run(async (tx, now) => {
       if ((await tx.getSetting('gaveUpOn')) === now.day) await tx.setSetting('gaveUpOn', null);
       return { task: null, message: toastText.keptGoing };
     });
+    return this.unlessOff(saved, reminderMessageText.keptGoingRemindersOff);
+  }
+
+  /**
+   * `offText` while the Reminders switch is off: the usual words would promise reminders. Read after
+   * the save, so that a switch that cannot be read does not undo it; the usual words then stand.
+   */
+  private async unlessOff(saved: Promise<Outcome>, offText: string): Promise<Outcome> {
+    const outcome = await saved;
+    if (outcome === NOT_SAVED) return outcome;
+    const on = await this.d.store.setting('remindersOn').catch(() => true);
+    return on ? outcome : { ...outcome, message: offText };
   }
 
   /** The later of the last change and the tap, by the clock as it is now. */

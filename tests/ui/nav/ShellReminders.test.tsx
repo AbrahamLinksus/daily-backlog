@@ -118,6 +118,23 @@ describe('Shell after a tapped reminder', () => {
 });
 
 describe('Shell after a second tap', () => {
+  it('Shell answers only for the later of two different reminders tapped in a row', async () => {
+    let answerFirst: (state: 'gone') => void = () => undefined;
+    services.reminders.taskState = (id) =>
+      id === 'abc'
+        ? new Promise((resolve) => (answerFirst = resolve))
+        : Promise.resolve('done' as const);
+    await start();
+    await phone.open(TAP);
+    await phone.open('dailybacklog://today?task=def');
+
+    await act(async () => answerFirst('gone'));
+
+    expect(screen.getByText(alreadyDone)).toBeTruthy();
+    expect(screen.queryByText(taskGone)).toBeNull();
+    expect(said(taskGone)).toBe(0);
+  });
+
   it('Shell says it again for a second tap on the same reminder', async () => {
     services.reminders.taskState = async () => 'done';
     await start();

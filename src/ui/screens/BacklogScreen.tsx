@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Task } from '../../domain/task';
 import { useLayout } from '../hooks/useLayout';
 import { useNow } from '../hooks/useNow';
+import { useSetting } from '../hooks/useSetting';
 import { BacklogHeader } from './backlog/BacklogHeader';
 import { BacklogRow } from './backlog/BacklogRow';
 import { EmptyBacklog } from './backlog/EmptyBacklog';
@@ -21,6 +22,9 @@ export function BacklogScreen() {
   const { wide, gutter } = useLayout();
   const insets = useSafeAreaInsets();
   const now = useNow();
+  const gaveUpOn = useSetting('gaveUpOn');
+  // No time is shown until both are read, so that none is promised and then taken back.
+  const remindersOn = (useSetting('remindersOn') ?? false) && gaveUpOn !== undefined;
   const { rows, leaving, fresh, count } = useBacklogList();
   const actions = useRowActions(rows, leaving);
   const entering = useEnter(wide);
@@ -29,7 +33,7 @@ export function BacklogScreen() {
   const renderRow: ListRenderItem<Task> = useCallback(
     ({ item, index }) => (
       <BacklogRow
-        {...rowWords(item, now)}
+        {...rowWords(item, now, gaveUpOn ?? null, remindersOn)}
         actions={actions}
         done={leaving.has(item.id)}
         first={index === 0}
@@ -38,7 +42,7 @@ export function BacklogScreen() {
         last={index === lastIndex}
       />
     ),
-    [now, actions, leaving, fresh, gutter, lastIndex],
+    [now, gaveUpOn, remindersOn, actions, leaving, fresh, gutter, lastIndex],
   );
 
   return (

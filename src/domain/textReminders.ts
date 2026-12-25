@@ -11,6 +11,11 @@ export const reminderMessageText = {
   taskGone: 'This task is gone',
   /** "Remind me in 1h" on a day already called off. */
   snoozedWhileOff: 'Saved. Reminders are off for today.',
+  /** "Remind me in 1h" while the Reminders switch is off; said also on a day called off. */
+  snoozedRemindersOff: 'Saved. Reminders are off.',
+  /** "Call it a day" and "Keep going after all" while the Reminders switch is off. */
+  calledItADayRemindersOff: 'Done for today. Reminders are off.',
+  keptGoingRemindersOff: "You're back on. Reminders are off.",
   notUpToDate: "Saved, but your reminders aren't up to date. Trying again.",
 };
 

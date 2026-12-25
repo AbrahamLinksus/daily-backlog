@@ -121,7 +121,7 @@ function ownReminder(t: Task, now: Now, gaveUpOn: Day | null): Timed[] {
  * No snooze set on the day called off rings, and none rings on that day (D-60). The phone's zone is
  * asked for each moment, so a night with a clock change counts right.
  */
-function calledOff(snoozedUntil: number, gaveUpOn: Day | null): boolean {
+export function calledOff(snoozedUntil: number, gaveUpOn: Day | null): boolean {
   if (gaveUpOn === null) return false;
   return [snoozedUntil - SNOOZE_MS, snoozedUntil].some((ms) => wallClock(ms).day === gaveUpOn);
 }
