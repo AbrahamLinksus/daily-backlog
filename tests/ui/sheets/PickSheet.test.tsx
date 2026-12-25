@@ -25,7 +25,7 @@ const TODAY = dayOf(2026, 12, 24);
 
 const others = () => [1, 2, 3, 4, 5].map((n) => task(n, { day: FRIDAY }));
 
-async function open(picked: Partial<Task> = {}, rest: Task[] = []) {
+async function open(picked: Partial<Task> = {}, rest: Task[] = [], inReview = false) {
   const services = new FakeServices();
   services.store.tasks = [task(9, picked), ...rest];
   const schedule = jest.fn<FakeServices['actions']['schedule']>(async () => ({
@@ -42,7 +42,7 @@ async function open(picked: Partial<Task> = {}, rest: Task[] = []) {
       <ToastContext.Provider value={toast}>
         <NavContext.Provider value={nav}>
           <SheetUnsaved.Provider value={unsaved}>
-            <PickSheet sheet={{ k: 'pick', id: taskId(9) }} />
+            <PickSheet sheet={{ k: 'pick', id: taskId(9), inReview }} />
           </SheetUnsaved.Provider>
         </NavContext.Provider>
       </ToastContext.Provider>
@@ -129,6 +129,20 @@ describe('PickSheet for a task with a day', () => {
 
     expect(screen.getByText('Friday 8 Jan')).toBeTruthy();
     expect(screen.getByTestId('day-later')).toBeSelected();
+  });
+});
+
+describe('PickSheet from the review', () => {
+  it('PickSheet starts with no day, and keeps the time for the day chosen', async () => {
+    const { schedule, unsaved } = await open({ day: TODAY, time: clockOf(18, 0) }, [], true);
+
+    expect(screen.getByTestId('pick-submit')).toBeDisabled();
+    expect(unsaved).not.toHaveBeenCalled();
+    await press(`day-${FRIDAY}`);
+    expect(screen.getByText('6:00 PM')).toBeTruthy();
+    await press('pick-submit');
+
+    expect(schedule).toHaveBeenCalledWith(taskId(9), FRIDAY, clockOf(18, 0));
   });
 });
 

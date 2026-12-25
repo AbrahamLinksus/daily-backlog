@@ -42,9 +42,9 @@ function Submit({ task, day, onPress }: SubmitProps) {
   );
 }
 
-function PickForm({ task }: { task: Task }) {
+function PickForm({ task, inReview }: { task: Task; inReview: boolean }) {
   const today = useNow().day;
-  const form = usePickForm(task);
+  const form = usePickForm(task, inReview);
   const { choice } = form;
   const fullDay = choice.fullDay(form.others);
   return (
@@ -66,5 +66,9 @@ function PickForm({ task }: { task: Task }) {
 export function PickSheet({ sheet }: { sheet: Extract<Sheet, { k: 'pick' }> }) {
   const task = useTasks().find((t) => t.id === sheet.id);
   // The shell closes a sheet whose task is gone.
-  return task ? <PickForm task={task} /> : <SheetFrame title={commonText.pickDay} />;
+  return task ? (
+    <PickForm inReview={sheet.inReview ?? false} task={task} />
+  ) : (
+    <SheetFrame title={commonText.pickDay} />
+  );
 }

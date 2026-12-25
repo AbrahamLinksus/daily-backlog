@@ -11,18 +11,22 @@ import { useSaving } from '../useSaving';
 import { useUnsaved } from '../useUnsaved';
 import { useWhen, type When } from './useWhen';
 
-/** The task's own day and time. A day that has passed is not offered again. */
-function startFrom(task: Task, today: Day): When {
+/**
+ * The task's own day and time. A day that has passed is not offered again. The review asks where
+ * the task goes, so it starts with no day (prototype); the time is kept, and shows with a day.
+ */
+function startFrom(task: Task, today: Day, inReview: boolean): When {
+  if (inReview) return { day: null, time: task.time, later: false };
   const day = task.day !== null && task.day >= today ? task.day : null;
   return { day, time: task.time, later: day !== null && day > addDays(today, 6) };
 }
 
-export function usePickForm(task: Task) {
+export function usePickForm(task: Task, inReview = false) {
   const { actions, clock } = useServices();
   const run = useAction();
   const nav = useNav();
   const tasks = useTasks();
-  const [start] = useState(() => startFrom(task, clock.now().day));
+  const [start] = useState(() => startFrom(task, clock.now().day, inReview));
   const choice = useWhen(start);
   useUnsaved(choice.day !== start.day || choice.time !== start.time);
   const [saving, setSaving] = useState(false);
