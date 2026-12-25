@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { dayOf } from '../../../src/domain/dates';
-import { linkAction } from '../../../src/ui/nav/links';
+import { linkAction, linkedTaskId } from '../../../src/ui/nav/links';
 
 const TODAY = dayOf(2026, 12, 24);
 const review = (upTo: string) => ({ type: 'open', sheet: { k: 'review', upTo } });
@@ -11,6 +11,7 @@ describe('linkAction', () => {
     ['dailybacklog://today', { type: 'linkTab', tab: 'today' }],
     ['dailybacklog://backlog', { type: 'linkTab', tab: 'backlog' }],
     ['dailybacklog://backlog/', { type: 'linkTab', tab: 'backlog' }],
+    ['dailybacklog://today?task=abc', { type: 'linkTab', tab: 'today' }],
     ['dailybacklog://setup', { type: 'open', sheet: { k: 'connect' } }],
     ['dailybacklog://review?day=2026-12-23', review('2026-12-23')],
     ['dailybacklog://review?day=2026-12-24', review('2026-12-24')],
@@ -28,4 +29,17 @@ describe('linkAction', () => {
       expect(linkAction(url, TODAY)).toBeNull();
     },
   );
+});
+
+describe('linkedTaskId', () => {
+  it.each([
+    ['dailybacklog://today?task=abc', 'abc'],
+    ['dailybacklog://today?task=a%20b', 'a b'],
+    ['dailybacklog://today', null],
+    ['dailybacklog://today?task=', null],
+    ['dailybacklog://today?task=%E0%A4%A', null],
+    ['dailybacklog://backlog?task=abc', null],
+  ])('linkedTaskId for %s is %s', (url, id) => {
+    expect(linkedTaskId(url)).toBe(id);
+  });
 });

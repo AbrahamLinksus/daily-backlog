@@ -84,7 +84,26 @@ export class FakeClock {
 
 const done = async () => ({ task: null, message: 'Saved' });
 
+/** Up to date until a test says otherwise. */
+export class FakePublisher {
+  behind = false;
+  readonly listeners = new Set<() => void>();
+
+  upToDate = () => !this.behind;
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  set(behind: boolean) {
+    this.behind = behind;
+    this.listeners.forEach((listener) => listener());
+  }
+}
+
 export class FakeServices implements Services {
+  publisher = new FakePublisher();
   store = new FakeStore();
   clock = new FakeClock();
   reminders: Services['reminders'] = {
@@ -95,6 +114,11 @@ export class FakeServices implements Services {
       batteryUnrestricted: true,
     }),
     open: async () => undefined,
+    sendTest: async () => undefined,
+    setTime: done,
+    setRemindersOn: done,
+    setCharacterSoundsOn: done,
+    taskState: async () => 'open',
   };
   actions: Services['actions'] = {
     add: done,

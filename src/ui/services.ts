@@ -5,11 +5,23 @@ import type { Clock24, Day, Now } from '../domain/dates';
 import type { Settings } from '../domain/settings';
 import type { Task } from '../domain/task';
 import type { Characters } from '../services/characters';
+import type { Publisher } from '../services/publisher';
 import type { ReminderSetup } from '../services/reminders';
 import type { TaskActions } from '../services/taskActions';
 
 export interface Services {
-  reminders: Pick<ReminderSetup, 'status' | 'open'>;
+  reminders: Pick<
+    ReminderSetup,
+    | 'status'
+    | 'open'
+    | 'sendTest'
+    | 'setTime'
+    | 'setRemindersOn'
+    | 'setCharacterSoundsOn'
+    | 'taskState'
+  >;
+  /** Whether the phone's reminders are behind what is saved. Read through `useRemindersBehind`. */
+  publisher: Pick<Publisher, 'upToDate' | 'subscribe'>;
   actions: Pick<
     TaskActions,
     | 'add'
