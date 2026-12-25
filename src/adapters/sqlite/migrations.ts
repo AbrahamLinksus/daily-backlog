@@ -1,7 +1,7 @@
-/** Numbered by `PRAGMA user_version`. Only the tables in use so far (LLD §3.3, §15). */
+/** Numbered by `PRAGMA user_version` (LLD §3.3). A released step is never changed. */
 import type { SqlDriver } from '../../ports/sql';
 
-const MIGRATIONS: readonly (readonly string[])[] = [
+export const MIGRATIONS: readonly (readonly string[])[] = [
   [
     `CREATE TABLE tasks (
       id TEXT PRIMARY KEY,
@@ -29,6 +29,51 @@ const MIGRATIONS: readonly (readonly string[])[] = [
     'CREATE TABLE settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)',
     'CREATE TABLE meta (key TEXT PRIMARY KEY, value INTEGER NOT NULL)',
     "INSERT INTO meta (key, value) VALUES ('store_seq', 0)",
+  ],
+  [
+    'ALTER TABLE tasks ADD COLUMN local_rev INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE tasks ADD COLUMN base_json TEXT',
+    'ALTER TABLE tasks ADD COLUMN remote_edited_at TEXT',
+    'ALTER TABLE tasks ADD COLUMN missing_since INTEGER',
+    // No foreign key to tasks: a trashed task's change outlives its row.
+    `CREATE TABLE outbox (
+      seq INTEGER PRIMARY KEY,
+      task_id TEXT NOT NULL UNIQUE,
+      page_id TEXT,
+      op TEXT NOT NULL,
+      rev INTEGER NOT NULL,
+      full INTEGER NOT NULL,
+      changed_at INTEGER NOT NULL,
+      state TEXT NOT NULL,
+      sent_at INTEGER,
+      attempts INTEGER NOT NULL,
+      next_try_at INTEGER,
+      error TEXT
+    )`,
+    'CREATE INDEX outbox_state_next_try_at_seq ON outbox (state, next_try_at, seq)',
+    'CREATE TABLE packs (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, origin TEXT NOT NULL)',
+    `CREATE TABLE pack_pictures (
+      pack_id TEXT NOT NULL REFERENCES packs (id) ON DELETE CASCADE,
+      state TEXT NOT NULL,
+      file TEXT NOT NULL,
+      still_file TEXT,
+      mirror INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      animated INTEGER NOT NULL,
+      UNIQUE (pack_id, state)
+    )`,
+    `CREATE TABLE pack_sounds (
+      pack_id TEXT NOT NULL REFERENCES packs (id) ON DELETE CASCADE,
+      state TEXT NOT NULL,
+      file TEXT NOT NULL,
+      hash TEXT NOT NULL,
+      type TEXT NOT NULL,
+      bytes INTEGER NOT NULL,
+      duration_ms INTEGER NOT NULL,
+      UNIQUE (pack_id, state)
+    )`,
+    'CREATE TABLE included_seen (asset_name TEXT PRIMARY KEY)',
   ],
 ];
 

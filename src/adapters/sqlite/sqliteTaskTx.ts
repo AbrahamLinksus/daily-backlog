@@ -1,9 +1,11 @@
 import type { Settings } from '../../domain/settings';
 import type { ClockPort } from '../../ports/clock';
 import type { SqlTx } from '../../ports/sql';
-import type { StoredTask, TaskTx } from '../../ports/store';
+import type { OutboxOp, StoredTask, TaskTx } from '../../ports/store';
+import type { Row } from './rowFields';
 import { decodeSetting } from './settingsCodec';
-import { toTask, upsertTask, type Row } from './taskRow';
+import { SqliteOutboxTx } from './sqliteOutboxTx';
+import { toTask, upsertTask } from './taskRow';
 
 export async function readSetting<K extends keyof Settings>(
   from: Pick<SqlTx, 'read'>,
@@ -18,10 +20,14 @@ export async function readSetting<K extends keyof Settings>(
 
 /** The store's operations inside one transaction. */
 export class SqliteTaskTx implements TaskTx {
+  readonly outbox: SqliteOutboxTx;
+
   constructor(
     private readonly tx: SqlTx,
     private readonly clock: ClockPort,
-  ) {}
+  ) {
+    this.outbox = new SqliteOutboxTx(tx);
+  }
 
   async get(id: string): Promise<StoredTask | null> {
     const [row] = await this.tx.read<Row>('SELECT * FROM tasks WHERE id = ?', [id]);
@@ -39,6 +45,10 @@ export class SqliteTaskTx implements TaskTx {
 
   async remove(id: string): Promise<void> {
     await this.tx.run('DELETE FROM tasks WHERE id = ?', [id]);
+  }
+
+  enqueue(taskId: string, op: OutboxOp, at: number, full = false): Promise<void> {
+    return this.outbox.enqueue({ taskId, op, at, full });
   }
 
   async markActionApplied(actionId: string): Promise<boolean> {

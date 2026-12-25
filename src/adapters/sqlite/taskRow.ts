@@ -1,34 +1,9 @@
 /** Between a `tasks` row and a task. Rows are checked before they get a domain type. */
 import { parseClock24, parseDay } from '../../domain/dates';
-import { StoreDataError } from '../../domain/errors';
 import type { Source } from '../../domain/task';
 import type { SqlValue } from '../../ports/sql';
 import type { StoredTask } from '../../ports/store';
-
-export type Row = Record<string, unknown>;
-
-const bad = (column: string): never => {
-  throw new StoreDataError(`Unexpected value in column ${column}.`);
-};
-
-function text(row: Row, column: string): string {
-  const value = row[column];
-  return typeof value === 'string' ? value : bad(column);
-}
-
-function int(row: Row, column: string): number {
-  const value = row[column];
-  return typeof value === 'number' ? value : bad(column);
-}
-
-function optional<T>(row: Row, column: string, read: (row: Row, column: string) => T): T | null {
-  return row[column] === null ? null : read(row, column);
-}
-
-const parsed =
-  <T>(parse: (value: string) => T | null) =>
-  (row: Row, column: string): T =>
-    parse(text(row, column)) ?? bad(column);
+import { int, optional, parsed, text, type Row } from './rowFields';
 
 const day = parsed(parseDay);
 const clock = parsed(parseClock24);

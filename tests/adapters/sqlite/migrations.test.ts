@@ -26,7 +26,7 @@ describe.each(DRIVERS)('migrate on %s', (_name, open) => {
     await migrate(driver);
 
     expect([await version(driver), await store.all(), await store.storeSeq()]).toEqual([
-      1,
+      2,
       [task()],
       1,
     ]);
@@ -37,7 +37,17 @@ describe.each(DRIVERS)('migrate on %s', (_name, open) => {
 
     const driver = await box().driver();
 
-    expect(await tables(driver)).toEqual(['applied_actions', 'meta', 'settings', 'tasks']);
+    expect(await tables(driver)).toEqual([
+      'applied_actions',
+      'included_seen',
+      'meta',
+      'outbox',
+      'pack_pictures',
+      'pack_sounds',
+      'packs',
+      'settings',
+      'tasks',
+    ]);
     expect(await stores[1].storeSeq()).toBe(0);
   });
 });

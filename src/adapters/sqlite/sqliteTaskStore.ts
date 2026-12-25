@@ -5,7 +5,8 @@ import type { SqlDriver } from '../../ports/sql';
 import type { TaskStore, TaskTx } from '../../ports/store';
 import { migrate } from './migrations';
 import { readSetting, SqliteTaskTx } from './sqliteTaskTx';
-import { toTask, type Row } from './taskRow';
+import type { Row } from './rowFields';
+import { toTask } from './taskRow';
 
 export class SqliteTaskStore implements TaskStore {
   private readonly listeners = new Set<() => void>();
