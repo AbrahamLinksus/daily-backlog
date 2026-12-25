@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-33, for later: after Android ends the app in the background, a return from Recents may replay the old start link (harmless, back undoes it): note it in T-41, clear the intent natively in T-57. T-35 and T-36 call useNow once per screen. Fields: TextField and DeadlineField outlines use colors.control (T-22).
 - D-57: before M4 starts, the planner updates the "Depends on" lines of T-56 to T-62 (T-55 is no longer needed) and lists what in M4 touches sync (background job, evening sync) and so waits for M3. The three open questions for the owner (snooze after Call it a day, task already done or gone, saved but reminders not updated) must be answered before T-58.
 - T-34, from the T-22 review: Review link white and underlined, day pills orange on a solid card fill (show the owner a picture), left-over block and errors white; keep the today-screen testID. Documents to update for D-53 and D-54: SPEC 129 and 204, DESIGN 15, 28, 55, LLD 903, 905, 907.
 - T-40, for later: LLD 11.2 and CONVENTIONS 2 need the speed test; the M4 backup task must keep the speed test app out of the real backup folder; T-41 removes only app.dailybacklog.speedtest.

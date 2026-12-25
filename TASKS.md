@@ -418,13 +418,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-31, T-32
 - Context: SPEC §7 · LLD §0.5 (Links), §9.1, §9.2 · files: App.tsx, src/ui/Root.tsx, src/ui/nav/*, src/ui/hooks/{useTasks,useNow}.ts, src/ui/screens/*, src/ui/sheets/*, tests/ui/nav/*, tests/ui/fakes/*, tests/ui/Root.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Three tabs work, and every screen and sheet in §9.1 has its own placeholder file, so later tasks edit only their own
-  - [ ] Android back closes the top sheet, then goes to Today, then leaves the app
-  - [ ] The links in §0.5 open the right place
-  - [ ] A change in the store shows on screen without a reload, and the day changes at midnight
-- Result: —
+  - [x] Three tabs work, and every screen and sheet in §9.1 has its own placeholder file, so later tasks edit only their own
+  - [x] Android back closes the top sheet, then goes to Today, then leaves the app
+  - [x] The links in §0.5 open the right place
+  - [x] A change in the store shows on screen without a reload, and the day changes at midnight
+- Result: ✅ tabs, sheets, links, back button and live data; on the emulator: midnight, zone change on return to the app, same link twice, 200% text also at 320 dp, no crashes · approved under D-34 · 8a9e19f
 
 ### T-34 · Today
 - Owner: frontend-coder
