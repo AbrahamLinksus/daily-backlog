@@ -215,6 +215,10 @@ export const taskText = {
   heading: 'Task',
   titleField: 'Title',
   notesField: 'Notes',
+  shortenNotes: 'Shorten the notes to save.',
+  /** Under Notes, when changed notes are over the limit. */
+  notesTooLong: (length: number, max: number) =>
+    `${scheduleText.titleCounter(length, max)}. ${taskText.shortenNotes}`,
   noDay: 'No day yet',
   changeDay: 'Change',
   save: 'Save',
