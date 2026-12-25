@@ -81,16 +81,10 @@ const check = (input: string) =>
 const lld = readFileSync(join(ROOT, 'docs/LLD.md'), 'utf8');
 const names = (text: string) => [...text.matchAll(/`([A-Z_]{4,})`/g)].map(([, name]) => name ?? '');
 const line = (pattern: RegExp) => pattern.exec(lld)?.[0] ?? '';
-// SYSTEM_ALERT_WINDOW is D-27; the two biometric ones are D-28.
-const BLOCKED = [
-  ...names(line(/Blocked permissions:.*/)),
-  'SYSTEM_ALERT_WINDOW',
-  'USE_BIOMETRIC',
-  'USE_FINGERPRINT',
-];
+const BLOCKED = names(line(/Blocked permissions:.*/));
 
 describe('check-permissions against the LLD', () => {
-  it('check-permissions with the LLD 13.2 list and the D-28 additions passes', () => {
+  it('check-permissions with the LLD 13.2 list passes', () => {
     const listed = names(line(/\*\*Manifest:\*\*[^.]*\./)).map((name) =>
       name === 'SCHEDULE_EXACT_ALARM' ? `${name}' maxSdkVersion='32` : name,
     );

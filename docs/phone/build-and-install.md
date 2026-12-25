@@ -132,19 +132,29 @@ The project spec says developer verification may apply to apps installed outside
 
 Build in the **main project folder**, not in a worktree. The build makes two app files for P5: one with the packs (the private pictures and sounds in `character-pack`) and one without.
 
-36. Look at the folder `character-pack` in the project folder.
-    - **If it is there:** the build includes its packs. Do steps 37 to 44.
-    - **If it is not there:** the build prints `Building with The Crew only`. Do step 38 once, then rename the file `dist\daily-backlog-<version>.apk` to `daily-backlog-<version>-no-packs.apk`, and go to Part 7. In step 52, use the `-no-packs` file again: that still tests an update over the top. Tell the project's developer before you count P5, because the build with packs has not been tested.
-37. Only if `character-pack` is there: copy it to a safe place outside the project folder. It is not in Git, so this copy may be the only one.
-38. Choose one way to start the build. Do not start it yet if `character-pack` is there: step 39 says when.
-    - **Git Bash (recommended):** in File Explorer, open the project folder. Right-click an empty area and choose **Open Git Bash here**. On Windows 11 it may be under **Show more options**. Run `bash scripts/build-apk.sh`.
+The M1 phone tests use the test version, the git tag `m1-phone`. Steps 36 to 40 prepare the project folder for it. Do them first, in **Git Bash** in the project folder (right-click an empty area in File Explorer and choose **Open Git Bash here**).
+
+36. Run `git fetch --tags`. The first time, it prints lines such as `From ...` and `* [new tag] ...`. When nothing is new, it prints nothing. If it prints an error, check your internet connection and try again. If the error stays, ask the project's developer.
+37. Run `git switch --detach m1-phone`. The answer starts with `HEAD is now at`, then a short code and the commit message. The folder now holds the tagged test version, not the `main` branch. If git says `invalid reference`, the tag is not there: stop and ask the project's developer. If git refuses and says local changes would be overwritten, stop and ask the project's developer. Do not undo anything yourself.
+38. Run `git status`. The first line must say `HEAD detached at m1-phone`. The word detached is expected here. The untracked `character-pack` folder stays where it is, because Git does not track it.
+39. Run `npm ci --ignore-scripts`. It installs the packages of this version. It needs internet and can take several minutes.
+40. Run `EXPO_NO_TELEMETRY=1 npx --no-install expo prebuild --platform android --clean --no-install`. It creates the `android` folder for this version. Without steps 39 and 40, the checks at the start of the build can fail with `STOP: scripts/check.sh failed`. The build repeats both commands itself later; that is normal.
+
+> **Note:** Switch back to `main` only after all the phone tests: see "When you are done" in `m1-checklist.md`. The build does not refuse a detached checkout.
+
+41. Look at the folder `character-pack` in the project folder.
+    - **If it is there:** the build includes its packs. Do steps 42 to 49.
+    - **If it is not there:** the build prints `Building with The Crew only`. Do step 43 once, then rename the file `dist\daily-backlog-<version>.apk` to `daily-backlog-<version>-no-packs.apk`, and go to Part 7. In step 57, use the `-no-packs` file again: that still tests an update over the top. Tell the project's developer before you count P5, because the build with packs has not been tested.
+42. Only if `character-pack` is there: copy it to a safe place outside the project folder. It is not in Git, so this copy may be the only one.
+43. Choose one way to start the build. Do not start it yet if `character-pack` is there: step 44 says when.
+    - **Git Bash (recommended):** in the Git Bash window from step 36, run `bash scripts/build-apk.sh`.
     - **PowerShell:** in the project folder, run `& "$env:ProgramFiles\Git\bin\bash.exe" scripts/build-apk.sh`. Do not type only `bash`: Windows may start a different program.
-39. Run the build from step 38 with `character-pack` in place. Wait. The script prints six steps, `== 1/6` to `== 6/6`. It checks the project, installs packages, prepares the Android project, builds the release app, checks and copies the app file, and prints an install command. Do not use that printed command (see step 47). If the script stops, read the `STOP:` line. See the table at the end.
-40. The app file is `dist\daily-backlog-<version>.apk` in the project folder. Rename it to `daily-backlog-<version>-with-packs.apk`, so you know it holds private pictures and sounds. The script must print `Packs included:` with a number above 0, and `Contains private pictures or sounds. Do not share this file.` Never send this file to anyone. If the number is 0, stop and ask the project's developer.
-41. Move the `character-pack` folder out of the project folder.
-42. Build again: run the build from step 38. The script prints `Building with The Crew only`. It must also print `Packs included: 0`.
-43. Rename the new file `daily-backlog-<version>.apk` to `daily-backlog-<version>-no-packs.apk`. It must not contain packs.
-44. Copy the `character-pack` folder back into the project folder from your safe copy (step 37).
+44. Run the build from step 43 with `character-pack` in place. Wait. The script prints six steps, `== 1/6` to `== 6/6`. It checks the project, installs packages, prepares the Android project, builds the release app, checks and copies the app file, and prints an install command. Do not use that printed command (see step 52). If the script stops, read the `STOP:` line. See the table at the end.
+45. The app file is `dist\daily-backlog-<version>.apk` in the project folder. Rename it to `daily-backlog-<version>-with-packs.apk`, so you know it holds private pictures and sounds. The script must print `Packs included:` with a number above 0, and `Contains private pictures or sounds. Do not share this file.` Never send this file to anyone. If the number is 0, stop and ask the project's developer.
+46. Move the `character-pack` folder out of the project folder.
+47. Build again: run the build from step 43. The script prints `Building with The Crew only`. It must also print `Packs included: 0`.
+48. Rename the new file `daily-backlog-<version>.apk` to `daily-backlog-<version>-no-packs.apk`. It must not contain packs.
+49. Copy the `character-pack` folder back into the project folder from your safe copy (step 42).
 
 ---
 
@@ -152,16 +162,16 @@ Build in the **main project folder**, not in a worktree. The build makes two app
 
 The first install uses the file **without** packs. The file **with** packs is installed over it in Part 8.
 
-45. Make sure the phone is connected with a cable and USB debugging is on (Part 4).
-46. In **PowerShell**, run this, with `<full path of your project folder>` replaced by the full path of the project folder:
+50. Make sure the phone is connected with a cable and USB debugging is on (Part 4).
+51. In **PowerShell**, run this, with `<full path of your project folder>` replaced by the full path of the project folder:
 
     ```powershell
     & "$env:USERPROFILE\android-dev\sdk\platform-tools\adb.exe" install -r "<full path of your project folder>\dist\daily-backlog-<version>-no-packs.apk"
     ```
 
-47. Do not use the install command the script prints. It says only `adb`, which PowerShell may not find. Use step 46.
-48. Wait until the command finishes and its last line says **Success**.
-49. On the phone, open the app named **Daily Backlog**.
+52. Do not use the install command the script prints. It says only `adb`, which PowerShell may not find. Use step 51.
+53. Wait until the command finishes and its last line says **Success**.
+54. On the phone, open the app named **Daily Backlog**.
 
 The `-r` part means "replace the app that is already installed, and keep its data". It is the same command used for updates.
 
@@ -171,18 +181,18 @@ The `-r` part means "replace the app that is already installed, and keep its dat
 
 This part is used twice: for P5 (install the file with packs over the file without packs, and check the data survives), and for every later version.
 
-50. Open **Daily Backlog** and press **60 min** under **Test reminder**, so there is data to keep.
-51. Add the widget if it is not there (see P4, step 3). Check that **Water the plants** is on it. Tick it once on the widget, so **Recorded actions** has a row to keep. Then open **Daily Backlog** and write down the rows that **Recorded actions** lists.
-52. Run this in **PowerShell**. It installs the file **with** packs over the file without packs. Replace `<full path of your project folder>` with the full path of the project folder:
+55. Open **Daily Backlog** and press **60 min** under **Test reminder**, so there is data to keep.
+56. Add the widget if it is not there (see P4, step 3). Check that **Water the plants** is on it. Tick it once on the widget, so **Recorded actions** has a row to keep. Then open **Daily Backlog** and write down the rows that **Recorded actions** lists.
+57. Run this in **PowerShell**. It installs the file **with** packs over the file without packs. Replace `<full path of your project folder>` with the full path of the project folder:
 
     ```powershell
     & "$env:USERPROFILE\android-dev\sdk\platform-tools\adb.exe" install -r "<full path of your project folder>\dist\daily-backlog-<version>-with-packs.apk"
     ```
 
-53. Wait until the last line says **Success**.
-54. Open **Daily Backlog**. Check that **Recorded actions** still lists the rows you wrote down in step 51, and that **Water the plants** is still on the widget. If either is missing, write down what you see and stop. Do not uninstall.
-55. If the phone refuses the update, do not uninstall. Write down the exact message and stop. The project files say the version number must go up with each milestone (LLD section 11.5), so a refusal can mean the version did not change.
-56. For a later version, build again with Part 6, using the same key. Install the new file with the command in step 52, with its file name, then do step 54 again.
+58. Wait until the last line says **Success**.
+59. Open **Daily Backlog**. Check that **Recorded actions** still lists the rows you wrote down in step 56, and that **Water the plants** is still on the widget. If either is missing, write down what you see and stop. Do not uninstall.
+60. If the phone refuses the update, do not uninstall. Write down the exact message and stop. The project files say the version number must go up with each milestone (LLD section 11.5), so a refusal can mean the version did not change.
+61. For a later version, do not do steps 36 to 38. Run `git switch main` and `git pull` instead, or switch to the version the project's developer names. Then do the rest of Part 6, using the same key. Install the new file with the command in step 57, with its file name, then do step 59 again.
 
 ---
 
@@ -190,10 +200,10 @@ This part is used twice: for P5 (install the file with packs over the file witho
 
 > **This deletes the app and all of its data.** In M1 that data is test data only. After M2 starts, it is your real data.
 
-57. On the phone, press and hold the **Daily Backlog** app icon.
-58. Tap **Uninstall**, or tap **App info** and then **Uninstall**.
-59. Confirm. The app and its data are gone.
-60. Keep your key files. Uninstalling does not delete them.
+62. On the phone, press and hold the **Daily Backlog** app icon.
+63. Tap **Uninstall**, or tap **App info** and then **Uninstall**.
+64. Confirm. The app and its data are gone.
+65. Keep your key files. Uninstalling does not delete them.
 
 ---
 
@@ -207,3 +217,4 @@ This part is used twice: for P5 (install the file with packs over the file witho
 | `Release signing values are missing: ...` | One or more of the four values in Part 3 is missing or misspelled | Fix the lines in `gradle.properties` (Part 3) |
 | A message that the key file cannot be found | The path in `BACKLOG_STORE_FILE` is wrong | Fix the path (step 19) |
 | A message that the key password is incorrect | A password line is wrong | Fix the two password lines (steps 6 and 18) |
+| A message that a file "is not a character pack" | A file in `character-pack` is damaged, too big or not a pack | Do not delete it. Tell the project's developer the reason in the message, without sending the file |

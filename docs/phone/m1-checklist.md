@@ -2,6 +2,8 @@
 
 This checklist is for you, the owner. It covers the phone proofs P1 to P4 and P6 from the project's low-level design (LLD section 15). P5 (build and install) is in `build-and-install.md`.
 
+The app has already passed these checks on a virtual phone (an Android emulator). Each proof says what only a real phone shows: how the sounds sound, the phone maker's battery saver, and a locked phone before its first unlock.
+
 **First** do Parts 1 to 8 of `build-and-install.md`, so the app is on the phone.
 
 You use the plain **Daily Backlog** test screen. It is thrown away when M2 starts. Before M2, uninstall the test app so no test data remains (build guide, Part 9).
@@ -66,6 +68,7 @@ Copy this table into your own copy of the checklist and fill it in during the pr
 | P6 | first file | | | | | |
 | P6 | first file after restart | | | | | |
 | P6 | second file | | | | | |
+| P6 | second, first unanswered | | | | | |
 | P6 | sound back | | | | | |
 
 Developer verification (build guide, Part 5): applies to my country: ____ Checked on: ____
@@ -83,7 +86,7 @@ Developer verification (build guide, Part 5): applies to my country: ____ Checke
 2. Open **Daily Backlog**. Press **2 min** under **Test reminder** three times, a few seconds apart. Each press adds the sample task **Water the plants**. Write down each tap time and each due time from the line **Saved. The reminder is due at ...**.
 3. Swipe **Daily Backlog** away from the list of recent apps, so the app is closed.
 4. Turn on **airplane mode**. Keep the app closed and airplane mode on until step 9.
-5. Wait for the three notifications. They come about 2 minutes after your presses. Android may stack them or hide the buttons. Swipe down on a notification to open it. Only the first may make a sound.
+5. Wait for the three notifications. They come about 2 minutes after your presses. Android may stack them or hide the buttons. Swipe down on a notification to open it. Each one plays a sound, but they come at almost the same moment, so you may hear only one.
 6. On the first notification, press the first button, **Done and dusted**. Write down the tap time and the word you actually see.
 7. On the second notification, press **Snooze for 1h**. Write down the tap time. The snoozed reminder comes back 60 minutes after your tap. Write that time down, so you do not count it in another proof.
 8. On the third notification, press **Move to tomorrow**. Write down the tap time.
@@ -109,8 +112,8 @@ Developer verification (build guide, Part 5): applies to my country: ____ Checke
 
 ## P2 · Reminders at 2, 7 and 60 minutes arrive within 1 minute
 
-**Emulator:** the project's files do not say an emulator shows real alarm timing, so the phone decides.
-**Only a real phone shows:** how the phone's battery limits affect the alarm, and how the notification sounds and buzzes.
+**Emulator:** passed there at 2, 7 and 60 minutes. It has no real battery limits, so your phone decides.
+**Only a real phone shows:** how the phone's battery limits affect the alarm, including the phone maker's battery saver, and how the notification sounds and buzzes.
 
 This proof uses no command. Do not run `dumpsys deviceidle force-idle`: Android refuses it while a reminder is less than an hour away, because these reminders use Android's alarm-clock kind. This proof shows that the reminders arrive when the phone is left alone with the screen off, not in a forced deep sleep.
 
@@ -123,11 +126,12 @@ This proof uses no command. Do not run `dumpsys deviceidle force-idle`: Android 
 5. Wait for the **2 min** reminder to appear. Write down the time it appears. Then turn the screen off.
 6. Leave the phone alone with the screen off until the **7 min** reminder appears. Do not touch it, unlock it or open the app. Write down the time it appears.
 7. Keep leaving the phone alone with the screen off until the **60 min** reminder appears. Write down the time it appears. If the reminder you snoozed in P1 comes back during this time, do not touch it and do not count it. Compare with the time you wrote down in P1.
-8. Compare each appearance time with its due time from step 4.
+8. Unlock the phone. Do not open the app. If two or more reminders are on the screen together, look at how they are shown. They must sit under one **Daily Backlog** heading. If the group is closed, tap it once to open it. Press the small arrow on one reminder. Its three buttons must show. Write down what you see. Do not press a button.
+9. Compare each appearance time with its due time from step 4.
 
-**Pass**: each of the three reminders appears within 1 minute of the due time that the screen gave in step 4. The **7 min** and **60 min** reminders appeared with the screen off, the phone unplugged, and the phone untouched.
+**Pass**: each of the three reminders appears within 1 minute of the due time that the screen gave in step 4. The **7 min** and **60 min** reminders appeared with the screen off, the phone unplugged, and the phone untouched. If two or more reminders were on the screen together (step 8), they sat under one **Daily Backlog** heading, and the arrow on a reminder showed its three buttons.
 
-**Fail**: a reminder is more than 1 minute late. Write down the times and stop. The project's options (LLD section 15) are: try the other alarm style, then the phone maker's battery setting. Changing the alarm style is not a switch in the app. It needs a decision from you.
+**Fail**: a reminder is more than 1 minute late. Write down the times and stop. A missing heading or arrow in step 8 is also a fail: write down what you saw and stop. The project's options (LLD section 15) are: try the other alarm style, then the phone maker's battery setting. Changing the alarm style is not a switch in the app. It needs a decision from you.
 
 - [ ] **P2 passed**
 
@@ -135,8 +139,8 @@ This proof uses no command. Do not run `dumpsys deviceidle force-idle`: Android 
 
 ## P3 · Reminders still arrive after a restart
 
-**Emulator:** the project files do not say whether an emulator can run this proof. Use the phone.
-**Only a real phone shows:** the restart itself, and what the phone shows after it unlocks.
+**Emulator:** passed there, without a screen lock. Your phone decides.
+**Only a real phone shows:** the restart itself, what the phone shows after it unlocks, and a locked phone before its first unlock.
 
 Two reminders are used. One is **ahead**: it is due after the restart. The other **passes while the phone is off**.
 
@@ -217,11 +221,12 @@ You need **two** audio files on the phone for this proof. Use your own files, no
 7. Restart the phone (see P3 for the steps). Unlock it.
 8. Open **Daily Backlog**. Press **2 min**. Swipe the app away. Wait and listen. Your first file must still play.
 9. Open **Daily Backlog**. Press **Replace the sound file**, and pick your second audio file. Press **2 min**. Swipe the app away. Wait and listen. The second file must play, not the first.
-10. Turn on **silent mode**. Open **Daily Backlog** and press **2 min**. Swipe the app away. Wait until 1 minute after the due time. The notification **must appear** on the screen. No sound may play. Vibration is fine.
-11. Turn silent mode off. In Android's Do Not Disturb settings, check that **Reminders** and **Daily Backlog** are not allowed through. Turn on **Do Not Disturb**. Open **Daily Backlog** and press **2 min**. Swipe the app away. Wait until 1 minute after the due time. No sound may play. Then open the notification list, or turn Do Not Disturb off, and check that the reminder **is there**.
-12. Turn silent mode and Do Not Disturb off. Open **Daily Backlog**, press **Use a Crew tone**, and repeat steps 10 and 11 with the Crew tone. Silent mode first, then Do Not Disturb.
-13. Turn both off. Open **Daily Backlog**, press **2 min**, swipe the app away, and wait. The sound must be back: a Crew tone must play.
-14. Open **Daily Backlog** and read **Recent problems**. It should say **None**.
+10. Leave one reminder unanswered. Open **Daily Backlog** and press **2 min**. Swipe the app away. Wait for the notification to appear, and do not touch it. About one minute after it appears, open **Daily Backlog** and press **2 min** again. Swipe the app away. Wait 2 to 3 minutes and listen. When the second reminder appears, it must play your second file, the sound from step 9. Then look at the notification list without pressing anything: both reminders must be there.
+11. Turn on **silent mode**. Open **Daily Backlog** and press **2 min**. Swipe the app away. Wait until 1 minute after the due time. The notification **must appear** on the screen. No sound may play. Vibration is fine.
+12. Turn silent mode off. In Android's Do Not Disturb settings, check that **Reminders** and **Daily Backlog** are not allowed through. Turn on **Do Not Disturb**. Open **Daily Backlog** and press **2 min**. Swipe the app away. Wait until 1 minute after the due time. No sound may play. Then open the notification list, or turn Do Not Disturb off, and check that the reminder **is there**.
+13. Turn silent mode and Do Not Disturb off. Open **Daily Backlog**, press **Use a Crew tone**, and repeat steps 11 and 12 with the Crew tone. Silent mode first, then Do Not Disturb.
+14. Turn both off. Open **Daily Backlog**, press **2 min**, swipe the app away, and wait. The sound must be back: a Crew tone must play.
+15. Open **Daily Backlog** and read **Recent problems**. It should say **None**.
 
 **Pass**
 - The Crew tone plays a Crew tone, not the phone's default sound.
@@ -229,6 +234,7 @@ You need **two** audio files on the phone for this proof. Use your own files, no
 - The replaced file plays the second file, not the first.
 - With silent mode on, the reminder appears and no sound plays, for both the file and the Crew tone.
 - With Do Not Disturb on, no sound plays, and the reminder is in the notification list, for both the file and the Crew tone.
+- With one reminder still unanswered, the next reminder also plays your second file, and both are in the notification list. It fails if the second one is silent or plays the phone's default sound.
 - Afterwards, the sound is back.
 
 **Fail**: a sound does not play, plays the wrong one, or plays in silent mode or Do Not Disturb. Write down what you saw and stop. The project's options (LLD section 15): keep a copy in the phone's shared Notifications folder, a short foreground service for playback, or The Crew's tones or the phone's default only. Each needs your decision.
@@ -262,7 +268,7 @@ These are phone checks from the project's test notes that are not part of P1 to 
 - After a restart, reminders are armed again. A reminder that passed while the phone was off shows once.
 - Exact alarms: turn the **Exact alarms** setting off, then on. The alarms are armed again after turning it on. With it off, reminders still arrive, but less exactly.
 - Each Android settings page opens from its button: Notifications, Reminder categories, Exact alarms, and Unrestricted battery (the list of apps).
-- Several reminders due together: check they all show. Only the first one may make a sound.
+- Several reminders due together: check they all show. Each plays a sound, but you may hear only one because they come together.
 - Clock changes: set the phone's clock forward and back. A reminder that already passed rings once. A reminder that was already shown stays quiet.
 - Battery limits: check that a restricted app still shows its alarms. This is phone only.
 
@@ -297,7 +303,8 @@ These are phone checks from the project's test notes that are not part of P1 to 
 - [ ] P4 passed
 - [ ] P5 built with and without `character-pack`, installed, and installed again over itself with the data still there (`build-and-install.md`, Parts 6, 7 and 8)
 - [ ] P6 passed
+- [ ] `git switch main` run in the project folder, after all the phone tests above (build guide, the notes in Part 6)
 - [ ] USB debugging turned off again, at the very end (build guide, Part 4 is where it was turned on; turn it off in **Developer options**)
 - [ ] Before M2: test app uninstalled (build guide, Part 9)
 
-M2 starts only when P1 to P6 pass or have an alternative you agreed to. Write each agreed alternative down as a new task before M2 starts (TASKS.md, T-16).
+Work on M2 may already go on, because the proofs passed on a virtual phone. Do not install M2 or rely on the app until P1 to P6 pass here, or have an alternative you agreed to. Write each agreed alternative down as a new task before M2 starts (TASKS.md, T-16).
