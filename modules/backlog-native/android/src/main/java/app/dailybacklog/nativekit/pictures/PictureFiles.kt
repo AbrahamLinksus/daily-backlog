@@ -12,6 +12,7 @@ import app.dailybacklog.nativekit.logic.PictureRejectedException
 import app.dailybacklog.nativekit.logic.PictureReport
 import app.dailybacklog.nativekit.logic.SavedPicture
 import app.dailybacklog.nativekit.logic.SoundImport
+import app.dailybacklog.nativekit.logic.StagedPacks
 import app.dailybacklog.nativekit.logic.thenClose
 import app.dailybacklog.nativekit.sounds.SoundDecoder
 import java.io.File
@@ -50,10 +51,12 @@ internal class PictureFiles(
     fun importPack(
         uri: String,
         folder: String,
-    ): ImportedPack =
-        packs.import(folder) {
+    ): ImportedPack {
+        StagedPacks.clearLeftovers(scratch)
+        return packs.import(folder) {
             if (uri in includedPacks()) included.open(uri) else chosen(uri)
         }
+    }
 
     fun includedPacks(): List<String> = included.names().filter { it.endsWith(PACK_END) }.sorted()
 

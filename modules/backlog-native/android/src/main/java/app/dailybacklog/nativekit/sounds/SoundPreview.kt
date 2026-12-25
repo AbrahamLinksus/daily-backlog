@@ -7,13 +7,15 @@ import android.media.MediaPlayer
 import android.net.Uri
 import app.dailybacklog.nativekit.logic.Sound
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Play in the editor (docs/LLD.md section 8.7): at notification volume, one at a time. A new call
  * or [stop] ends the one before.
  */
 internal object SoundPreview {
-    private var player: MediaPlayer? = null
+    /** Swapped in one step, so that a player is released once, whoever gets there first. */
+    private val player = AtomicReference<MediaPlayer?>()
 
     /** True if the phone is silent, and so nothing was played. */
     @Synchronized
@@ -32,8 +34,12 @@ internal object SoundPreview {
 
     @Synchronized
     fun stop() {
-        player?.release()
-        player = null
+        player.getAndSet(null)?.release()
+    }
+
+    /** A player that has ended or failed. One that has been replaced is already released. */
+    private fun letGo(ended: MediaPlayer) {
+        if (player.compareAndSet(ended, null)) ended.release()
     }
 
     /** Our own file is opened directly; the provider is for Android's player. */
@@ -51,7 +57,7 @@ internal object SoundPreview {
         source: Uri,
     ) {
         val next = MediaPlayer()
-        player = next
+        player.set(next)
         var started = false
         try {
             next.setAudioAttributes(
@@ -63,7 +69,11 @@ internal object SoundPreview {
             )
             next.setDataSource(context, source)
             // No lock: this runs on the main thread, which must not wait for a slow prepare.
-            next.setOnCompletionListener { it.release() }
+            next.setOnCompletionListener(::letGo)
+            next.setOnErrorListener { failed, _, _ ->
+                letGo(failed)
+                true
+            }
             next.prepare()
             next.start()
             started = true

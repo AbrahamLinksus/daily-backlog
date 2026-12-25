@@ -1,6 +1,6 @@
 import { NotAPackError, PictureRejectedError } from '../../domain/errors';
-import type { PictureTools } from '../../ports/native';
-import type { NativeModuleApi } from './nativeModule';
+import type { PackManifest, PictureTools } from '../../ports/native';
+import { toPayload, type NativeModuleApi } from './nativeModule';
 import {
   parseImportedPack,
   parseIncludedPacks,
@@ -37,6 +37,10 @@ export class ExpoPictureTools implements PictureTools {
 
   async importPack(uri: string, folder: string) {
     return parseImportedPack(await refusing(this.native.importPack(uri, folder)));
+  }
+
+  exportPack(manifest: PackManifest, folderUri: string, fileName: string): Promise<void> {
+    return this.native.exportPack(toPayload(manifest), folderUri, fileName);
   }
 
   async includedPacks() {

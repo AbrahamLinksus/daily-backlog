@@ -61,6 +61,15 @@ class PictureFilesTest {
     }
 
     @Test
+    fun anImportClearsAStagedCopyLeftByAnAppThatDied() {
+        val left = File(temporary.root, "backlog-pack-1.tmp").apply { writeText("x") }
+
+        files { error("not a chosen file") }.importPack("a.pack.json", PACK_FOLDER)
+
+        assertEquals(false, left.exists())
+    }
+
+    @Test
     fun aChosenPictureIsCopiedAndTheCopyRemoved() {
         val files = files { ByteArrayInputStream(shape()) }
 
