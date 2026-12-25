@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plain widget of M1. Final styling comes later. -->
 <resources>
-    <color name="widget_bg">#FF1C1C1E</color>
-    <color name="widget_text">#FFF2F2F2</color>
-    <color name="widget_text_dim">#FFA0A0A5</color>
-    <color name="widget_text_hot">#FFFFA040</color>
+    <!-- The widget: `bg`, `text`, `muted`, `accent` and `line` of docs/DESIGN.md. Always dark. -->
+    <color name="widget_bg">#FF141414</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_dim">#FFADADAD</color>
+    <color name="widget_text_hot">#FFD97757</color>
+    <color name="widget_accent">#FFD97757</color>
+    <color name="widget_line">#FF333333</color>
     <!-- The date and time dialogs: `card` and `accent` of src/ui/theme/tokens.ts. -->
     <color name="picker_card">#FF1F1F1F</color>
     <color name="picker_accent">#FFD97757</color>

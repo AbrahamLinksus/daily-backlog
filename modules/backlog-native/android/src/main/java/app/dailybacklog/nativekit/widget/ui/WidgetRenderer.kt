@@ -2,12 +2,12 @@ package app.dailybacklog.nativekit.widget.ui
 
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.Paint
 import android.view.View
 import android.widget.RemoteViews
 import app.dailybacklog.nativekit.R
 import app.dailybacklog.nativekit.logic.ModelRow
 import app.dailybacklog.nativekit.logic.WidgetModel
-import app.dailybacklog.nativekit.logic.WidgetStatus
 
 /**
  * What a tap does, decided by the caller. [open] is used everywhere but on a tick. [tick] must
@@ -19,68 +19,112 @@ class WidgetTaps(
     val tick: (ModelRow) -> PendingIntent,
 )
 
-/** The plain widget: the line, the count and today's rows with ticks. Draws only. */
+/** One bar segment per task up to this many, then one bar. */
+private const val MAX_SEGMENTS = 10
+
+/** The walk and the full list (docs/LLD.md section 13.2). Draws only. */
 object WidgetRenderer {
-    private const val MAX_ROWS = 5
-    private const val ROW_DP = 44
-
-    /** Padding, a two-line header and the "more" line. */
-    private const val CHROME_DP = 72
-
-    /** [heightDp] is the widget's current height; null draws every row the list allows. */
     fun render(
         context: Context,
         model: WidgetModel,
-        heightDp: Int? = null,
+        size: WidgetSize = WidgetSize(),
         taps: WidgetTaps? = null,
     ): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_plain)
-        views.setTextViewText(R.id.widget_line, lineOf(context, model))
-        drawCount(context, views, model)
-        drawRows(context, views, model, rowsThatFit(heightDp), taps)
+        val fontScale = context.resources.configuration.fontScale
+        val painter = WalkPainter(context)
+        val views =
+            when (val frame = WidgetFrame.of(model, size, fontScale)) {
+                is WidgetFrame.Walk -> walk(context, frame, painter)
+                is WidgetFrame.FullList -> fullList(context, frame, painter, taps)
+            }
         taps?.let { views.setOnClickPendingIntent(R.id.widget_root, it.open) }
         return views
     }
 
-    private fun rowsThatFit(heightDp: Int?): Int =
-        if (heightDp == null) MAX_ROWS else ((heightDp - CHROME_DP) / ROW_DP).coerceIn(0, MAX_ROWS)
-
-    private fun lineOf(
+    private fun walk(
         context: Context,
-        model: WidgetModel,
-    ): String =
-        when (model.status) {
-            WidgetStatus.SETUP -> context.getString(R.string.widget_setup)
-            WidgetStatus.NOTHING_PLANNED -> context.getString(R.string.widget_nothing_planned)
-            WidgetStatus.DAY -> model.line
+        frame: WidgetFrame.Walk,
+        painter: WalkPainter,
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_walk)
+        val message =
+            when (frame.message) {
+                WalkMessage.SETUP -> context.getString(R.string.widget_setup)
+                WalkMessage.NOTHING_PLANNED -> context.getString(R.string.widget_nothing_planned)
+                null -> ""
+            }
+        views.setViewVisibility(R.id.widget_head, shownIf(frame.message == null))
+        views.setViewVisibility(R.id.widget_message, shownIf(frame.message != null))
+        views.setTextViewText(R.id.widget_message, message)
+        views.setTextViewText(R.id.widget_line, frame.line)
+        views.setTextViewText(R.id.widget_count, countOf(context, frame.done, frame.total))
+        val scene = painter.walk(frame.picture, frame.scene)
+        if (scene == null) {
+            views.setImageViewResource(R.id.widget_scene, crewDrawable(frame.picture.state))
+        } else {
+            views.setImageViewBitmap(R.id.widget_scene, scene)
         }
-
-    private fun drawCount(
-        context: Context,
-        views: RemoteViews,
-        model: WidgetModel,
-    ) {
-        val count = context.getString(R.string.widget_count, model.done, model.total)
-        views.setTextViewText(R.id.widget_count, count)
-        views.setViewVisibility(R.id.widget_count, shownIf(model.status == WidgetStatus.DAY))
+        return views
     }
 
-    private fun drawRows(
+    private fun fullList(
         context: Context,
-        views: RemoteViews,
-        model: WidgetModel,
-        limit: Int,
+        frame: WidgetFrame.FullList,
+        painter: WalkPainter,
         taps: WidgetTaps?,
-    ) {
-        // With names hidden the widget lists nothing (docs/SPEC.md F-10).
-        val listed = model.status == WidgetStatus.DAY && !model.walkOnly
-        val rows = if (listed) model.rows.take(limit) else emptyList()
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_list)
+        val face = painter.face(frame.picture, frame.faceDp)
+        if (face == null) {
+            views.setImageViewResource(R.id.widget_face, crewDrawable(frame.picture.state))
+        } else {
+            views.setImageViewBitmap(R.id.widget_face, face)
+        }
+        views.setTextViewText(R.id.widget_line, frame.line)
+        views.setInt(R.id.widget_line, "setMaxLines", frame.lineCount)
+        drawBar(context, views, frame)
         views.removeAllViews(R.id.widget_rows)
-        rows.forEach { views.addView(R.id.widget_rows, rowOf(context, it, taps)) }
-        val more = model.total - rows.size
-        views.setTextViewText(R.id.widget_more, context.getString(R.string.widget_more, more))
-        views.setViewVisibility(R.id.widget_more, shownIf(listed && more > 0))
+        frame.rows.forEach { views.addView(R.id.widget_rows, rowOf(context, it, taps)) }
+        val more = context.getString(R.string.widget_more, frame.more)
+        views.setTextViewText(R.id.widget_more, more)
+        views.setViewVisibility(R.id.widget_more, shownIf(frame.more > 0))
+        return views
     }
+
+    private fun drawBar(
+        context: Context,
+        views: RemoteViews,
+        frame: WidgetFrame.FullList,
+    ) {
+        val segmented = frame.total <= MAX_SEGMENTS
+        val count = countOf(context, frame.done, frame.total)
+        views.setViewVisibility(R.id.widget_segments, shownIf(segmented))
+        views.setViewVisibility(R.id.widget_bar, shownIf(!segmented))
+        views.removeAllViews(R.id.widget_segments)
+        if (segmented) {
+            views.setContentDescription(R.id.widget_segments, count)
+            repeat(frame.total) {
+                val segment = RemoteViews(context.packageName, R.layout.widget_segment)
+                val fill =
+                    if (it < frame.done) {
+                        R.drawable.widget_segment_done
+                    } else {
+                        R.drawable.widget_segment_open
+                    }
+                segment.setImageViewResource(R.id.widget_segment, fill)
+                views.addView(R.id.widget_segments, segment)
+            }
+        } else {
+            views.setContentDescription(R.id.widget_bar, count)
+            views.setProgressBar(R.id.widget_bar, frame.total, frame.done, false)
+        }
+    }
+
+    private fun countOf(
+        context: Context,
+        done: Int,
+        total: Int,
+    ): String = context.getString(R.string.widget_count, done, total)
 
     private fun rowOf(
         context: Context,
@@ -90,14 +134,17 @@ object WidgetRenderer {
         val views = RemoteViews(context.packageName, R.layout.widget_row)
         val tick = if (row.done) R.drawable.ic_tick_done else R.drawable.ic_tick_empty
         views.setImageViewResource(R.id.widget_tick, tick)
-        views.setContentDescription(R.id.widget_tick, row.title)
+        val state = if (row.done) R.string.widget_tick_done else R.string.widget_tick_open
+        views.setContentDescription(R.id.widget_tick, context.getString(state, row.title))
         views.setTextViewText(R.id.widget_title, row.title)
         val titleColor = if (row.done) R.color.widget_text_dim else R.color.widget_text
         views.setTextColor(R.id.widget_title, context.getColor(titleColor))
+        val strike = if (row.done) Paint.STRIKE_THRU_TEXT_FLAG else 0
+        views.setInt(R.id.widget_title, "setPaintFlags", Paint.ANTI_ALIAS_FLAG or strike)
         views.setTextViewText(R.id.widget_meta, row.meta)
         val metaColor = if (row.metaHot) R.color.widget_text_hot else R.color.widget_text_dim
         views.setTextColor(R.id.widget_meta, context.getColor(metaColor))
-        views.setViewVisibility(R.id.widget_meta, shownIf(row.meta.isNotEmpty()))
+        views.setViewVisibility(R.id.widget_meta, shownIf(!row.done && row.meta.isNotEmpty()))
         taps?.let {
             views.setOnClickPendingIntent(R.id.widget_row, it.open)
             views.setOnClickPendingIntent(R.id.widget_tick, it.tick(row))

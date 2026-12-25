@@ -20,7 +20,7 @@ describe('backlog_widget_info.xml', () => {
     ['resizeMode', 'horizontal|vertical'],
     ['updatePeriodMillis', '0'],
     ['widgetCategory', 'home_screen'],
-    ['initialLayout', '@layout/widget_plain'],
+    ['initialLayout', '@layout/widget_walk'],
   ])('widget info %s is %s', (name, value) => {
     expect(info()[name]).toBe(value);
   });
@@ -33,6 +33,6 @@ describe('backlog_widget_info.xml', () => {
   });
 
   it('widget info starts from a layout that exists', () => {
-    expect(defined('layout')).toContain('widget_plain');
+    expect(defined('layout')).toContain('widget_walk');
   });
 });

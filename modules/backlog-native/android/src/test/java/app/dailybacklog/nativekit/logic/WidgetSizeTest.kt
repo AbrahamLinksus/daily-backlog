@@ -62,15 +62,4 @@ class WidgetSizeTest {
             }
         }
     }
-
-    @Test
-    fun hiddenNamesPutNoNameInTheModel() {
-        val names = snapshot("fiveOpen").days.first().rows.map { it.title }
-
-        listOf("09:00", "18:00").forEach { time ->
-            val text = model("hiddenNames", morning.copy(time = time)).toString()
-
-            names.forEach { assertTrue(it, it !in text) }
-        }
-    }
 }

@@ -4,7 +4,7 @@
     receivers ask for every redraw. minWidth and minHeight size it before Android 12.
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:initialLayout="@layout/widget_plain"
+    android:initialLayout="@layout/widget_walk"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:resizeMode="horizontal|vertical"

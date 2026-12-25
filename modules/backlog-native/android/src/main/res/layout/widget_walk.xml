@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The walk (docs/design/widgets.html). Also shown at any size that has no row to list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingHorizontal="12dp"
-    android:paddingVertical="8dp">
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
     <LinearLayout
+        android:id="@+id/widget_head"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
@@ -21,27 +24,39 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/widget_text"
-            android:textSize="14sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
             android:textColor="@color/widget_text_dim"
-            android:textSize="14sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/widget_rows"
+    <TextView
+        android:id="@+id/widget_message"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" />
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="3"
+        android:textColor="@color/widget_text"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/widget_more"
-        android:layout_width="wrap_content"
+    <!-- The line and the count say what the picture shows. -->
+    <ImageView
+        android:id="@+id/widget_scene"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/widget_text_dim"
-        android:textSize="12sp" />
+        android:layout_marginTop="4dp"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:maxHeight="104dp"
+        android:scaleType="fitCenter" />
 </LinearLayout>

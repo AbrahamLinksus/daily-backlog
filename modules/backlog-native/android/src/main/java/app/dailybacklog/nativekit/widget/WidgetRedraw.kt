@@ -16,6 +16,7 @@ import app.dailybacklog.nativekit.notify.openAppIntent
 import app.dailybacklog.nativekit.store.NativeDb
 import app.dailybacklog.nativekit.store.NativeStore
 import app.dailybacklog.nativekit.widget.ui.WidgetRenderer
+import app.dailybacklog.nativekit.widget.ui.WidgetSize
 import app.dailybacklog.nativekit.widget.ui.WidgetTaps
 
 private const val TAG = "BacklogNative"
@@ -54,21 +55,21 @@ internal class WidgetRedraw(
         val model = store.widgetState().model(Now.at(time.nowMs, time.zone))
         val taps = tapsFor(model)
         ids.forEach {
-            val views = WidgetRenderer.render(context, model, heightOf(screen, it), taps)
+            val views = WidgetRenderer.render(context, model, sizeOf(screen, it), taps)
             screen.updateAppWidget(it, views)
         }
     }
 
-    /** The height in portrait. */
-    private fun heightOf(
+    /** The size in portrait: the narrower width and the taller height. */
+    private fun sizeOf(
         screen: AppWidgetManager,
         widgetId: Int,
-    ): Int? =
-        WidgetRules.heightDp(
-            screen
-                .getAppWidgetOptions(widgetId)
-                .getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-        )
+    ): WidgetSize {
+        val options = screen.getAppWidgetOptions(widgetId)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        return WidgetSize(width.takeIf { it > 0 }, WidgetRules.heightDp(height))
+    }
 
     private fun tapsFor(model: WidgetModel): WidgetTaps {
         val open = openAppIntent(context, model.openUrl)
