@@ -788,6 +788,17 @@ What needs Notion is checked in T-50 and T-55.
   - [x] To draw: the owner approved the drawing of the "not up to date" message
 - Result: ✅ reviewed, 0 critical, 0 major, 3 minor; OPEN until the emulator run: once per tap after a return from recent apps, 200% text, landscape · approved under D-34 · 9d75989
 
+### T-90 · Crash when Today is first shown after another tab
+- Owner: debugger
+- Depends on: T-60
+- Context: SPEC F-4, F-5, F-10 · LLD §9 · files: src/ui/nav/Panels.tsx, src/ui/today/*, src/ui/nav/ToastSlot.tsx, src/ui/components/Toast.tsx, src/domain/text.ts, tests/ui/**, tests/domain/**
+- Status: In progress
+- Acceptance criteria:
+  - [ ] Opened by a link to the Backlog, then Week and Today: no crash, 10 times in a row on the emulator, also in every other order of tabs
+  - [ ] The evening reminder says "Decide where it goes" for one task
+  - [ ] A message never covers the button at the bottom of a sheet
+- Result: —
+
 ### T-60 · Reminder rows in Settings, with Character sounds
 - Owner: frontend-coder
 - Depends on: T-59, T-61, T-89
