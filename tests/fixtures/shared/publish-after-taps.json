@@ -111,9 +111,9 @@
       "text": "It's time. Future you says thanks.",
       "openUrl": "dailybacklog://today",
       "buttons": {
-        "done": "Done and dusted",
-        "snooze": "Snooze for 1h",
-        "tomorrow": "Move to tomorrow"
+        "done": "Closed that chapter",
+        "snooze": "Bookmark for 1h",
+        "tomorrow": "Page me tomorrow"
       },
       "taskTime": "18:00"
     },

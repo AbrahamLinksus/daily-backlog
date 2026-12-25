@@ -9,10 +9,11 @@ import {
   type Day,
   type Now,
 } from './dates';
+import { labelsFor } from './labels';
 import { compareRank, leftoversUpTo, tasksOn } from './rank';
 import type { Settings } from './settings';
 import type { Task } from './task';
-import { buttonLabels, eveningText, morningText, reminderText } from './text';
+import { eveningText, morningText, reminderText } from './text';
 
 /** `wall` is 'YYYY-MM-DDTHH:MM' in the phone's zone. */
 export type AlarmWhen = { wall: string } | { epochMs: number };
@@ -57,6 +58,8 @@ const wallAt = (day: Day, time: Clock24, now: Now): number =>
   startOfToday(now) + daysBetween(now.day, day) * DAY_LENGTH_MS + minutesOfDay(time) * 60_000;
 
 function reminder(t: Task, kind: 'task' | 'snooze', id: string, when: AlarmWhen): AlarmPlan {
+  // Notifications have three buttons: `pick` stays out of the payload.
+  const { done, snooze, tomorrow } = labelsFor(t);
   return {
     id,
     kind,
@@ -65,7 +68,7 @@ function reminder(t: Task, kind: 'task' | 'snooze', id: string, when: AlarmWhen)
     title: t.title,
     text: reminderText,
     openUrl: TODAY_URL,
-    buttons: buttonLabels(t.plainLabels, t.labels),
+    buttons: { done, snooze, tomorrow },
     taskTime: t.time,
   };
 }

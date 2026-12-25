@@ -109,3 +109,25 @@ it('minutesAhead rounds up to a whole minute and crosses midnight', () => {
 
   expect(minutesAhead(late, 2)).toEqual({ day: '2026-12-25', time: '00:02' });
 });
+
+it.each([
+  [false, 'Crowned it', 'Numb it for 1h', 'Brace for tomorrow'],
+  [true, 'Done', 'Snooze for 1h', 'Move to tomorrow'],
+])(
+  'buildAlarmPlan with plain labels %s gives three buttons and no pick',
+  (plainLabels, done, snooze, tomorrow) => {
+    const dentist = task({ title: 'Dentist', ...today, plainLabels });
+
+    const [first] = own(planned({}, dentist));
+
+    expect(first?.buttons).toStrictEqual({ done, snooze, tomorrow });
+  },
+);
+
+it('buildAlarmPlan with an invalid approved label shows the default on the button', () => {
+  const labels = { done: 'Crowned it', snooze: '', tomorrow: 'Brace yourself', pick: '' };
+
+  const [first] = own(planned({}, task({ title: 'Dentist', ...today, labels })));
+
+  expect(first?.buttons?.tomorrow).toBe('Move to tomorrow');
+});
