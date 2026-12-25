@@ -348,13 +348,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-24, T-25, T-26
 - Context: SPEC US-03, US-04, US-13, US-15, US-27, F-3 · LLD §4 · files: src/services/{taskActions,publisher,drain}.ts, tests/services/*, tests/fakes/*, modules/backlog-native/android/src/main/AndroidManifest.xml
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every method in §4.1 has a test for its change and its message, including "Moved. Friday now has 6 tasks"
-  - [ ] Remind me in 1h leaves the task in Backlog with its reminder time
-  - [ ] Call it a day and Keep going after all reverse each other, and the flag ends at midnight
-  - [ ] Until M4 the published plan has no alarms. Until M5 the widget is not offered by Android
-- Result: —
+  - [x] Every method in §4.1 has a test for its change and its message, including "Moved. Friday now has 6 tasks"
+  - [x] Remind me in 1h leaves the task in Backlog with its reminder time
+  - [x] Call it a day and Keep going after all reverse each other, and the flag ends at midnight
+  - [x] Until M4 the published plan has no alarms. Until M5 the widget is not offered by Android
+- Result: ✅ every action with undo and message, random and clock-change tests; three review rounds; reminders and widget still switched off · approved under D-34 · 205b43d
 
 ### T-28 · Pictures and pack reading in Kotlin
 - Owner: backend-coder

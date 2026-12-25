@@ -49,6 +49,7 @@
 | D-45 | 2026-12-25 | Eye positions of The Crew (under D-34) | The art generator writes `crew-eyes.json`, checked with the art | typed by hand | T-19, T-20 |
 | D-46 | 2026-12-25 | Picture and pack reading, additions to the LLD (under D-34, owner to confirm) | Imported pictures also carry `mirror`; the `SavedPicture` fields and `PictureRejectedError` as built; a storage failure ends an import, only a bad sound is dropped and counted | as first written | T-28, T-30 |
 | D-47 | 2026-12-25 | Pupils of The Crew (under D-34, owner to confirm) | Pupil travel is limited per eye, so a pupil never leaves its white; only the lion is affected, drawings unchanged | as in the prototype, slightly outside | T-20 |
+| D-48 | 2026-12-25 | Order of taps and changes (under D-34, owner to confirm) | A recorded `tomorrow` tap older than the last change of the task changes nothing; a `changed_at` later than now is ignored; an edit cuts only text the owner changed | the older tap wins | T-27 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

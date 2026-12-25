@@ -37,6 +37,10 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Owner: may the font files (Bricolage Grotesque, Figtree) be downloaded from the Google Fonts GitHub page? T-32 is built without them.
+- From the T-27 review: T-38 hands back the stored text for an untouched field; T-50 asks for a sync when a drain changed something; T-48/T-50 get a time limit for native calls; T-58/T-59 file lists need publisher.ts, tests/services and handover.test.ts to remove REMINDERS_BEFORE_M4.
+- Owner, before M4: should a snooze after Call it a day ring; what to say for a task that is already done or gone; how to tell that a change was saved but the reminders were not updated.
+- LLD 1.1, 4.1 and 4.2: copy "Final rules" and the signatures from the T-27 report (TITLE_MAX, NOTES_MAX, textLength, titleOf, notesOf, clockAt; ActionDrain takes clock, TaskActions takes drain).
 - LLD 9.6 needs D-47 and the pupil rule as built. ui/crew and ui/today import each other: tidy when T-34 builds the real Today.
 - From the T-30 review: T-31 wires addIncluded, keeps the exception for the M1 sound folder until the owner answers, moves the publisher from newest to soundFor (packs loaded first, also for taps with the app closed) and splits the reading part out of the characters service; T-58 does the pack art in src/services/widgetSnapshot.ts and tests soundFor; T-74 uses the exclusive queue and splits the class first. LLD needs the PackStore and PackFiles ports.
 - Owner: may the new version delete the app copy of the sound chosen on the M1 test screen? Until then the clean-up in T-30 keeps it.
