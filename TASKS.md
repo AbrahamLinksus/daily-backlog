@@ -430,14 +430,14 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-20, T-22, T-33
 - Context: SPEC US-05, US-12, US-13, US-23, F-5 (Skipped), F-6 · LLD §1.1, §4.1, §8.1, §9.6 · files: src/ui/today/*, tests/ui/today/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Shows the character, line, "2 of 5 done" and tasks in ranked order with finished ones last
-  - [ ] Ticking a task changes the picture and line as in F-6
-  - [ ] Call it a day shows the "Given up" picture, and Keep going after all reverses it
-  - [ ] Tasks from earlier days show in the "left over" block and do not count toward the 5
-  - [ ] The scroll effect uses the chosen pack, with the contrast decision from T-22
-- Result: —
+  - [x] Shows the character, line, "2 of 5 done" and tasks in ranked order with finished ones last
+  - [x] Ticking a task changes the picture and line as in F-6
+  - [x] Call it a day shows the "Given up" picture, and Keep going after all reverses it
+  - [x] Tasks from earlier days show in the "left over" block and do not count toward the 5
+  - [x] The scroll effect uses the chosen pack, with the contrast decision from T-22
+- Result: ✅ on the emulator: ticks change the character and line, double tap on the last task changes only that one, call it a day also after a restart, scroll effect, empty day, 200% text at 320 dp, 0 crashes · approved under D-34 · 430454e
 
 ### T-35 · Backlog
 - Owner: frontend-coder

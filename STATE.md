@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-34, for later: the orange due words in Today on a solid patch wait for the owner (D-53 says white); 4 small points in review 2 of T-34; animated pack pictures and TalkBack not seen on a device; speed not measured with the real lists yet.
 - T-36 merged after the owner's yes to "Later" (D-58). The three reminder answers for T-58 are in (D-60 to D-62). T-88 (discard question) added.
 - T-38, for later: title and notes are counted differently (review 2, minor 4); new owner-visible words "Shorten the notes to save."; TalkBack not tried on a device yet.
 - T-37, for later: move PickerField out of DeadlineField.tsx into its own file; useWhen.ts:44/76 and AddSheet.tsx:51-54 minors in review2; LLD 1.5 title count is UTF-16 (decision 7); not seen on a device yet: date dialog in landscape, time dialog, TalkBack.
