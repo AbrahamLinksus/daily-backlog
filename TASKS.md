@@ -302,12 +302,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC US-07, F-3, F-6, F-11, F-12 · LLD §1.5, §4.1, §4.5, §9.5 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words"), docs/design/prototype.html (read)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every text the M2 screens and toasts need is here, so no screen holds its own wording
-  - [ ] Tests check the wording of each spec example, with Friday and one other day
-  - [ ] Dates use fixed English names whatever the phone's language is
-- Result: —
+  - [x] Every text the M2 screens and toasts need is here, so no screen holds its own wording
+  - [x] Tests check the wording of each spec example, with Friday and one other day
+  - [x] Dates use fixed English names whatever the phone's language is
+- Result: ✅ words for the M2 screens, 71 tests, review clean · approved under D-34 · aba22e0
 
 ### T-24 · Task rules: ranking, days and character state
 - Owner: backend-coder

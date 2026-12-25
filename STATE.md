@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-33 (app shell): with 3-button navigation and the phone in light mode the back/home bar is light with white icons, so they cannot be seen (AppTheme is DayNight). Make the app theme always dark in our own config plugin, without a new package, and check it on the emulator.
 - For later tasks: T-27 and T-37 pass `today` to the changed words and T-27 calls `enqueue` in drain and actions; T-30 needs a port for the pack tables; T-33 uses `startingText`; T-47/T-48 need ports for sync columns and a plain outbox read; remove `buttonLabels` from text.ts; a database newer than the app is opened without refusal (decide in M6); LLD 9.6 needs D-44 and the 100 dp floor, 8.6 needs D-45, SPEC F-3 the past-day words.
 - Owner: pun patterns match inside words ("Buy bread" gets the reading puns). Recommended: match whole words only.
 - Owner, before T-48 (stored data): add nullable `outbox.sent_title`? Without it a task renamed or trashed while its create is being sent can leave a second or lost Notion page. Recommended: yes.
