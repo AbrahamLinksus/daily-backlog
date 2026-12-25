@@ -69,6 +69,8 @@
 | D-65 | 2026-12-25 | Words when a change is saved but the reminders are not updated | "Saved, but your reminders aren't up to date. Trying again.", a small line above the tabs that stays until they are; the owner sees a drawing first | a message that goes after some seconds | T-56, T-89 |
 | D-66 | 2026-12-25 | Words of the test reminder | "Test reminder", "This is how your reminders will look and sound." | - | T-56 |
 | D-67 | 2026-12-25 | Look document (docs/DESIGN.md) | three edits so it matches D-53, D-54 and D-63, made by the orchestrator with the owner's yes | leave it | M4-docs |
+| D-68 | 2026-12-25 | Go through all tasks without waiting for the owner; texts and drawings by the recommended choice; emulator looks in batches; later tasks may be built before owner phone steps | Wait at each owner step | The owner: "speedrun properly through all tasks without me". The Notion database, new permissions or packages, deleting data and the phone proofs still wait for the owner | all |
+| D-69 | 2026-12-25 | The discard question also asks after a changed day, time or deadline, with the same words; Discard uses the danger colour | Text only | The change would be lost too | T-88 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

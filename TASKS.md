@@ -511,12 +511,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-33, T-37, T-38
 - Context: SPEC F-7 · LLD §9.1 · files: src/ui/nav/*, src/ui/sheets/*, src/domain/text.ts, tests/ui/nav/*, tests/ui/sheets/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Back, Close and a tap beside a sheet with unsaved text ask "Discard what you typed?" with Keep writing and Discard
-  - [ ] Keep writing loses nothing, and a sheet without changes closes without a question
-  - [ ] Closing after a save never asks
-- Result:
+  - [x] Back, Close and a tap beside a sheet with unsaved text ask "Discard what you typed?" with Keep writing and Discard
+  - [x] Keep writing loses nothing, and a sheet without changes closes without a question
+  - [x] Closing after a save never asks
+- Result: ✅ reviewed, 1691 tests; not yet seen on the emulator (batch look with M4) · approved under D-34 · 5a6a2a4
 
 ### T-86 · App icon (D-26)
 - Owner: frontend-coder
