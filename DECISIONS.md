@@ -51,6 +51,7 @@
 | D-47 | 2026-12-25 | Pupils of The Crew (under D-34, owner to confirm) | Pupil travel is limited per eye, so a pupil never leaves its white; only the lion is affected, drawings unchanged | as in the prototype, slightly outside | T-20 |
 | D-48 | 2026-12-25 | Order of taps and changes (under D-34, owner to confirm) | A recorded `tomorrow` tap older than the last change of the task changes nothing; a `changed_at` later than now is ignored; an edit cuts only text the owner changed | the older tap wins | T-27 |
 | D-49 | 2026-12-25 | Unused sound code from M1 (under D-34, owner to confirm) | The `SoundFiles` port, `ExpoSoundFiles`, its fake and their tests are removed; the M1 sound folder on the phone stays until the owner decides | keep them for a later task | T-31 |
+| D-50 | 2026-12-25 | Who approves (owner, in chat: "Yes, keep approving") | D-34 stays in force now that the owner is back: the orchestrator approves low and medium risk work that passes every check and review; high-stakes decisions stay with the owner. Replaces the end date in D-43 | every task to the owner | all |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
