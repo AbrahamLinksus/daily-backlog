@@ -985,15 +985,15 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-72, T-73
 - Context: SPEC US-14, US-28, US-29, F-12 · LLD §8.1, §8.2, §8.5, §8.7 · files: src/services/characters.ts, src/domain/packs.ts, src/adapters/files/pickers.ts, tests/services/characters.test.ts, tests/domain/packs.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
-  - [ ] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
-  - [ ] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
-  - [ ] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
-  - [ ] A changed picture or sound is published to the widget and notifications
-  - [ ] A replaced picture is stored under a new name, then the row changes, then the old files go. Files that no row uses are removed (from the T-28 review)
-- Result: —
+  - [x] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
+  - [x] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
+  - [x] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
+  - [x] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
+  - [x] A changed picture or sound is published to the widget and notifications
+  - [x] A replaced picture is stored under a new name, then the row changes, then the old files go. Files that no row uses are removed (from the T-28 review)
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 9 minor fixed, 1 minor open (characters.ts:147); Jest 2144 before joining with T-75; checked against stand-ins only; OPEN on a built app: cancelling a file picker, make, import and delete a pack · approved under D-34 · 97e3c11
 
 ### T-75 · Daily backup
 - Owner: backend-coder

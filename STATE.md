@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Pack editing (T-74): T-78 wraps exportFile in withLimit and shows saveSlow. A pack deleted during a save keeps its folder until the save ends or the next start. T-78 must stop a second Save tap. Open: characters.ts:147 marks a pack removed before the commit, so after a failed commit choosing it gives The Crew until a restart.
 - Backup (T-75): only phone storage and SD or USB folders until T-92. T-79 shows folderNotSupported and calls runDaily() after chooseFolder(). Owner questions: done tasks older than 30 days without Notion; always ask before a restore.
 - T-73: a hung cloud folder leaves a save unanswered until restart, so the T-78 screen needs a way out. try save and import with a real folder on the emulator, then tick its first criterion; Do Not Disturb while playing on the phone. LLD 13.1 and 13.2 need its lines.
 - Emulator round of 26 Dec, 03:16: late line, hidden names, restart, unsaved text, two missed reminders and the test reminder work. Open for T-63: damaged pack picture, snooze into the next day on a called-off day, time zone into another day.
