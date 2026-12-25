@@ -112,6 +112,7 @@ export const soundProblemText = {
   too_large: 'That file is too large. Choose one under 2 MB.',
   not_audio: "That sound can't be played. Choose another.",
   too_long: 'That sound is too long. Choose one of 10 seconds or less.',
+  pack_full: 'This pack is full. Remove a picture or sound first.',
 };
 
 // The M2 screens and toasts. Names of the pun buttons' plain actions are in labels.ts.

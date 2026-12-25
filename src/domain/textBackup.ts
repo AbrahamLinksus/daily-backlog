@@ -1,0 +1,38 @@
+/** Words of the daily backup and of restoring one: the Settings rows and the Restore sheet. */
+import type { Day } from './dates';
+import { shortDate } from './text';
+
+const countOf = (count: number): string => `${count} ${count === 1 ? 'task' : 'tasks'}`;
+
+/** The backup row of Settings. */
+export const backupText = {
+  name: 'Backup',
+  noFolder: 'Choose a folder to save a copy every day',
+  chooseFolder: 'Choose folder',
+  changeFolder: 'Change folder',
+  folder: (name: string) => `Saving to ${name}`,
+  notYet: 'No backup yet',
+  lastSaved: (day: Day) => `Last backup on ${shortDate(day)}`,
+  lastFailed: (day: Day) => `Last backup failed on ${shortDate(day)}`,
+};
+
+/** The restore row of Settings and the Restore sheet (LLD §10.4). */
+export const restoreText = {
+  heading: 'Restore',
+  note: 'Bring tasks back from a backup file',
+  chooseFile: 'Choose file',
+  /** The file picked: '24 Dec 2026, 16 tasks'. */
+  fileSummary: (day: Day, count: number) =>
+    `${shortDate(day)} ${day.slice(0, 4)}, ${countOf(count)}`,
+  /** Above the titles that would be removed. */
+  willRemove: (count: number) =>
+    count === 1 ? 'This task will be removed' : `These ${count} tasks will be removed`,
+  confirm: 'Restore',
+  /** The removal list is no longer the one shown, so nothing was restored yet. */
+  listChanged: 'The list of tasks to remove has changed. Check it again.',
+  done: 'Restored from the backup',
+  needsInternet: 'Connect to the internet to restore.',
+  notABackup: "This isn't a backup from this app. Nothing was changed.",
+  safetyCopyFailed:
+    "A copy of your current tasks couldn't be saved, so nothing was restored. Try again.",
+};
