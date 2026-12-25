@@ -443,12 +443,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-33
 - Context: SPEC US-25, US-27, F-3, F-7 · LLD §2.1, §4.1, §9.2 · files: src/ui/screens/BacklogScreen.tsx, src/ui/screens/backlog/*, tests/ui/screens/BacklogScreen.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Each task shows its due date and four pun buttons, and each button works
-  - [ ] Adding a deadline to the last task moves it above all tasks without one
-  - [ ] After Remind me in 1h the task stays, with "Reminder at 3:10 PM"
-- Result: —
+  - [x] Each task shows its due date and four pun buttons, and each button works
+  - [x] Adding a deadline to the last task moves it above all tasks without one
+  - [x] After Remind me in 1h the task stays, with "Reminder at 3:10 PM"
+- Result: ✅ on the emulator: lists and actions, double tap moves one task, thin line and shadow gone (measured), empty backlog button, 200% text, landscape, 0 crashes · approved under D-34 · a322aa0
 
 ### T-36 · Week with the "Later" group
 - Owner: frontend-coder
