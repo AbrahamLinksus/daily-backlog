@@ -489,12 +489,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-20, T-33
 - Context: SPEC US-14, F-12 step 1 · LLD §8.1, §9.2 · files: src/ui/sheets/{SettingsSheet,CharacterSheet}.tsx, src/ui/sheets/characters/*, tests/ui/sheets/{SettingsSheet,CharacterSheet}.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Character lists every pack with three of its pictures, and one tap switches Today
-  - [ ] Settings shows only rows that already work. No row leads nowhere
-  - [ ] A picture or pack file that never answers ends with a message after a time limit (from the T-28 review)
-- Result: —
+  - [x] Character lists every pack with three of its pictures, and one tap switches Today
+  - [x] Settings shows only rows that already work. No row leads nowhere
+  - [x] A picture or pack file that never answers ends with a message after a time limit (from the T-28 review)
+- Result: ✅ on the emulator: one tap switches Today both ways, the choice is kept, a damaged pack never blocks The Crew and nothing of it is deleted, 200% text at 320 dp, 0 crashes · approved under D-34 · c7b12e5
 
 ### T-40 · Speed test build
 - Owner: backend-coder
