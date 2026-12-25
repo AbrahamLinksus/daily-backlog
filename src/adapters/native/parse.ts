@@ -1,6 +1,6 @@
 /** Hand-written checks of what the native module answers. */
 import type { ReminderStatus } from '../../domain/alarmPlan';
-import { parseDay } from '../../domain/dates';
+import { parseClock24, parseDay, type Clock24, type Day } from '../../domain/dates';
 import type { CharacterState } from '../../domain/task';
 import type {
   ImportedPack,
@@ -164,3 +164,13 @@ export function parseIncludedPacks(json: string): string[] {
   const list = Array.isArray(names) ? names : bad('names');
   return list.map((name: unknown) => (typeof name === 'string' ? name : bad('names')));
 }
+
+/** The chosen day or time of a dialog, null when nothing was chosen. */
+function chosen<T>(json: string, read: (text: string) => T | null): T | null {
+  const fields = answer(json);
+  return fields.value === null ? null : (read(text(fields, 'value')) ?? bad('value'));
+}
+
+export const parsePickedDay = (json: string): Day | null => chosen(json, parseDay);
+
+export const parsePickedTime = (json: string): Clock24 | null => chosen(json, parseClock24);

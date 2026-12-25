@@ -16,6 +16,7 @@ import com.facebook.react.bridge.ReactContext
 import com.facebook.react.common.LifecycleState
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.modules.ModuleDefinitionBuilder
@@ -50,6 +51,8 @@ class BacklogNativeModule : Module() {
     private val pictures: PictureCommands by lazy {
         PictureCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
     }
+
+    private val dialogs = DialogCommands({ appContext.currentActivity })
 
     /** True if the app is in front and was told; otherwise the drain service has to run. */
     private fun tellAppInFront(): Boolean {
@@ -106,6 +109,7 @@ class BacklogNativeModule : Module() {
                 cancelTidyAgain()
                 DrainSignal.forget()
                 SoundCommands.stopPreview()
+                main.post(dialogs::cancel)
             }
 
             AsyncFunction("readActions") { -> reminders.readActions() }
@@ -133,7 +137,19 @@ class BacklogNativeModule : Module() {
             }
 
             pictureFunctions()
+
+            dialogFunctions()
         }
+
+    private fun ModuleDefinitionBuilder.dialogFunctions() {
+        AsyncFunction("pickDate") { json: String, promise: Promise ->
+            dialogs.pickDate(json, promise::resolve, promise::reject)
+        }.runOnQueue(Queues.MAIN)
+
+        AsyncFunction("pickTime") { json: String, promise: Promise ->
+            dialogs.pickTime(json, promise::resolve, promise::reject)
+        }.runOnQueue(Queues.MAIN)
+    }
 
     private fun ModuleDefinitionBuilder.pictureFunctions() {
         AsyncFunction("inspectPicture") { uri: String, promise: Promise ->

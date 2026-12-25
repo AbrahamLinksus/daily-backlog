@@ -14,6 +14,8 @@ export interface NativeModuleApi {
   savePicture(uri: string, folder: string, name: string): Promise<string>;
   importPack(uri: string, folder: string): Promise<string>;
   includedPacks(): Promise<string>;
+  pickDate(json: string): Promise<string>;
+  pickTime(json: string): Promise<string>;
   addListener(event: 'actionsRecorded', listener: () => void): { remove(): void };
 }
 

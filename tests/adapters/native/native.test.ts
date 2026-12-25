@@ -26,6 +26,8 @@ const native: NativeModuleApi = {
   savePicture: (_uri, _folder, name) => reply('picture')(name),
   importPack: (_uri, folder) => reply('pack')(folder),
   includedPacks: reply('included'),
+  pickDate: reply('day'),
+  pickTime: reply('time'),
   addListener: () => ({ remove: () => void sent.push('removed') }),
 };
 

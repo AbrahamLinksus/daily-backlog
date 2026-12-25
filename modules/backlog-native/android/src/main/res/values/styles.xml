@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The date and time dialogs, dark like the app whatever the phone's own theme is. -->
+    <style name="BacklogPicker" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/picker_accent</item>
+        <item name="android:colorBackground">@color/picker_card</item>
+        <item name="android:colorBackgroundFloating">@color/picker_card</item>
+    </style>
+</resources>
