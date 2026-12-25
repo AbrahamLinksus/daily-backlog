@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-44: T-49 must allow reconnecting to the old database while changes are unsent; T-47/T-52: LLD has no state for "online but the read failed" (words exist); T-52: show "Synced with Notion" only if nothing failed or waits.
 - T-65 follow-ups for T-66: renumber `order` in widget-cases.json (timed task first), its expected rows and WidgetTickTest together, then drop `byTask` in widgetSnapshot.test.ts; add a Jest test for the 50-row cap. Known: over 50 tasks on one day the done count is too low (needs an LLD change).
 - T-62: SPEC F-5 says "the backlog is listed", built is the 8 most pressing (D-75). A failed add freeing Finish has no test of its own.
 - T-61: the setup sheet is reachable only once T-60 is in; its emulator steps are run then.

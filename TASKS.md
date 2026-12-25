@@ -575,11 +575,11 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-43
 - Context: SPEC US-17, F-8 · LLD §5.3, §5.5, §9.2 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words")
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every sync state, connection result and question in §5.3 and §5.5 has its text
-  - [ ] Tests check "Connected, 16 tasks", "Offline. 3 changes waiting." and the missing column text
-- Result: —
+  - [x] Every sync state, connection result and question in §5.3 and §5.5 has its text
+  - [x] Tests check "Connected, 16 tasks", "Offline. 3 changes waiting." and the missing column text
+- Result: ✅ reviewed, 0 critical, 0 major, 4 minor fixed; 1799 tests · approved under D-34 · 403227d
 
 ### T-46 · Column mapping and conflict rules
 - Owner: backend-coder
