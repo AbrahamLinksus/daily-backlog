@@ -1,4 +1,4 @@
-/** The optional deadline: a button that opens the date dialog, and Clear. */
+/** The optional deadline, and the box for any value that is chosen in a dialog. */
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { Day } from '../../domain/dates';
@@ -14,34 +14,60 @@ interface Props {
 
 export function DeadlineField({ value, onChange }: Props) {
   const { pickDate } = useDialogs();
-  const large = useWindowDimensions().fontScale >= LARGE_TEXT;
-  const shown = value === null ? scheduleText.noDeadline : longDate(value);
   // A dialog closed without a choice changes nothing.
   const pick = async () => {
     const day = await pickDate(value, null);
     if (day !== null) onChange(day);
   };
   return (
+    <PickerField
+      empty={scheduleText.noDeadline}
+      label={scheduleText.deadlineField}
+      onClear={{ label: scheduleText.clearDeadline, run: () => onChange(null) }}
+      onPick={pick}
+      testID="deadline"
+      value={value === null ? null : longDate(value)}
+    />
+  );
+}
+
+interface FieldProps {
+  label: string;
+  /** Null shows `empty`, and nothing to clear. */
+  value: string | null;
+  empty: string;
+  onPick: () => Promise<void>;
+  /** Without it there is no Clear. `label` is what a screen reader hears. */
+  onClear?: { label: string; run: () => void };
+  /** The buttons are `<testID>-pick` and `<testID>-clear`. */
+  testID: string;
+}
+
+/** A value chosen in a dialog: a box that opens it, and Clear. */
+export function PickerField({ label, value, empty, onPick, onClear, testID }: FieldProps) {
+  const large = useWindowDimensions().fontScale >= LARGE_TEXT;
+  const shown = value ?? empty;
+  return (
     <View style={styles.field}>
       <Text importantForAccessibility="no" style={styles.label}>
-        {scheduleText.deadlineField}
+        {label}
       </Text>
       <View style={large ? styles.stacked : styles.row}>
         <Press
           face={styles.box}
-          label={`${scheduleText.deadlineField}, ${shown}`}
-          onPress={pick}
+          label={`${label}, ${shown}`}
+          onPress={onPick}
           {...(large ? {} : { style: styles.wide })}
-          testID="deadline-pick"
+          testID={`${testID}-pick`}
         >
           <Text style={[styles.value, value === null && styles.none]}>{shown}</Text>
         </Press>
-        {value === null ? null : (
+        {value === null || !onClear ? null : (
           <Press
             face={styles.clear}
-            label={scheduleText.clearDeadline}
-            onPress={() => onChange(null)}
-            testID="deadline-clear"
+            label={onClear.label}
+            onPress={onClear.run}
+            testID={`${testID}-clear`}
           >
             <Text style={styles.clearText}>{scheduleText.clear}</Text>
           </Press>
