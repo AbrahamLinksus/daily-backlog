@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Owner: may the new version delete the app copy of the sound chosen on the M1 test screen? Until then the clean-up in T-30 keeps it.
+- Emulator, once T-31 or T-37 opens the date and time dialogs: greyed days before the minimum, dark look, and the date dialog in landscape (if it is cut off, lock the orientation while it is open). The screen that opens them must catch ERR_DIALOG. LLD 13.1 and CONVENTIONS need ERR_DIALOG and the dialogs package.
 - From the T-24 review: T-27 adds the title and notes length limits of LLD 1.5 (src/domain/task.ts, with a test; signatures to LLD 1.1); T-34 passes only tasksOn(tasks, now.day) to characterView and tests it with a left-over task; T-56 looks at day.ts in the two daylight-saving hours.
 - Where Call it a day is built: with 200% text in a short window the header links can be reached but are already dim.
 - Emulator, with T-30 or T-31: measure memory for a 64-megapixel interlaced PNG, lossless WebP and progressive JPEG, and look at the outlines of a 3400 px still scaled to 1000 (if jagged, halve in steps in `AndroidPictureCodec.writeWebp`). LLD 8.5 and 13.2 need D-46.

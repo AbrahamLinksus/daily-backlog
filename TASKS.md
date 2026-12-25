@@ -372,11 +372,11 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-28
 - Context: SPEC F-3 · LLD §0.1 (Pickers), §13.1 (`SystemDialogs`) · files: native/module/*, src/ports/native.ts, src/adapters/native/*, tests/adapters/native/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Both dialogs return the chosen value, or null when cancelled
-  - [ ] The date dialog does not offer days before the minimum
-- Result: —
+  - [x] Both dialogs return the chosen value, or null when cancelled
+  - [x] The date dialog does not offer days before the minimum
+- Result: ✅ date and time dialogs in the dark look, unit-tested and compiled; not yet seen on a screen · approved under D-34 · d02794e
 
 ### T-30 · Characters service
 - Owner: backend-coder
