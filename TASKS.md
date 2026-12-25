@@ -917,11 +917,11 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: frontend-coder
 - Depends on: T-68
 - Context: SPEC F-10 · LLD §3.1 (`Settings`), §7.2, §13.1 (`WidgetHost`) · files: src/ui/sheets/SettingsSheet.tsx, src/ui/sheets/settings/*, tests/ui/sheets/SettingsSheet.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Add widget shows only where the launcher allows it
-  - [ ] Hide task names on widget changes the widget at once
-- Result: —
+  - [x] Add widget shows only where the launcher allows it
+  - [x] Hide task names on widget changes the widget at once
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2043 tests; emulator: Add widget and hide names work; OPEN: widget after a restart not proven · approved under D-34 · 1669f28
 
 ### T-91 · The widget says "late" when the reminder rings
 - Owner: backend-coder

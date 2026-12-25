@@ -34,6 +34,12 @@ it('deleting a pack names it and says its pictures and sounds go', () => {
   expect(packText.deleted('My pack 2')).toBe('My pack 2 deleted');
 });
 
+it('a picture that is refused or cannot be saved says what to do', () => {
+  expect(packText.badPicture).toBe("That picture can't be used. Choose another.");
+  expect(packText.nothingToSave).toBe('Add a picture or sound first');
+  expect(packText.full).toBe('This pack is full. Remove a picture or sound first.');
+});
+
 describe('the states of the pack editor', () => {
   it('are named as SPEC F-6 names them', () => {
     expect(Object.values(packText.states).map((s) => s.name)).toEqual([

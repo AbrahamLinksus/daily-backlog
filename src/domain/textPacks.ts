@@ -4,6 +4,7 @@
  * sound was refused is `soundProblemText` there.
  */
 import type { CharacterState } from './task';
+import { soundProblemText } from './text';
 
 const STATES: Record<CharacterState, { name: string; when: string }> = {
   nothing_done: { name: 'Nothing done', when: '0 tasks' },
@@ -28,6 +29,10 @@ export const packText = {
   soundsDropped: (count: number) => `${count} ${count === 1 ? 'sound' : 'sounds'} couldn't be used`,
   saveAsFile: 'Save pack as a file',
   saved: 'Pack saved',
+  /** A pack with no picture and no sound is not saved as a file. */
+  nothingToSave: 'Add a picture or sound first',
+  /** A picture or sound that would take the pack over its size limit. */
+  full: soundProblemText.pack_full,
   delete: 'Delete pack',
   deleteTitle: 'Delete this pack?',
   deleteBody: (name: string) =>
@@ -60,7 +65,7 @@ export const packText = {
   silent: 'Your phone is on silent.',
   cutOff: 'Part of this picture is cut off',
   noSeeThrough: 'This picture has no see-through background, so it shows as a rectangle.',
-  badPicture: "That picture can't be used",
+  badPicture: "That picture can't be used. Choose another.",
   keepPicture: 'Keep it',
   chooseAnother: 'Choose another',
 };

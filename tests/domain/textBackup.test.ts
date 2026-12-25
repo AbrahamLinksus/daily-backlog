@@ -20,10 +20,15 @@ it.each([
 });
 
 it.each([
+  [0, 'No tasks will be removed.'],
   [1, 'This task will be removed'],
   [2, 'These 2 tasks will be removed'],
 ])('a restore that removes %i tasks says "%s"', (count, words) => {
   expect(restoreText.willRemove(count)).toBe(words);
+});
+
+it('the restore row says that tasks and settings are put back', () => {
+  expect(restoreText.note).toBe('Put your tasks and settings back as they were in a backup file');
 });
 
 it('the messages the documents word are kept word for word', () => {

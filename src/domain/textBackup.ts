@@ -19,14 +19,16 @@ export const backupText = {
 /** The restore row of Settings and the Restore sheet (LLD §10.4). */
 export const restoreText = {
   heading: 'Restore',
-  note: 'Bring tasks back from a backup file',
+  note: 'Put your tasks and settings back as they were in a backup file',
   chooseFile: 'Choose file',
   /** The file picked: '24 Dec 2026, 16 tasks'. */
   fileSummary: (day: Day, count: number) =>
     `${shortDate(day)} ${day.slice(0, 4)}, ${countOf(count)}`,
   /** Above the titles that would be removed. */
-  willRemove: (count: number) =>
-    count === 1 ? 'This task will be removed' : `These ${count} tasks will be removed`,
+  willRemove: (count: number) => {
+    if (count === 0) return 'No tasks will be removed.';
+    return count === 1 ? 'This task will be removed' : `These ${count} tasks will be removed`;
+  },
   confirm: 'Restore',
   /** The removal list is no longer the one shown, so nothing was restored yet. */
   listChanged: 'The list of tasks to remove has changed. Check it again.',
