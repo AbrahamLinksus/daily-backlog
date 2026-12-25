@@ -257,12 +257,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC F-6 (The Crew) · LLD §8.6 · files: scripts/build-crew.mjs, scripts/check.sh, tests/scripts/build-crew.test.ts, docs/design/prototype.html (read, `CREW` only)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] From test shapes it writes the whole, back and front SVG and the Android vector
-  - [ ] The view box touches the drawing's edges, strokes included
-  - [ ] `--check` fails when a generated file is out of date, and `check.sh` runs it
-- Result: —
+  - [x] From test shapes it writes the whole, back and front SVG and the Android vector
+  - [x] The view box touches the drawing's edges, strokes included
+  - [x] `--check` fails when a generated file is out of date, and `check.sh` runs it
+- Result: ✅ SVG layers, Android vector and eye positions, checked by check.sh; vectors not yet compiled by Android · approved under D-34 · c063c1b
 
 ### T-20 · The Crew's art in the app
 - Owner: frontend-coder
