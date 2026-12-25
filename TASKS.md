@@ -858,12 +858,12 @@ Starts after T-64. One chain, because each part needs the one before.
 - Owner: backend-coder
 - Depends on: T-64
 - Context: SPEC US-21, F-6 (late line), F-10 · LLD §1.5, §7.1, §7.2, §16 · files: src/domain/{widgetSnapshot,text}.ts, src/services/{widgetSnapshot,publisher}.ts, tests/domain/{widgetSnapshot,text}.test.ts, tests/services/{widgetSnapshot,publisher}.test.ts, tests/fixtures/shared/widget-cases.json
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] With names hidden, the late line is "One task is still waiting." and no task name is anywhere in the widget's data
-  - [ ] The data covers today and the next 7 days, so midnight needs no JavaScript
-  - [ ] Jest passes every case in `widget-cases.json`
-- Result: —
+  - [x] With names hidden, the late line is "One task is still waiting." and no task name is anywhere in the widget's data
+  - [x] The data covers today and the next 7 days, so midnight needs no JavaScript
+  - [x] Jest passes every case in `widget-cases.json`
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 1807 tests, Kotlin fixture tests in the full check · approved under D-34 · 248b9f5
 
 ### T-66 · Final widget rules in Kotlin
 - Owner: backend-coder

@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-65 follow-ups for T-66: renumber `order` in widget-cases.json (timed task first), its expected rows and WidgetTickTest together, then drop `byTask` in widgetSnapshot.test.ts; add a Jest test for the 50-row cap. Known: over 50 tasks on one day the done count is too low (needs an LLD change).
 - T-62: SPEC F-5 says "the backlog is listed", built is the 8 most pressing (D-75). A failed add freeing Finish has no test of its own.
 - T-61: the setup sheet is reachable only once T-60 is in; its emulator steps are run then.
 - T-45: LLD 5.1 needs D-74. T-47/T-48: check the lease before writing (one request can take about 2 min 9 s), stop on `busy`, handle `row: null`, catch KeyVaultError separately. T-49: call cancelWaits() on connect and disconnect; a connect right after can still answer busy.
