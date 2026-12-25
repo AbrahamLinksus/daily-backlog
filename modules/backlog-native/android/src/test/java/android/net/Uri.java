@@ -18,6 +18,10 @@ public class Uri {
         return new Uri(text);
     }
 
+    public static Uri fromParts(String scheme, String part, String fragment) {
+        return new Uri(scheme + ":" + part + (fragment == null ? "" : "#" + fragment));
+    }
+
     public static Uri fromFile(File file) {
         return new Uri("file://" + file.getPath());
     }

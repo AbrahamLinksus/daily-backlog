@@ -3,6 +3,7 @@ package app.dailybacklog.nativekit.sounds
 import android.app.FakePhoneNotifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.logic.AlarmKind
 import app.dailybacklog.nativekit.logic.AlarmPlan
 import app.dailybacklog.nativekit.logic.AlarmStyleChoice
@@ -41,7 +42,7 @@ class SoundPostingTest {
     private val channels by lazy { SoundChannels(FakeApp(temporary.root), android, phone.store) }
 
     private fun notifier(on: SoundChannels = channels) =
-        ReminderNotifier(FakeApp(temporary.root), android) { on.current() }
+        ReminderNotifier(FakeApp(temporary.root), android, ReminderNotices(android)) { on.current() }
 
     private val plan =
         AlarmPlan(

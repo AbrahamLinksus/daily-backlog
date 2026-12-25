@@ -2,6 +2,7 @@ package app.dailybacklog.nativekit.sounds
 
 import android.app.FakePhoneNotifications
 import android.content.ContextWrapper
+import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.logic.AlarmWhen
 import app.dailybacklog.nativekit.logic.MissedSounds
 import app.dailybacklog.nativekit.logic.NoticeLock
@@ -26,7 +27,7 @@ class SoundSilenceTest {
     @Test
     fun aConfirmationAndroidRefusesIsNeverRetriedOnAChannelWithSound() {
         val android = FakePhoneNotifications().apply { refused += "confirmations" }
-        val notifier = ReminderNotifier(FakeApp(temporary.root), android)
+        val notifier = ReminderNotifier(FakeApp(temporary.root), android, ReminderNotices(android))
 
         assertThrows(SecurityException::class.java) { notifier.confirm("made-up", "Moved") }
 

@@ -13,13 +13,13 @@ import app.dailybacklog.nativekit.logic.NoticeRules
 import app.dailybacklog.nativekit.sounds.SoundChannels
 
 private const val TAG = "BacklogNative"
-private const val MISSED_GROUP = "missed"
 private const val CONFIRMATION_MS = 5_000L
 
 /** Puts reminders and their confirmations on screen, one per tag. */
 internal class ReminderNotifier(
     private val context: Context,
     private val manager: NotificationManager,
+    private val notices: ReminderNotices,
     private val soundChannel: () -> String? = { null },
 ) {
     /** [quiet] is for all but the first of several missed reminders shown together. */
@@ -34,15 +34,20 @@ internal class ReminderNotifier(
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(openAppIntent(context, plan.openUrl))
                 .setAutoCancel(true)
+                .setGroup(ReminderNotices.GROUP)
+                .setDeleteIntent(DismissReceiver.pending(context, plan.notificationTag))
         NoticeRules.buttons(plan).forEach { (kind, label) ->
             notice.addAction(button(plan, kind, label))
         }
         if (quiet) {
-            // A child of a group that lets only its summary alert, and there is no summary.
-            notice.setGroup(MISSED_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
+            // Only the summary may alert for this one, and the summary is silent.
+            notice.setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
         }
         // Only a reminder is retried with the default sound: a confirmation is always silent.
         post(plan.notificationTag, notice, retryOn = ReminderChannels.REMINDERS)
+        notices.posted(plan.notificationTag)
+        // After the reminder, which has alerted by now whatever happens to the summary.
+        postSummary()
     }
 
     /** Replaces the tapped reminder with [text] for 5 seconds, silently; null just closes it. */
@@ -51,14 +56,19 @@ internal class ReminderNotifier(
         text: String?,
     ) {
         if (text == null) {
-            manager.cancel(tag, ReminderNotices.ID)
+            notices.cancel(setOf(tag))
             return
         }
         val notice =
             builder(ReminderChannels.CONFIRMATIONS)
                 .setContentTitle(text)
                 .setTimeoutAfter(CONFIRMATION_MS)
-        post(tag, notice)
+        try {
+            // Not in the reminders' group, so it may have left their summary alone.
+            post(tag, notice)
+        } finally {
+            notices.tidy(setOf(tag))
+        }
     }
 
     /**
@@ -72,7 +82,22 @@ internal class ReminderNotifier(
                     it.id == ReminderNotices.ID &&
                     !it.notification.actions.isNullOrEmpty()
             }
-        if (stale) manager.cancel(tag, ReminderNotices.ID)
+        if (stale) notices.cancel(setOf(tag))
+    }
+
+    /** It never sounds: it lets only its children alert. No task is named on it. */
+    private fun postSummary() {
+        try {
+            val summary =
+                builder(ReminderChannels.REMINDERS)
+                    .setContentTitle(context.getString(R.string.channel_reminders))
+                    .setGroup(ReminderNotices.GROUP)
+                    .setGroupSummary(true)
+                    .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
+            manager.notify(ReminderNotices.SUMMARY_TAG, ReminderNotices.SUMMARY_ID, summary.build())
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "no summary: ${error.javaClass.simpleName}")
+        }
     }
 
     private fun builder(channel: String): Notification.Builder {
@@ -119,6 +144,7 @@ internal class ReminderNotifier(
             return ReminderNotifier(
                 app,
                 app.getSystemService(NotificationManager::class.java),
+                ReminderNotices.of(app),
             ) { SoundChannels.of(app).current() }
         }
     }

@@ -1,10 +1,14 @@
 package app.dailybacklog.nativekit.module
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import app.dailybacklog.nativekit.alarms.AlarmScheduler
+import app.dailybacklog.nativekit.alarms.ReminderNotices
 import app.dailybacklog.nativekit.alarms.inBackground
 import app.dailybacklog.nativekit.logic.ArmSteps
 import app.dailybacklog.nativekit.logic.BridgeJson
+import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.logic.SettingsPage
 import app.dailybacklog.nativekit.logic.byWire
 import app.dailybacklog.nativekit.widget.WidgetRedraw
@@ -17,7 +21,13 @@ import expo.modules.kotlin.modules.ModuleDefinition
 
 private const val ACTIONS_RECORDED = "actionsRecorded"
 
+/** Android may handle a tap on a notification only after the app has come to the front. */
+private const val TIDY_AGAIN_MS = 2_000L
+
 class BacklogNativeModule : Module() {
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private var tidyAgain: Runnable? = null
+
     private val reminders: ReminderCommands
         get() {
             val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -54,6 +64,23 @@ class BacklogNativeModule : Module() {
         }
     }
 
+    /** A tap on a reminder opens the app, and may leave the reminders' summary alone. */
+    private fun tidyReminders(context: Context) {
+        tidyOnce(context)
+        cancelTidyAgain()
+        tidyAgain = Runnable { tidyOnce(context) }.also { main.postDelayed(it, TIDY_AGAIN_MS) }
+    }
+
+    private fun cancelTidyAgain() {
+        tidyAgain?.let(main::removeCallbacks)
+    }
+
+    private fun tidyOnce(context: Context) {
+        inBackground("tidy") {
+            NoticeLock.hold { ReminderNotices.of(context).tidyOnOpen() }
+        }
+    }
+
     override fun definition() =
         ModuleDefinition {
             Name("BacklogNative")
@@ -63,9 +90,15 @@ class BacklogNativeModule : Module() {
             OnCreate {
                 DrainSignal.listen(::tellAppInFront)
                 appContext.reactContext?.let(::armAndRedraw)
+                appContext.reactContext?.let(::tidyReminders)
+            }
+
+            OnActivityEntersForeground {
+                appContext.reactContext?.let(::tidyReminders)
             }
 
             OnDestroy {
+                cancelTidyAgain()
                 DrainSignal.forget()
                 SoundCommands.stopPreview()
             }

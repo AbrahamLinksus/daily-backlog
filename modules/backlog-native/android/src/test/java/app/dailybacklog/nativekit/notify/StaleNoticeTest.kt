@@ -14,7 +14,7 @@ private class Posted(
     private val buttons: Int,
 ) : StatusBarNotification("p", "p", 0, "t", 0, 0, 0, Notification(), null, 0L) {
     private val notice =
-        Notification().also {
+        Notification.Builder(ContextWrapper(null), "reminders").setGroup(ReminderNotices.GROUP).build().also {
             if (buttons > 0) it.actions = arrayOfNulls<Notification.Action>(buttons)
         }
 
@@ -30,7 +30,7 @@ class StaleNoticeTest {
 
     private fun screen(vararg posted: Posted) = FakeNotificationManager(posted.toList())
 
-    private fun notifier(screen: FakeNotificationManager) = ReminderNotifier(ContextWrapper(null), screen)
+    private fun notifier(screen: FakeNotificationManager) = ReminderNotifier(ContextWrapper(null), screen, ReminderNotices(screen))
 
     @Test
     fun aTapOnAGoneAlarmRemovesItsReminderAndNoOther() {
@@ -38,6 +38,7 @@ class StaleNoticeTest {
 
         notifier(screen).dismissStale("one")
 
+        // "two" is still there, so the summary stays.
         assertEquals(listOf("one:$id"), screen.cancelled)
     }
 
@@ -65,6 +66,7 @@ class StaleNoticeTest {
 
         notifier(screen).confirm("one", null)
 
-        assertEquals(listOf("one:$id"), screen.cancelled)
+        val summary = "${ReminderNotices.SUMMARY_TAG}:${ReminderNotices.SUMMARY_ID}"
+        assertEquals(listOf("one:$id", summary), screen.cancelled)
     }
 }

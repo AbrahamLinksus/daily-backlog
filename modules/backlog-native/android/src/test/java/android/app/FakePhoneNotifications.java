@@ -8,14 +8,17 @@ import java.util.Map;
 
 /**
  * A test stand-in that keeps channels and posted notifications, as Android does: making a channel
- * that exists changes nothing, and deleting one removes its notifications.
+ * that exists changes nothing, deleting one removes its notifications, and cancelling a group's
+ * summary cancels the group.
  */
 public class FakePhoneNotifications extends NotificationManager {
     public final Map<String, NotificationChannel> channels = new LinkedHashMap<>();
     public final Map<String, Notification> shown = new LinkedHashMap<>();
+    private final Map<String, Integer> ids = new LinkedHashMap<>();
     /** Channels on which posting fails, as for a sound Android may not read. */
     public final List<String> refused = new ArrayList<>();
     public boolean channelCreationFails;
+    public boolean summaryFails;
 
     @Override
     public void createNotificationChannelGroup(NotificationChannelGroup group) {
@@ -55,25 +58,51 @@ public class FakePhoneNotifications extends NotificationManager {
         if (refused.contains(notification.getChannelId())) {
             throw new SecurityException("sound not readable");
         }
+        if (summaryFails && notification.isGroupSummary()) {
+            throw new IllegalStateException("refused");
+        }
         shown.put(tag, notification);
+        ids.put(tag, id);
     }
 
     @Override
     public void cancel(String tag, int id) {
-        shown.remove(tag);
+        if (!shown.containsKey(tag) || ids.get(tag) != id) {
+            return;
+        }
+        Notification gone = shown.remove(tag);
+        if (gone.isGroupSummary()) {
+            shown.values().removeIf(it -> gone.getGroup().equals(it.getGroup()));
+        }
     }
 
     @Override
     public StatusBarNotification[] getActiveNotifications() {
-        return shown.values().stream().map(Posted::new).toArray(StatusBarNotification[]::new);
+        return shown.entrySet().stream()
+                .map(it -> new Posted(it.getKey(), ids.get(it.getKey()), it.getValue()))
+                .toArray(StatusBarNotification[]::new);
     }
 
     private static final class Posted extends StatusBarNotification {
+        private final String postedTag;
+        private final int postedId;
         private final Notification notice;
 
-        Posted(Notification notice) {
+        Posted(String tag, int id, Notification notice) {
             super("p", "p", 0, "t", 0, 0, 0, notice, null, 0L);
+            this.postedTag = tag;
+            this.postedId = id;
             this.notice = notice;
+        }
+
+        @Override
+        public String getTag() {
+            return postedTag;
+        }
+
+        @Override
+        public int getId() {
+            return postedId;
         }
 
         @Override

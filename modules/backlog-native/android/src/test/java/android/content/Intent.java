@@ -21,6 +21,14 @@ public class Intent {
     public Intent(String action, Uri data) {
     }
 
+    public Intent setData(Uri data) {
+        return this;
+    }
+
+    public Intent putExtra(String name, String value) {
+        return this;
+    }
+
     /** Fails as in the test jar: the widget tests rely on an alarm that cannot be armed. */
     public Intent setAction(String action) {
         throw new RuntimeException("Intent is not mocked");

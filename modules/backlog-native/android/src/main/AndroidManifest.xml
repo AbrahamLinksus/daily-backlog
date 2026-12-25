@@ -21,6 +21,11 @@
             android:name="app.dailybacklog.nativekit.notify.ActionReceiver"
             android:exported="false" />
 
+        <!-- A reminder swiped away. -->
+        <receiver
+            android:name="app.dailybacklog.nativekit.notify.DismissReceiver"
+            android:exported="false" />
+
         <!-- Runs the JavaScript task that applies a recorded tap. -->
         <service
             android:name="app.dailybacklog.nativekit.module.DrainService"

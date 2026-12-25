@@ -55,6 +55,7 @@ class ManifestTest {
             listOf(
                 "$PACKAGE.AlarmReceiver",
                 "$kit.notify.ActionReceiver",
+                "$kit.notify.DismissReceiver",
                 "$PACKAGE.SystemEventReceiver",
                 "$kit.widget.BacklogWidgetProvider",
                 "$kit.widget.TickReceiver",
