@@ -1,0 +1,22 @@
+{
+  "ok": { "version": 1, "result": "ok" },
+  "newer_actions": { "version": 1, "result": "newer_actions" },
+  "older_store": { "version": 1, "result": "older_store" },
+  "status": {
+    "version": 1,
+    "notifications": true,
+    "channelOn": false,
+    "exactAlarms": true,
+    "batteryUnrestricted": false
+  },
+  "saved": {
+    "version": 1,
+    "file": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+    "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "type": "wav",
+    "bytes": 4000,
+    "durationMs": 900
+  },
+  "refused": { "version": 1, "problem": "too_long" },
+  "played": { "version": 1, "muted": true }
+}

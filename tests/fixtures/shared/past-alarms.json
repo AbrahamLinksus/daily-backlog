@@ -1,0 +1,292 @@
+{
+  "unanswered": [
+    {
+      "atMs": 1798671600000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798675800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798696800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    }
+  ],
+  "missedWhileOff": [
+    {
+      "atMs": 1798671600000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798696800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798700400000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    }
+  ],
+  "doneYesterday": [
+    {
+      "atMs": 1798671600000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798675800000,
+      "alarms": []
+    },
+    {
+      "atMs": 1798693200000,
+      "alarms": []
+    },
+    {
+      "atMs": 1798696800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    }
+  ],
+  "movedYesterday": [
+    {
+      "atMs": 1798671600000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798675800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2027-01-01T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2027-01-01T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798696800000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2027-01-01T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2027-01-01T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    }
+  ],
+  "gaveUpYesterday": [
+    {
+      "atMs": 1798671600000,
+      "alarms": [
+        {
+          "id": "task:00000000-0000-4000-8000-000000000001:2026-12-30T23:50",
+          "kind": "task",
+          "taskId": "00000000-0000-4000-8000-000000000001",
+          "when": {
+            "wall": "2026-12-30T23:50"
+          },
+          "title": "Water the plants",
+          "text": "It's time. Future you says thanks.",
+          "openUrl": "dailybacklog://today",
+          "buttons": {
+            "done": "Done and dusted",
+            "snooze": "Snooze for 1h",
+            "tomorrow": "Move to tomorrow"
+          },
+          "taskTime": "23:50"
+        }
+      ]
+    },
+    {
+      "atMs": 1798673400000,
+      "alarms": []
+    },
+    {
+      "atMs": 1798675800000,
+      "alarms": []
+    }
+  ]
+}

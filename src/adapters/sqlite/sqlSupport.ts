@@ -5,7 +5,7 @@ export const BUSY_TIMEOUT_MS = 5000;
 
 /** Per connection (LLD §3.3). */
 export const connectionPragmas = (busyTimeoutMs: number): string =>
-  `PRAGMA busy_timeout=${busyTimeoutMs}; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON`;
+  `PRAGMA busy_timeout=${busyTimeoutMs}; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON`;
 
 const LOCKED = /database( table)? is (locked|busy)/i;
 

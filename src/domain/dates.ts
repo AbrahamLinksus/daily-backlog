@@ -8,6 +8,8 @@ export interface Now {
 }
 
 const DAY_MS = 86_400_000;
+const MINUTE_MS = 60_000;
+const MINUTES_PER_DAY = 1440;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -38,4 +40,39 @@ export function clockOf(hours: number, minutes: number): Clock24 {
 /** Calendar arithmetic in UTC, so daylight saving has no effect. */
 export function addDays(day: Day, count: number): Day {
   return utcDay(Date.parse(`${day}T00:00:00Z`) + count * DAY_MS) as Day;
+}
+
+export const DAY_LENGTH_MS = DAY_MS;
+
+/** Whole calendar days from `from` to `to`; negative if `to` is earlier. */
+export function daysBetween(from: Day, to: Day): number {
+  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
+}
+
+/** 0 is Sunday. */
+export function weekdayOf(day: Day): number {
+  return new Date(`${day}T00:00:00Z`).getUTCDay();
+}
+
+export function minutesOfDay(time: Clock24): number {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+}
+
+/**
+ * The first whole minute at least `minutes` from now, as a day and a clock time. A daylight saving
+ * change in between is not counted.
+ */
+export function minutesAhead(now: Now, minutes: number): { day: Day; time: Clock24 } {
+  const started = now.ms % MINUTE_MS === 0 ? 0 : 1;
+  const total = minutesOfDay(now.time) + minutes + started;
+  const inDay = total % MINUTES_PER_DAY;
+  return {
+    day: addDays(now.day, Math.floor(total / MINUTES_PER_DAY)),
+    time: clockOf(Math.floor(inDay / 60), inDay % 60),
+  };
+}
+
+/** About when today began, without reading the phone's zone. */
+export function startOfToday(now: Now): number {
+  return now.ms - (now.ms % MINUTE_MS) - minutesOfDay(now.time) * MINUTE_MS;
 }

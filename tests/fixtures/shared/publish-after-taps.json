@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "storeSeq": 7,
+  "seenActionSeq": 5,
+  "ackActionIds": [
+    "00000000-0000-4000-8000-0000000000a1",
+    "00000000-0000-4000-8000-0000000000a2",
+    "00000000-0000-4000-8000-0000000000a3",
+    "00000000-0000-4000-8000-0000000000a4",
+    "00000000-0000-4000-8000-0000000000a5"
+  ],
+  "alarms": [
+    {
+      "id": "task:00000000-0000-4000-8000-000000000007:2026-12-30T10:00",
+      "kind": "task",
+      "taskId": "00000000-0000-4000-8000-000000000007",
+      "when": {
+        "wall": "2026-12-30T10:00"
+      },
+      "title": "Old errand",
+      "text": "It's time. Future you says thanks.",
+      "openUrl": "dailybacklog://today",
+      "buttons": {
+        "done": "Done and dusted",
+        "snooze": "Snooze for 1h",
+        "tomorrow": "Move to tomorrow"
+      },
+      "taskTime": "10:00"
+    },
+    {
+      "id": "morning:2026-12-31",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2026-12-31T08:00"
+      },
+      "title": "2 tasks today",
+      "text": "First: Water the plants. 1 due today",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "snooze:00000000-0000-4000-8000-000000000001:1798729800000",
+      "kind": "snooze",
+      "taskId": "00000000-0000-4000-8000-000000000001",
+      "when": {
+        "epochMs": 1798729800000
+      },
+      "title": "Water the plants",
+      "text": "It's time. Future you says thanks.",
+      "openUrl": "dailybacklog://today",
+      "buttons": {
+        "done": "Done and dusted",
+        "snooze": "Snooze for 1h",
+        "tomorrow": "Move to tomorrow"
+      },
+      "taskTime": "17:30"
+    },
+    {
+      "id": "task:00000000-0000-4000-8000-000000000001:2026-12-31T17:30",
+      "kind": "task",
+      "taskId": "00000000-0000-4000-8000-000000000001",
+      "when": {
+        "wall": "2026-12-31T17:30"
+      },
+      "title": "Water the plants",
+      "text": "It's time. Future you says thanks.",
+      "openUrl": "dailybacklog://today",
+      "buttons": {
+        "done": "Done and dusted",
+        "snooze": "Snooze for 1h",
+        "tomorrow": "Move to tomorrow"
+      },
+      "taskTime": "17:30"
+    },
+    {
+      "id": "evening:2026-12-31",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2026-12-31T21:00"
+      },
+      "title": "3 tasks left",
+      "text": "Decide where they go and plan Friday",
+      "openUrl": "dailybacklog://review?day=2026-12-31",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-01",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-01T08:00"
+      },
+      "title": "1 task today",
+      "text": "First: Ask the \"corner\" café about Friday’s bread",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "task:00000000-0000-4000-8000-000000000003:2027-01-01T18:00",
+      "kind": "task",
+      "taskId": "00000000-0000-4000-8000-000000000003",
+      "when": {
+        "wall": "2027-01-01T18:00"
+      },
+      "title": "Ask the \"corner\" café about Friday’s bread",
+      "text": "It's time. Future you says thanks.",
+      "openUrl": "dailybacklog://today",
+      "buttons": {
+        "done": "Done and dusted",
+        "snooze": "Snooze for 1h",
+        "tomorrow": "Move to tomorrow"
+      },
+      "taskTime": "18:00"
+    },
+    {
+      "id": "evening:2027-01-01",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-01T21:00"
+      },
+      "title": "4 tasks left",
+      "text": "Decide where they go and plan Saturday",
+      "openUrl": "dailybacklog://review?day=2027-01-01",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-02",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-02T08:00"
+      },
+      "title": "1 task today",
+      "text": "First: Plan the week",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "task:00000000-0000-4000-8000-000000000008:2027-01-02T10:00",
+      "kind": "task",
+      "taskId": "00000000-0000-4000-8000-000000000008",
+      "when": {
+        "wall": "2027-01-02T10:00"
+      },
+      "title": "Plan the week",
+      "text": "It's time. Future you says thanks.",
+      "openUrl": "dailybacklog://today",
+      "buttons": {
+        "done": "Done and dusted",
+        "snooze": "Snooze for 1h",
+        "tomorrow": "Move to tomorrow"
+      },
+      "taskTime": "10:00"
+    },
+    {
+      "id": "evening:2027-01-02",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-02T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Sunday",
+      "openUrl": "dailybacklog://review?day=2027-01-02",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-03",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-03T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-03",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-03T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Monday",
+      "openUrl": "dailybacklog://review?day=2027-01-03",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-04",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-04T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-04",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-04T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Tuesday",
+      "openUrl": "dailybacklog://review?day=2027-01-04",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-05",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-05T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-05",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-05T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Wednesday",
+      "openUrl": "dailybacklog://review?day=2027-01-05",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-06",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-06T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-06",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-06T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Thursday",
+      "openUrl": "dailybacklog://review?day=2027-01-06",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-07",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-07T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-07",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-07T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Friday",
+      "openUrl": "dailybacklog://review?day=2027-01-07",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-08",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-08T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-08",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-08T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Saturday",
+      "openUrl": "dailybacklog://review?day=2027-01-08",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-09",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-09T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-09",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-09T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Sunday",
+      "openUrl": "dailybacklog://review?day=2027-01-09",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-10",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-10T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-10",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-10T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Monday",
+      "openUrl": "dailybacklog://review?day=2027-01-10",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-11",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-11T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-11",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-11T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Tuesday",
+      "openUrl": "dailybacklog://review?day=2027-01-11",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-12",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-12T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-12",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-12T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Wednesday",
+      "openUrl": "dailybacklog://review?day=2027-01-12",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "morning:2027-01-13",
+      "kind": "morning",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-13T08:00"
+      },
+      "title": "Nothing planned today",
+      "text": "Pick something small from your backlog.",
+      "openUrl": "dailybacklog://today",
+      "buttons": null,
+      "taskTime": null
+    },
+    {
+      "id": "evening:2027-01-13",
+      "kind": "evening",
+      "taskId": null,
+      "when": {
+        "wall": "2027-01-13T21:00"
+      },
+      "title": "5 tasks left",
+      "text": "Decide where they go and plan Thursday",
+      "openUrl": "dailybacklog://review?day=2027-01-13",
+      "buttons": null,
+      "taskTime": null
+    }
+  ],
+  "quietPast": false,
+  "alarmStyle": "alarmClock",
+  "snapshot": {
+    "version": 1,
+    "connected": true,
+    "hideNames": true,
+    "gaveUpOn": null,
+    "art": {
+      "nothing_done": {
+        "file": null,
+        "crew": "nothing_done",
+        "mirror": false
+      },
+      "started": {
+        "file": null,
+        "crew": "started",
+        "mirror": false
+      },
+      "over_halfway": {
+        "file": null,
+        "crew": "over_halfway",
+        "mirror": false
+      },
+      "nearly_there": {
+        "file": null,
+        "crew": "nearly_there",
+        "mirror": false
+      },
+      "all_done": {
+        "file": null,
+        "crew": "all_done",
+        "mirror": false
+      },
+      "given_up": {
+        "file": null,
+        "crew": "given_up",
+        "mirror": false
+      }
+    },
+    "days": [
+      {
+        "day": "2026-12-31",
+        "dayName": "Thursday",
+        "total": 4,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000001",
+            "order": 1,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": false,
+            "time": "17:30",
+            "lateLine": "One task is still waiting."
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000004",
+            "order": 3,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": false,
+            "time": null,
+            "lateLine": "One task is still waiting."
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000002",
+            "order": 2,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": true,
+            "time": "09:00",
+            "lateLine": "One task is still waiting."
+          },
+          {
+            "taskId": "00000000-0000-4000-8000-000000000005",
+            "order": 4,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": true,
+            "time": null,
+            "lateLine": "One task is still waiting."
+          }
+        ],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "We have all day. Technically.",
+            "shortLine": "We have all day."
+          },
+          {
+            "state": "started",
+            "line": "One down. I barely moved.",
+            "shortLine": "I barely moved."
+          },
+          {
+            "state": "over_halfway",
+            "line": "Two done. Smooth work.",
+            "shortLine": "Smooth work."
+          },
+          {
+            "state": "nearly_there",
+            "line": "One to go. Don't stop now.",
+            "shortLine": "One to go."
+          },
+          {
+            "state": "all_done",
+            "line": "All clear. Enjoy your evening.",
+            "shortLine": "All clear."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Thursday"
+      },
+      {
+        "day": "2027-01-01",
+        "dayName": "Friday",
+        "total": 1,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000003",
+            "order": 1,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": false,
+            "time": "18:00",
+            "lateLine": "One task is still waiting."
+          }
+        ],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "We have all day. Technically.",
+            "shortLine": "We have all day."
+          },
+          {
+            "state": "all_done",
+            "line": "All clear. Enjoy your evening.",
+            "shortLine": "All clear."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Friday"
+      },
+      {
+        "day": "2027-01-02",
+        "dayName": "Saturday",
+        "total": 1,
+        "rows": [
+          {
+            "taskId": "00000000-0000-4000-8000-000000000008",
+            "order": 1,
+            "title": "",
+            "meta": "",
+            "metaHot": false,
+            "done": false,
+            "time": "10:00",
+            "lateLine": "One task is still waiting."
+          }
+        ],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "We have all day. Technically.",
+            "shortLine": "We have all day."
+          },
+          {
+            "state": "all_done",
+            "line": "All clear. Enjoy your evening.",
+            "shortLine": "All clear."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Saturday"
+      },
+      {
+        "day": "2027-01-03",
+        "dayName": "Sunday",
+        "total": 0,
+        "rows": [],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "Nothing planned for Sunday.",
+            "shortLine": "We have all day."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Sunday"
+      },
+      {
+        "day": "2027-01-04",
+        "dayName": "Monday",
+        "total": 0,
+        "rows": [],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "Nothing planned for Monday.",
+            "shortLine": "We have all day."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Monday"
+      },
+      {
+        "day": "2027-01-05",
+        "dayName": "Tuesday",
+        "total": 0,
+        "rows": [],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "Nothing planned for Tuesday.",
+            "shortLine": "We have all day."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Tuesday"
+      },
+      {
+        "day": "2027-01-06",
+        "dayName": "Wednesday",
+        "total": 0,
+        "rows": [],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "Nothing planned for Wednesday.",
+            "shortLine": "We have all day."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Wednesday"
+      },
+      {
+        "day": "2027-01-07",
+        "dayName": "Thursday",
+        "total": 0,
+        "rows": [],
+        "faces": [
+          {
+            "state": "nothing_done",
+            "line": "Nothing planned for Thursday.",
+            "shortLine": "We have all day."
+          }
+        ],
+        "givenUp": {
+          "line": "That's enough for today.",
+          "shortLine": "That's enough for today."
+        },
+        "tooMany": null,
+        "movedLine": "Moved to Thursday"
+      }
+    ]
+  },
+  "sounds": {
+    "on": true,
+    "packId": "00000000-0000-4000-8000-0000000000f1",
+    "byState": {
+      "nothing_done": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "started": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "over_halfway": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "nearly_there": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "all_done": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "given_up": {
+        "kind": "file",
+        "path": "packs/00000000-0000-4000-8000-0000000000f1/sounds/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.wav",
+        "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    }
+  }
+}
