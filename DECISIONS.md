@@ -82,6 +82,7 @@
 | D-78 | 2026-12-26 | A large widget with nothing to list (not set up, nothing planned) shows the walk with its message | An empty list | LLD 13.2 does not say; an empty box looks broken | T-67 |
 | D-79 | 2026-12-26 | TalkBack reads "Done: {title}" and "Not done: {title}" on the widget; rows and ticks are 48 dp high | 44 dp (LLD 13.2), title only | Easier to tap, and hearing the state is needed to use it | T-67 |
 | D-80 | 2026-12-26 | `WidgetHost` also has `canPin()`, false on any failure | Always show Add widget and explain after a press | T-69 may show the row only where the launcher allows it | T-68 |
+| D-81 | 2026-12-26 | A task is late once its own minute is over, in the app and on the widget; the widget redraws then with an alarm that does not wake the phone. The T-91 criterion of 5 seconds, written by the orchestrator, was reworded to this | Late from its own minute on | LLD 1.4 already says `time < now`; no battery cost | T-91 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
