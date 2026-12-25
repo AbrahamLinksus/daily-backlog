@@ -313,13 +313,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-23
 - Context: SPEC US-05, US-06, US-07, US-12, US-24, US-25, F-6, F-11 · LLD §1, §12.2, §16 · files: src/domain/{task,rank,dates,day,character}.ts, tests/domain/*, tests/fixtures/shared/ranking-cases.json
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `ranking-cases.json` covers overdue, same deadline, no deadline, time and done, and Jest passes it
-  - [ ] Every state and line in §1.5 has a test, including late, more than 5 today and nothing planned
-  - [ ] Tasks more than 6 days ahead are in `laterOf`, by day and then rank
-  - [ ] 4 of 5 done gives "Nearly there"
-- Result: —
+  - [x] `ranking-cases.json` covers overdue, same deadline, no deadline, time and done, and Jest passes it
+  - [x] Every state and line in §1.5 has a test, including late, more than 5 today and nothing planned
+  - [x] Tasks more than 6 days ahead are in `laterOf`, by day and then rank
+  - [x] 4 of 5 done gives "Nearly there"
+- Result: ✅ ranking, day rules and character state; every state and line tested; review clean · approved under D-34 · 5b3cc29
 
 ### T-25 · Pun labels
 - Owner: backend-coder
