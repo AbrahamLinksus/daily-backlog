@@ -1,7 +1,12 @@
-/** Placeholder until this sheet's own task. */
+/** Choose whose pictures Today shows (US-14, F-12 step 1). */
 import { characterText } from '../../domain/text';
-import { Placeholder } from './Placeholder';
+import { PackList } from './characters/PackList';
+import { SheetFrame } from './SheetFrame';
 
 export function CharacterSheet() {
-  return <Placeholder title={characterText.heading} />;
+  return (
+    <SheetFrame title={characterText.heading}>
+      <PackList />
+    </SheetFrame>
+  );
 }

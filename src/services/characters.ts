@@ -33,6 +33,7 @@ interface CharactersDeps {
 
 export class Characters {
   private last: Promise<unknown> = Promise.resolve();
+  private selections = 0;
 
   constructor(private readonly d: CharactersDeps) {}
 
@@ -52,11 +53,15 @@ export class Characters {
     return this.d.reader.soundFor(packId, state);
   }
 
-  /** A pack that is not there selects The Crew. */
+  /** A pack that is not there selects The Crew. A call that a later one overtook saves nothing. */
   async select(packId: string): Promise<void> {
-    await this.d.reader.load();
+    const turn = (this.selections += 1);
+    // The Crew needs no pack rows, so it can be chosen even when they cannot be read.
+    if (packId !== CREW_PACK_ID) await this.d.reader.load();
     const id = this.d.reader.has(packId) ? packId : CREW_PACK_ID;
-    await this.d.store.mutate((tx) => tx.setSetting('selectedPackId', id));
+    await this.d.store.mutate(async (tx) => {
+      if (turn === this.selections) await tx.setSetting('selectedPackId', id);
+    });
     await this.d.publisher.publish();
   }
 

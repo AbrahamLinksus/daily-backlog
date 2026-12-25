@@ -144,6 +144,7 @@ export const commonText = {
   pickDay: 'Pick a day',
   /** Also the empty time field. */
   noReminder: 'No reminder',
+  tryAgain: 'Try again',
 };
 
 /** A pun button as read aloud: its plain action, then the task. */
@@ -251,6 +252,10 @@ export const characterText = {
   change: 'Change',
   packList: 'Character pack',
   crewName: 'The Crew',
+  loading: 'Loading characters',
+  listFailed: "The characters couldn't be loaded.",
+  pictureFailed: "A picture couldn't be loaded.",
+  switchSlow: "The character hasn't switched yet.",
 };
 
 /** What a task action says. A move to another day is `movedLine`. */

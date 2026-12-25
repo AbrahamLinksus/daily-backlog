@@ -225,3 +225,48 @@ describe('select and remove', () => {
     expect(setup().published).toBe(1);
   });
 });
+
+const unreadable = () => Promise.reject(new Error('Unexpected value in column origin.'));
+
+describe('select when the pack rows cannot be read', () => {
+  it('select The Crew saves it and publishes', async () => {
+    const app = await setup().started();
+    app.packs.all = unreadable;
+
+    await app.characters.select('crew');
+
+    expect(await app.selected()).toBe('crew');
+    expect(setup().published).toBe(2);
+  });
+
+  it('select another pack rejects and keeps the choice', async () => {
+    const app = await setup().started();
+    const [chosen, other] = [await app.selected(), await app.idOf('Red circles')];
+    app.packs.all = unreadable;
+
+    await expect(app.characters.select(other)).rejects.toThrow('column origin');
+
+    expect(await app.selected()).toBe(chosen);
+  });
+});
+
+describe('select overtaken by a later one', () => {
+  it('select that answers late leaves the later choice', async () => {
+    const app = await setup().started();
+    const other = await app.idOf('Red circles');
+    const all = app.packs.all.bind(app.packs);
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    app.packs.all = async () => {
+      await held;
+      return all();
+    };
+
+    const first = app.characters.select(other);
+    await app.characters.select('crew');
+    answer();
+    await first;
+
+    expect(await app.selected()).toBe('crew');
+  });
+});
