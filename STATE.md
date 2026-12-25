@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-37, for later: move PickerField out of DeadlineField.tsx into its own file; useWhen.ts:44/76 and AddSheet.tsx:51-54 minors in review2; LLD 1.5 title count is UTF-16 (decision 7); not seen on a device yet: date dialog in landscape, time dialog, TalkBack.
 - T-22: the code is on main and T-34 may start (D-53, D-54 recorded). Still open: numbers per picture with the T-21 page, and a look at the #757575 outlines on the emulator with T-35 and T-37.
 - T-86, still to see on a device: themed icon, the icon on the start screen (Android 12+), and ic_notification in a real notification (emulator, once T-59 arms alarms; the M2 app arms none).
 - T-33, for later: after Android ends the app in the background, a return from Recents may replay the old start link (harmless, back undoes it): note it in T-41, clear the intent natively in T-57. T-35 and T-36 call useNow once per screen. Fields: TextField and DeadlineField outlines use colors.control (T-22).

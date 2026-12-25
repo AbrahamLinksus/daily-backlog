@@ -466,13 +466,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-33
 - Context: SPEC US-03, US-04, US-07, US-24, F-3 · LLD §1.1, §4.1, §9.5 · files: src/ui/sheets/{AddSheet,PickSheet}.tsx, src/ui/sheets/schedule/*, tests/ui/sheets/{AddSheet,PickSheet}.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] After Add the sheet stays open and empty. With an empty title, Add is disabled
-  - [ ] A 6th task shows "Friday already has 5 tasks" with Pick another day and Add anyway
-  - [ ] A passed time is refused. A day after the deadline is allowed, with the message
-  - [ ] Later opens the date dialog, and the title counter shows from 180
-- Result: —
+  - [x] After Add the sheet stays open and empty. With an empty title, Add is disabled
+  - [x] A 6th task shows "Friday already has 5 tasks" with Pick another day and Add anyway
+  - [x] A passed time is refused. A day after the deadline is allowed, with the message
+  - [x] Later opens the date dialog, and the title counter shows from 180
+- Result: ✅ on the emulator: adding, double Enter adds once, keyboard, calendar with past days greyed, full-day warning, #757575 outlines, 200% text; passed time and the after-deadline message by tests only · approved under D-34 · 10d4576
 
 ### T-38 · Task and Delete
 - Owner: frontend-coder
