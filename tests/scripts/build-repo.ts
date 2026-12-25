@@ -39,9 +39,19 @@ export const ALLOWED = [
 // FAIL_AT=<tool> makes that stub fail after it has recorded its call.
 const record = (name: string) =>
   `echo "${name} $*" >>"$REPO/calls.log"\n[ "\${FAIL_AT:-}" != ${name} ] || exit 7`;
+/** What the tool is told about the speed test, kept apart from the calls. */
+const told = (name: string) =>
+  `echo "${name} \${ENTRY_FILE:-none} \${BACKLOG_SPEED_TEST:-none}" >>"$REPO/env.log"`;
+/** The dump of the built APK: its own permission carries the id the config was asked for. */
+const AAPT2_STUB = [
+  `id='s/app\\.dailybacklog\\./app.dailybacklog.speedtest./'`,
+  '[ -n "${BACKLOG_SPEED_TEST:-}" ] || id=""',
+  'sed "$id" "$REPO/permissions.txt"',
+].join('\n');
 
 const NPX = [
   record('npx'),
+  told('npx'),
   `mkdir -p ${APK_FOLDER} android/app/src/main/assets/included-packs`,
   `echo apk >${APK_FOLDER}/app-release.apk`,
   `echo '{"elements":[{"versionName":"9.9.9"}]}' >${APK_FOLDER}/output-metadata.json`,
@@ -75,16 +85,16 @@ function fill(dir: string) {
   tool('scripts/check.sh', record('check'));
   tool('bin/npm', record('npm'));
   tool('bin/npx', NPX);
-  tool('gradlew.stub', record('gradlew'));
-  tool(AAPT2, 'cat "$REPO/permissions.txt"');
+  tool('gradlew.stub', `${told('gradlew')}\n${record('gradlew')}`);
+  tool(AAPT2, AAPT2_STUB);
   put('permissions.txt', dump(ALLOWED));
-  put('.gitignore', 'android/\ndist/\ncalls.log\ncharacter-pack/\n');
+  put('.gitignore', 'android/\ndist/\ncalls.log\nenv.log\ncharacter-pack/\n');
   git('init', '--quiet');
   git('add', '-A');
   git('commit', '--quiet', '-m', 'made up');
 }
 
-function runBuild(dir: string, extra: Record<string, string>) {
+function runBuild(dir: string, extra: Record<string, string>, args: string[]) {
   const inherited = Object.entries(process.env).filter(([key]) => !/^path$/i.test(key));
   const path = process.env['PATH'] ?? process.env['Path'] ?? '';
   const env: NodeJS.ProcessEnv = {
@@ -94,7 +104,11 @@ function runBuild(dir: string, extra: Record<string, string>) {
     REPO: dir.replace(/\\/g, '/'),
     ...extra,
   };
-  const result = spawnSync('bash', ['scripts/build-apk.sh'], { cwd: dir, env, encoding: 'utf8' });
+  const result = spawnSync('bash', ['scripts/build-apk.sh', ...args], {
+    cwd: dir,
+    env,
+    encoding: 'utf8',
+  });
   return { status: result.status, out: result.stdout, all: result.stdout + result.stderr };
 }
 
@@ -107,7 +121,8 @@ export function makeBuildRepo() {
     at,
     put,
     git,
-    run: (extra: Record<string, string> = {}) => runBuild(dir, extra),
+    run: (extra: Record<string, string> = {}, args: string[] = []) => runBuild(dir, extra, args),
+    environment: () => readFileSync(at('env.log'), 'utf8').trim().split('\n'),
     calls: () => readFileSync(at('calls.log'), 'utf8').trim().split('\n'),
     dist: () => (existsSync(at('dist')) ? readdirSync(at('dist')) : []),
     remove: () => rmSync(base, { recursive: true, force: true }),

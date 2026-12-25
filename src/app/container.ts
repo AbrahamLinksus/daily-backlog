@@ -13,6 +13,7 @@ import { ExpoIds } from '../adapters/system/expoIds';
 import { SystemClock } from '../adapters/system/systemClock';
 import type { ClockPort } from '../ports/clock';
 import type { Logger } from '../ports/logger';
+import type { TaskStore } from '../ports/store';
 import { Characters } from '../services/characters';
 import { ActionDrain } from '../services/drain';
 import { errorCode } from '../services/errorCode';
@@ -24,10 +25,24 @@ import { TaskActions, type SyncRequester } from '../services/taskActions';
 /** TODO(T-50): there is no Notion to send to before M3. */
 const noSync: SyncRequester = { afterChange: () => undefined };
 
+/** What a test build does with the store before anything reads it. */
+export type StorePreparation = (
+  store: TaskStore,
+  clock: ClockPort,
+  logger: Logger,
+) => Promise<TaskStore>;
+
+let prepare: StorePreparation = async (store) => store;
+
+/** Only the speed test's entry calls this (src/app/speedTest), before the first `getContainer`. */
+export function setStorePreparation(preparation: StorePreparation): void {
+  prepare = preparation;
+}
+
 /** The database, then the packs' rows. Pack files are not waited for. */
 async function openStores(clock: ClockPort, logger: Logger) {
   const driver = await openExpoSqlDriver();
-  const store = await SqliteTaskStore.open({ driver, clock });
+  const store = await prepare(await SqliteTaskStore.open({ driver, clock }), clock, logger);
   const packs = new SqlitePackStore(driver);
   const files = new ExpoPackFiles();
   const reader = new PackReader({ packs, files, logger });

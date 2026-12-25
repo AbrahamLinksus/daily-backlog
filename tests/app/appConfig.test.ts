@@ -8,10 +8,12 @@ jest.mock('node:fs', () => ({
     mockPresent.some((name) => path.replaceAll('\\', '/').endsWith(`/assets/icon/${name}`)),
 }));
 
-function androidConfig() {
+function appConfig() {
   jest.resetModules();
-  return jest.requireActual<typeof import('../../app.config')>('../../app.config').default.android;
+  return jest.requireActual<typeof import('../../app.config')>('../../app.config').default;
 }
+
+const androidConfig = () => appConfig().android;
 
 beforeEach(() => {
   mockPresent.length = 0;
@@ -46,4 +48,39 @@ it('without a foreground sets no icon', () => {
   mockPresent.push('background.png', 'monochrome.png');
 
   expect(androidConfig()).not.toHaveProperty('adaptiveIcon');
+});
+
+/** The config as resolved with that value of the variable the speed test build sets. */
+function resolvedWith(value: string | undefined) {
+  if (value === undefined) delete process.env.BACKLOG_SPEED_TEST;
+  else process.env.BACKLOG_SPEED_TEST = value;
+  const config = appConfig();
+  delete process.env.BACKLOG_SPEED_TEST;
+  return config;
+}
+
+it('a normal build has the real name, link scheme and id', () => {
+  const normal = resolvedWith(undefined);
+
+  expect(normal.name).toBe('Daily Backlog');
+  expect(normal.scheme).toBe('dailybacklog');
+  expect(normal.android?.package).toBe('app.dailybacklog');
+  expect(JSON.stringify(resolvedWith(''))).toBe(JSON.stringify(normal));
+  expect(JSON.stringify(resolvedWith('0'))).toBe(JSON.stringify(normal));
+});
+
+it('the speed test differs in name, link scheme and id, and in nothing else', () => {
+  const normal = resolvedWith(undefined);
+  const speed = resolvedWith('1');
+
+  expect(speed.name).toBe('Backlog speed test');
+  expect(speed.scheme).toBe('dailybacklog-speedtest');
+  expect(speed.android?.package).toBe('app.dailybacklog.speedtest');
+  const undone = {
+    ...speed,
+    name: normal.name,
+    scheme: normal.scheme,
+    android: { ...speed.android, package: normal.android?.package },
+  };
+  expect(JSON.stringify(undone)).toBe(JSON.stringify(normal));
 });

@@ -1,6 +1,7 @@
 // Compares the permissions of a built APK with the ones in docs/LLD.md (sections 0.5 and 13.2), plus
 // the owner's later choice for the ones that libraries add.
-// Reads `aapt2 dump permissions <apk>` from standard input.
+// Reads `aapt2 dump permissions <apk>` from standard input. With --speed-test the APK must be the
+// speed test's app, without it the real one.
 import { readFileSync } from 'node:fs';
 
 const PREFIX = 'android.permission.';
@@ -19,8 +20,13 @@ const EXPECTED = new Map(
     ['FOREGROUND_SERVICE', null],
   ].map(([name, maxSdk]) => [PREFIX + name, maxSdk]),
 );
+const options = process.argv.slice(2).join(' ');
+if (options !== '' && options !== '--speed-test') {
+  throw new Error('usage: check-permissions.mjs [--speed-test]');
+}
+const APP_ID = options ? 'app.dailybacklog.speedtest' : 'app.dailybacklog';
 // Added by androidx.core to keep the app's own runtime receivers private.
-EXPECTED.set('app.dailybacklog.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION', null);
+EXPECTED.set(`${APP_ID}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, null);
 const BLOCKED = new Set(
   [
     'CAMERA',

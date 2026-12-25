@@ -17,14 +17,27 @@ function launcherIcon(): Pick<NonNullable<ExpoConfig['android']>, 'adaptiveIcon'
   return foregroundImage ? { adaptiveIcon: { ...files, foregroundImage } } : {};
 }
 
+/**
+ * `build-apk.sh --speed-test` sets BACKLOG_SPEED_TEST for its own commands. It then builds a second
+ * app that sits beside the real one, with its own id, name and link scheme (D-52).
+ */
+const app =
+  process.env.BACKLOG_SPEED_TEST === '1'
+    ? {
+        name: 'Backlog speed test',
+        scheme: 'dailybacklog-speedtest',
+        id: 'app.dailybacklog.speedtest',
+      }
+    : { name: 'Daily Backlog', scheme: 'dailybacklog', id: 'app.dailybacklog' };
+
 const config: ExpoConfig = {
-  name: 'Daily Backlog',
+  name: app.name,
   slug: 'daily-backlog',
   version: '0.1.0',
-  scheme: 'dailybacklog',
+  scheme: app.scheme,
   platforms: ['android'],
   android: {
-    package: 'app.dailybacklog',
+    package: app.id,
     versionCode: 2,
     allowBackup: false,
     ...launcherIcon(),
