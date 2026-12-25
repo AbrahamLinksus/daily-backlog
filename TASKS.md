@@ -220,7 +220,7 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
   - [ ] P4: tick and undo work on the widget with the app closed
   - [ ] P6: a Crew tone and a file added after install both play, and silent mode and Do Not Disturb silence them
   - [ ] Every failed proof has an alternative the owner agreed to, and a new task for it. M2 does not start before that
-- Result: passed on the emulator only (D-35), 2026-12-25; still open for the owner's phone, build the tag `m1-phone-test` (D-42)
+- Result: passed on the emulator only (D-35), 2026-12-25; still open for the owner's phone, build the tag `m1-phone` (D-42)
 
 ---
 

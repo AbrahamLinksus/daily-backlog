@@ -43,8 +43,10 @@
 | D-39 | 2026-12-25 | Late reminders after midnight (under D-34, owner to confirm) | As LLD §6.2 says: a reminder of an open, unmoved task stays after midnight, and every one missed while the phone was off shows once, however old | drop reminders of past days | T-10 |
 | D-40 | 2026-12-25 | Two small ports (under D-34) | `Logger` (codes only, 200 entries at most, no task text) and `SoundFiles` (lists the sound folder) | call the adapters directly | T-10 |
 | D-41 | 2026-12-25 | Reminders share one group (under D-34, owner to confirm) | The app groups its reminders under a silent "Reminders" header, because Android 16 silences an app's second loose notification. With several waiting, the buttons are one tap further away | leave them loose, and silent | T-87 |
-| D-42 | 2026-12-25 | Which version the owner tests (under D-34) | Tag `m1-phone-test`: the last version with the M1 test screen, which T-17 removes from main | hold back T-17 until the phone tests | T-14 to T-17 |
+| D-42 | 2026-12-25 | Which version the owner tests (under D-34) | Tag `m1-phone`: the last version with the M1 test screen, which T-17 removes from main | hold back T-17 until the phone tests | T-14 to T-17 |
 | D-43 | 2026-12-25 | Rule D-34 goes on | The owner, awake again, asked to continue with every task that is not blocked until they return. D-34 stays in force until then | stop | all |
+| D-44 | 2026-12-25 | Small design additions in M2 (under D-34, owner to confirm) | Scroll header moves by `max(0, y - max(0, helloH - V))`, so all of it can be reached in landscape; toast "Marked as not done"; from 7 days ahead a day shows its date ("Schedule for Thu 31 Dec"); "That day has passed..." for a past day | as first written | T-17, T-23 |
+| D-45 | 2026-12-25 | Eye positions of The Crew (under D-34) | The art generator writes `crew-eyes.json`, checked with the art | typed by hand | T-19, T-20 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |
