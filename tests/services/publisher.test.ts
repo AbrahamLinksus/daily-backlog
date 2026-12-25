@@ -154,3 +154,15 @@ it('publish carries quietPast on until a publish is accepted', async () => {
 
   expect(s.native.published.map((p) => p.quietPast)).toEqual([true, false]);
 });
+
+it('publish with names hidden hands the widget 8 days and no task name', async () => {
+  const s = await services();
+  await s.seed();
+  await s.store.mutate((tx) => tx.setSetting('hideNamesOnWidget', true));
+
+  await s.publisher.publish();
+
+  const snapshot = s.native.published[0]?.snapshot;
+  expect(snapshot?.days).toHaveLength(8);
+  expect(JSON.stringify(snapshot)).not.toContain('Water the plants');
+});
