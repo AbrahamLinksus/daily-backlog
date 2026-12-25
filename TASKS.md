@@ -325,12 +325,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-16
 - Context: SPEC US-09, F-7 · LLD §2 · files: src/domain/labels.ts, src/domain/punMatches.ts, tests/domain/labels.test.ts, docs/design/prototype.html (read, `PUN` only)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] The 17 word groups match the prototype, in the same order, and all pass the label rules
-  - [ ] "Brace yourself" as a tomorrow label becomes "Move to tomorrow"
-  - [ ] Plain labels win over everything. "Call the hospital" typed in the app gives "Called it"
-- Result: —
+  - [x] The 17 word groups match the prototype, in the same order, and all pass the label rules
+  - [x] "Brace yourself" as a tomorrow label becomes "Move to tomorrow"
+  - [x] Plain labels win over everything. "Call the hospital" typed in the app gives "Called it"
+- Result: ✅ 17 pun groups, plain labels win, Kotlin tests pass with the new fixtures · approved under D-34 · b2e624c
 
 ### T-26 · Full local store
 - Owner: backend-coder
