@@ -10,13 +10,26 @@ import {
 import type { Day, Now } from '../domain/dates';
 import { BackupNotSavedError } from '../domain/errors';
 import type { ClockPort } from '../ports/clock';
-import type { FolderAccess, FolderFile } from '../ports/files';
+import type { FolderAccess, FolderFile, FolderListing } from '../ports/files';
 import type { Logger } from '../ports/logger';
 import type { TaskStore } from '../ports/store';
 import { errorCode } from './errorCode';
 import { readSettings } from './readSettings';
 
 const KEPT = 7;
+
+/** The daily files up to today, newest first. Others, and those dated later, are left alone. */
+const datedFiles = (files: FolderFile[], today: Day) =>
+  files
+    .flatMap((file) => {
+      const day = backupDay(file.name);
+      return day !== null && day <= today ? [{ file, day }] : [];
+    })
+    .sort((a, b) => b.day.localeCompare(a.day));
+
+/** True if the listing is complete and shows days old enough to go. */
+const isUntidy = ({ files, complete }: FolderListing, today: Day): boolean =>
+  complete && new Set(datedFiles(files, today).map(({ day }) => day)).size > KEPT;
 
 interface BackupDeps {
   store: TaskStore;
@@ -69,21 +82,39 @@ export class Backup {
   private async saveToday(folder: string): Promise<void> {
     const now = this.d.clock.now();
     try {
-      // Listed once a run: each listing asks Android about every file.
-      const files = await this.d.folder.files(folder);
-      const name = backupName(now.day);
-      const existing = files.find((file) => file.name === name);
-      const saved = existing !== undefined && (await this.isToday(existing, now.day));
-      if (saved && (await this.recordedOk(now.day))) return;
-      const today = existing ?? (await this.d.folder.create(folder, name));
-      if (!saved) await this.write(today, now);
-      // Reached only with today's file read back whole.
-      await this.prune([...files.filter((file) => file.name !== name), today], now.day);
+      if (!(await this.bringUpToDate(folder, now))) return;
     } catch (error) {
       await this.record(now.day, false);
       throw error;
     }
     await this.record(now.day, true);
+  }
+
+  /** False if an earlier run of today left nothing to do. */
+  private async bringUpToDate(folder: string, now: Now): Promise<boolean> {
+    // Listed once a run: each listing asks Android about every file.
+    const listing = await this.d.folder.files(folder);
+    const { files, complete } = listing;
+    const name = backupName(now.day);
+    const existing = files.find((file) => file.name === name);
+    // Saved earlier today, and not listed yet: another file of that name would be made.
+    if (!complete && !existing && (await this.recordedOk(now.day))) return false;
+    const saved = existing !== undefined && (await this.isToday(existing, now.day));
+    // An earlier run of today may have had an incomplete listing and left old files.
+    const untidy = isUntidy(listing, now.day);
+    if (saved && !untidy && (await this.recordedOk(now.day))) return false;
+    const today = existing ?? (await this.d.folder.create(folder, name));
+    if (!saved) await this.write(today, now);
+    // Reached only with today's file read back whole.
+    const others = files.filter((file) => file.name !== name);
+    await this.tidy({ files: [...others, today], complete }, now.day);
+    return true;
+  }
+
+  /** Only a complete listing says what is old enough to go. */
+  private async tidy({ files, complete }: FolderListing, today: Day): Promise<void> {
+    if (complete) await this.prune(files, today);
+    else this.d.logger.log('backup.listing.partial', { count: files.length });
   }
 
   /** False for a half file, which is written again. A later version's file is never touched. */
@@ -103,20 +134,14 @@ export class Backup {
   }
 
   /**
-   * Removes the daily files older than the 7th newest whole one. A half or unreadable file does
-   * not count, so it never pushes a good one out. Files dated after today are left alone.
+   * Removes the daily files older than the 7th newest day with a whole one. A half or unreadable
+   * file does not count, so it never pushes a good one out; two files of a day count once.
    */
   private async prune(files: FolderFile[], today: Day): Promise<void> {
-    const dated = files
-      .flatMap((file) => {
-        const day = backupDay(file.name);
-        return day !== null && day <= today ? [{ file, day }] : [];
-      })
-      .sort((a, b) => b.day.localeCompare(a.day));
-    let whole = 0;
-    for (const { file } of dated) {
-      if (whole >= KEPT) await file.remove();
-      else if (await this.readsWhole(file)) whole += 1;
+    const whole = new Set<Day>();
+    for (const { file, day } of datedFiles(files, today)) {
+      if (whole.size >= KEPT && !whole.has(day)) await file.remove();
+      else if (await this.readsWhole(file)) whole.add(day);
     }
   }
 

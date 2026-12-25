@@ -1,91 +1,47 @@
 import { beforeEach, expect, it, jest } from '@jest/globals';
 
 import { ExpoFolderAccess } from '../../../src/adapters/files/folderAccess';
+import { NativeDataError } from '../../../src/adapters/native/parse';
 import { FolderNotSupportedError } from '../../../src/domain/errors';
+import { FakeNativeFolder } from '../../fakes/fakeNativeFolder';
 
-const ROOT = 'content://com.android.externalstorage.documents/tree/primary%3ABackups';
-const FOLDER = `${ROOT}/document/primary%3ABackups/`;
-const mockUriOf = (name: string) => `${FOLDER.slice(0, -1)}%2F${encodeURIComponent(name)}`;
-
-/** Address to content; enough of expo-file-system for the adapter. `null` = a folder. */
-const mockDisk = new Map<string, string | null>();
-const mockState = {
-  missing: false,
-  rename: null as string | null,
-  pick: '' as string | Error,
-  listings: 0,
-};
-
-async function mockPickDirectory() {
-  if (typeof mockState.pick !== 'string') throw mockState.pick;
-  return { uri: mockState.pick };
-}
-
-function mockHandle(uri: string, mode: string) {
-  if (mode !== 'wt') throw new Error('must truncate');
-  return {
-    writeBytes: async (bytes: Uint8Array) =>
-      void mockDisk.set(uri, new TextDecoder().decode(bytes)),
-    close: () => {},
-  };
-}
-
-jest.mock('expo-file-system', () => {
-  class Entry {
-    uri: string;
-    constructor(uri: string) {
-      this.uri = uri;
-    }
-  }
-  class File extends Entry {
-    text = async () => mockDisk.get(this.uri) ?? '';
-    get size() {
-      return mockDisk.get(this.uri)?.length ?? 0;
-    }
-    delete = () => void mockDisk.delete(this.uri);
-    open = (mode: string) => mockHandle(this.uri, mode);
-  }
-  class Directory extends Entry {
-    static pickDirectoryAsync = mockPickDirectory;
-    get exists() {
-      return !mockState.missing;
-    }
-    list() {
-      mockState.listings += 1;
-      return [...mockDisk].map(([uri, text]) =>
-        text === null ? new Directory(uri) : new File(uri),
-      );
-    }
-    createFile(name: string, type: string) {
-      if (type !== 'application/json') throw new Error('type');
-      const uri = mockUriOf(mockState.rename ?? name);
-      mockDisk.set(uri, '');
-      return new File(uri);
-    }
-  }
-  return { File, Directory, FileMode: { Truncate: 'wt' } };
-});
-
-const folders = new ExpoFolderAccess();
+const FOLDER = 'content://made-up.cloud/tree/a1';
 const NAME = 'backlog-2026-12-24.json';
 
+const mockPicker = { answer: '' as string | Error };
+
+jest.mock('expo-file-system', () => ({
+  Directory: {
+    pickDirectoryAsync: async () => {
+      if (typeof mockPicker.answer !== 'string') throw mockPicker.answer;
+      return { uri: mockPicker.answer };
+    },
+  },
+}));
+
+let native: FakeNativeFolder;
+let folders: ExpoFolderAccess;
+
 beforeEach(() => {
-  mockDisk.clear();
-  Object.assign(mockState, { missing: false, rename: null, pick: FOLDER, listings: 0 });
+  mockPicker.answer = FOLDER;
+  native = new FakeNativeFolder();
+  folders = new ExpoFolderAccess(native);
 });
 
-const named = async (name: string) => {
-  const file = (await folders.files(FOLDER)).find((f) => f.name === name);
-  if (!file) throw new Error(`no ${name}`);
+const only = async () => {
+  const [file] = (await folders.files(FOLDER)).files;
+  if (!file) throw new Error('no file');
   return file;
 };
-const names = async () => (await folders.files(FOLDER)).map((file) => file.name);
-const DOWNLOADS = 'content://com.android.providers.downloads.documents/tree/msd%3A12';
 
-it('pick gives the folder', async () => {
+it('pick gives any folder that can be listed and written to', async () => {
   expect(await folders.pick()).toBe(FOLDER);
+  expect(native.checked).toEqual([FOLDER]);
+});
 
-  mockState.pick = new Error('broken');
+it('pick passes on a failure of the picker', async () => {
+  mockPicker.answer = new Error('broken');
+
   await expect(folders.pick()).rejects.toThrow('broken');
 });
 
@@ -94,68 +50,73 @@ it.each([
   ['the message, when the code was renamed', { code: 'ERR_A' }],
 ])('pick gives null when the picker is closed, known by %s', async (_by, extra) => {
   const message = extra.code === 'ERR_A' ? 'The file picker was cancelled by the user' : 'closed';
-  mockState.pick = Object.assign(new Error(`Call rejected. Caused by: ${message}`), extra);
+  mockPicker.answer = Object.assign(new Error(`Call rejected. Caused by: ${message}`), extra);
 
   expect(await folders.pick()).toBeNull();
 });
 
-it('pick refuses a folder whose addresses do not carry file names', async () => {
-  mockState.pick = DOWNLOADS;
+it.each(['read-only', 'no answer'] as const)('pick refuses a folder: %s', async (fault) => {
+  if (fault === 'read-only') native.usable = false;
+  else native.broken = true;
 
   await expect(folders.pick()).rejects.toThrow(FolderNotSupportedError);
 });
 
-it('files lists the files and no folder', async () => {
-  mockDisk.set(mockUriOf('a b (1).json'), 'x').set(mockUriOf('backlog-2026-12-01.json'), null);
+it('files lists names as the folder gives them, and no folder', async () => {
+  native.add('a b (1).json', 'x');
+  native.add('sub', null);
 
-  expect(await names()).toEqual(['a b (1).json']);
+  const listing = await folders.files(FOLDER);
+
+  expect(listing.files.map((file) => file.name)).toEqual(['a b (1).json']);
+  expect(listing.complete).toBe(true);
 });
 
-it('files reads the name of a file in the root of a card', async () => {
-  mockDisk.set(`${ROOT}/document/1A2B-3C4D%3A${NAME}`, 'x');
+it('two files of one name are read and removed each by its own address', async () => {
+  native.add(NAME, 'first');
+  native.add(NAME, 'second');
 
-  expect(await names()).toEqual([NAME]);
+  const [first, second] = (await folders.files(FOLDER)).files;
+  await second?.remove();
+
+  expect(await first?.read()).toBe('first');
+  expect(native.texts()).toEqual(['first']);
 });
 
-it('a new file is written, then all of it replaced, without listing again', async () => {
+it('a file from an incomplete listing is not removed', async () => {
+  native.add(NAME, 'x');
+  native.complete = false;
+
+  await expect((await only()).remove()).rejects.toThrow();
+
+  expect((await folders.files(FOLDER)).complete).toBe(false);
+  expect(native.texts()).toEqual(['x']);
+});
+
+it('a new file is written, then all of it replaced, without listing', async () => {
   const file = await folders.create(FOLDER, NAME);
   await file.write('a long first text \u{1F4DE}');
   await file.write('short');
 
-  expect([...mockDisk]).toEqual([[mockUriOf(NAME), 'short']]);
+  expect(file.name).toBe(NAME);
   expect(await file.read()).toBe('short');
-  expect(mockState.listings).toBe(0);
+  expect(native.texts()).toEqual(['short']);
+  expect(native.listings).toBe(0);
 });
 
-it('create removes the empty file it made under another name, and no other', async () => {
-  const theirs = mockUriOf('backlog-2026-12-24 (1).json');
-  mockDisk.set(theirs, '');
-  mockState.rename = 'backlog-2026-12-24 (2).json';
-
-  await expect(folders.create(FOLDER, NAME)).rejects.toThrow();
-
-  expect([...mockDisk.keys()]).toEqual([theirs]);
-});
-
-it('remove deletes that file only', async () => {
-  const other = mockUriOf('backlog-2026-12-24 (1).json');
-  mockDisk.set(mockUriOf(NAME), 'x').set(other, 'y').set(mockUriOf('sub'), null);
-
-  await (await named(NAME)).remove();
-
-  expect([...mockDisk.keys()]).toEqual([other, mockUriOf('sub')]);
-});
-
-it('a folder that is gone fails instead of looking empty', async () => {
-  mockState.missing = true;
+it('fails when the folder cannot be reached', async () => {
+  native.broken = true;
 
   await expect(folders.files(FOLDER)).rejects.toThrow();
   await expect(folders.create(FOLDER, NAME)).rejects.toThrow();
-  expect(mockDisk.size).toBe(0);
 });
 
-it('a stored folder that cannot work is neither listed nor written', async () => {
-  await expect(folders.files(DOWNLOADS)).rejects.toThrow(FolderNotSupportedError);
-  await expect(folders.create(DOWNLOADS, NAME)).rejects.toThrow(FolderNotSupportedError);
-  expect(mockDisk.size).toBe(0);
+it.each([
+  ['another version', '{"version":2,"complete":true,"files":[]}'],
+  ['no word on completeness', '{"version":1,"files":[]}'],
+  ['a file without an address', '{"version":1,"complete":true,"files":[{"name":"a"}]}'],
+])('files refuses a listing with %s', async (_what, json) => {
+  native.listFolder = async () => json;
+
+  await expect(folders.files(FOLDER)).rejects.toThrow(NativeDataError);
 });

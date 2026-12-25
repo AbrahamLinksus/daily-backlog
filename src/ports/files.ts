@@ -14,7 +14,15 @@ export interface FolderFile {
   read(): Promise<string>;
   /** Replaces all of the file. It can fail and leave a part behind. */
   write(text: string): Promise<void>;
+  /** Fails for a file from an incomplete listing. */
   remove(): Promise<void>;
+}
+
+/** What a folder lists. It can hold two files of one name. */
+export interface FolderListing {
+  files: FolderFile[];
+  /** False if the folder may hold more files than these: it was still loading, or said it failed. */
+  complete: boolean;
 }
 
 /** A folder the owner picked for backups (LLD §10). Folders in it are never listed or touched. */
@@ -24,8 +32,8 @@ export interface FolderAccess {
    * `FolderNotSupportedError` for a folder the app cannot save in.
    */
   pick(): Promise<string | null>;
-  /** Fails if the folder cannot be reached. */
-  files(folder: string): Promise<FolderFile[]>;
+  /** Fails if the folder cannot be reached, or does not answer in time (as every call here). */
+  files(folder: string): Promise<FolderListing>;
   /** A new, empty file of exactly that name. Fails, and leaves nothing, if it cannot be made. */
   create(folder: string, name: string): Promise<FolderFile>;
 }

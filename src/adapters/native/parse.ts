@@ -177,3 +177,23 @@ export const parsePinned = (json: string): boolean => flag(answer(json), 'value'
 export const parsePickedDay = (json: string): Day | null => chosen(json, parseDay);
 
 export const parsePickedTime = (json: string): Clock24 | null => chosen(json, parseClock24);
+
+export function parseFolderCheck(json: string): boolean {
+  return flag(answer(json), 'usable');
+}
+
+export function parseFolderListing(json: string) {
+  const from = answer(json);
+  const files = Array.isArray(from.files) ? from.files : bad('files');
+  return {
+    complete: flag(from, 'complete'),
+    files: files.map((value: unknown) => {
+      const file = object(value, 'file');
+      return { name: text(file, 'name'), uri: text(file, 'uri') };
+    }),
+  };
+}
+
+export const parseMadeFile = (json: string): string => text(answer(json), 'uri');
+
+export const parseFileText = (json: string): string => text(answer(json), 'text');

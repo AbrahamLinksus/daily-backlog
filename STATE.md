@@ -37,6 +37,11 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Pack editing (T-74): T-78 wraps exportFile in withLimit and shows saveSlow. A pack deleted during a save keeps its folder until the save ends or the next start. T-78 must stop a second Save tap. Open: characters.ts:147 marks a pack removed before the commit, so after a failed commit choosing it gives The Crew until a restart.
+- Backup (T-75): only phone storage and SD or USB folders until T-92. T-79 shows folderNotSupported and calls runDaily() after chooseFolder(). Owner questions: done tasks older than 30 days without Notion; always ask before a restore.
+- T-73: a hung cloud folder leaves a save unanswered until restart, so the T-78 screen needs a way out. try save and import with a real folder on the emulator, then tick its first criterion; Do Not Disturb while playing on the phone. LLD 13.1 and 13.2 need its lines.
+- Emulator round of 26 Dec, 03:16: late line, hidden names, restart, unsaved text, two missed reminders and the test reminder work. Open for T-63: damaged pack picture, snooze into the next day on a called-off day, time zone into another day.
+- T-74: refuse saving an empty pack (D-82); a picture over the pack limit gets the same kind of message as a sound. T-76, T-79: a restore also undoes later edits and replaces settings, but the LLD asks for a yes only when tasks are removed. Ask the owner whether it should always ask (recommended).
 - T-91: see the late line on the emulator, then tick its first criterion. LLD 7.5 redraw triggers need the new alarm.
 - Checklists M2, M4, M5 and the skill are in main. T-63: finish the emulator steps still open. Ticked tasks of an earlier day cannot be opened on any screen (by design, rank.ts).
 - T-90: look at a message above a sheet on the emulator (200% text, landscape, keyboard open), then tick its third criterion. Later: collapsable={false} in Panels.tsx too; a tap on the message over a short sheet closes the sheet.

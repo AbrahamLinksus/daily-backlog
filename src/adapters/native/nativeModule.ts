@@ -1,7 +1,17 @@
 /** The functions of `modules/backlog-native`. Everything crosses as JSON text (LLD §13.1). */
 import { requireNativeModule } from 'expo';
 
-export interface NativeModuleApi {
+/** Files in a folder the owner picked (LLD §10). Every call gives up after a time limit. */
+export interface NativeFolderApi {
+  checkFolder(folderUri: string): Promise<string>;
+  listFolder(folderUri: string): Promise<string>;
+  createFile(folderUri: string, name: string): Promise<string>;
+  readFile(uri: string): Promise<string>;
+  writeFile(uri: string, text: string): Promise<void>;
+  deleteFile(uri: string): Promise<void>;
+}
+
+export interface NativeModuleApi extends NativeFolderApi {
   readActions(): Promise<string>;
   publish(json: string): Promise<string>;
   scheduleTest(json: string): Promise<void>;

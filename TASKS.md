@@ -796,8 +796,8 @@ What needs Notion is checked in T-50 and T-55.
 - Acceptance criteria:
   - [x] Opened by a link to the Backlog, then Week and Today: no crash, 10 times in a row on the emulator, also in every other order of tabs
   - [x] The evening reminder says "Decide where it goes" for one task
-  - [ ] A message never covers the button at the bottom of a sheet
-- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2014 tests; emulator: 69 starts in 9 tab orders, 0 crashes (the old build with the same steps: 1 crash and 7 lost views in 4 starts); OPEN: message above a sheet not yet seen on a screen · approved under D-34 · 73dd904
+  - [x] A message never covers the button at the bottom of a sheet
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2014 tests; emulator: 69 starts in 9 tab orders, 0 crashes (the old build with the same steps: 1 crash and 7 lost views in 4 starts); seen on the emulator at 100%, 200% text and in landscape · approved under D-34 · 73dd904
 
 ### T-60 · Reminder rows in Settings, with Character sounds
 - Owner: frontend-coder
@@ -911,7 +911,7 @@ Starts after T-64. One chain, because each part needs the one before.
   - [x] Tapping opens Today, Backlog or setup as in §7.5
   - [x] The app can ask the launcher to add the widget, and `versionCode` is raised
   - [ ] Snooze or Tomorrow on the reminder of a task already ticked on the widget says "Already done" for 5 seconds (D-61)
-- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; Kotlin 387, Jest 1980; emulator: offer, resize, tick and undo, midnight work; OPEN: restart and the other redraw triggers, "Already done" · approved under D-34 · e1495bc
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; Kotlin 387, Jest 1980; emulator: offer, resize, tick and undo, midnight work; restart, app update and a clock change too; OPEN: a time zone change into another day, "Already done" (the reminder disappears first) · approved under D-34 · e1495bc
 
 ### T-69 · Widget rows in Settings
 - Owner: frontend-coder
@@ -921,7 +921,7 @@ Starts after T-64. One chain, because each part needs the one before.
 - Acceptance criteria:
   - [x] Add widget shows only where the launcher allows it
   - [x] Hide task names on widget changes the widget at once
-- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2043 tests; emulator: Add widget and hide names work; OPEN: widget after a restart not proven · approved under D-34 · 1669f28
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 2043 tests; emulator: Add widget and hide names work; widget drawn after a restart and an app update · approved under D-34 · 1669f28
 
 ### T-91 · The widget says "late" when the reminder rings
 - Owner: backend-coder
@@ -929,10 +929,10 @@ Starts after T-64. One chain, because each part needs the one before.
 - Context: SPEC US-21, F-10 · LLD §1.4, §7.5, §13.2 · files: native/logic/WidgetModel.kt, native/alarms/*, src/domain/* (the same rule in the app), ktest/**, tests/domain/**, tests/fixtures/shared/widget-cases.json
 - Status: Done
 - Acceptance criteria:
-  - [ ] With names hidden, a late task shows "One task is still waiting." on the walk (SPEC 126, 195)
-  - [ ] With the app closed, the late line is on the widget when the minute of the reminder is over, or when the phone next wakes (reworded, D-81)
+  - [x] With names hidden, a late task shows "One task is still waiting." on the walk (SPEC 126, 195)
+  - [x] With the app closed, the late line is on the widget when the minute of the reminder is over, or when the phone next wakes (reworded, D-81)
   - [x] The app and the widget call the same task late at the same moment
-- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 2 minor open (one test case, LLD lines); Jest 2047, Kotlin 394; OPEN: the late line not yet seen on the emulator · approved under D-34 · 02d30ca
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 2 minor open (one test case, LLD lines); Jest 2047, Kotlin 394; seen on the emulator 1 s after the minute was over, app closed, names shown and hidden · approved under D-34 · 02d30ca
 
 ### T-70 · M5 phone checklist
 - Owner: docs
@@ -965,46 +965,56 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-71
 - Context: SPEC US-18, US-28, F-6 (Adding a picture), F-9, F-12 · LLD §8.7, §10.2, §10.4, §10.5 · files: src/domain/text.ts, tests/domain/text.test.ts, docs/DESIGN.md (read, "Words")
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every message in F-9 and F-12, and in §8.7 and §10.5, has its text
-  - [ ] Tests check one and several for "1 sound couldn't be used" and "These 2 tasks will be removed"
-- Result: —
+  - [x] Every message in F-9 and F-12, and in §8.7 and §10.5, has its text
+  - [x] Tests check one and several for "1 sound couldn't be used" and "These 2 tasks will be removed"
+- Result: ✅ reviewed, 0 critical, 1 major fixed, 3 minor fixed; new words wait for the owner to see them; built ahead of T-71 (D-68) · approved under D-34 · d66c7e1
 
 ### T-73 · Save a pack file and play a sound in Kotlin
 - Owner: backend-coder
 - Depends on: T-71
 - Context: SPEC F-12 steps 4 and 6 · LLD §8.2, §8.7 (Play, Export), §13.1 · files: native/pictures/*, native/sounds/*, native/module/*, src/ports/native.ts, src/adapters/native/*, ktest/**, tests/adapters/native/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
   - [ ] A saved pack file can be imported again with the same pictures, mirrors and sounds
-  - [ ] Play uses notification volume, stops on request and reports a silent phone
-- Result: —
+  - [x] Play uses notification volume, stops on request and reports a silent phone
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 3 minor open; Kotlin 428, Jest 2032; tested with stand-ins for Android folder, WebP codec and player; OPEN: save to a real folder and import again on the emulator, sound on the phone · approved under D-34 · b0c0c8d
 
 ### T-74 · Pack editing service
 - Owner: backend-coder
 - Depends on: T-72, T-73
 - Context: SPEC US-14, US-28, US-29, F-12 · LLD §8.1, §8.2, §8.5, §8.7 · files: src/services/characters.ts, src/domain/packs.ts, src/adapters/files/pickers.ts, tests/services/characters.test.ts, tests/domain/packs.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
-  - [ ] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
-  - [ ] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
-  - [ ] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
-  - [ ] A changed picture or sound is published to the widget and notifications
-  - [ ] A replaced picture is stored under a new name, then the row changes, then the old files go. Files that no row uses are removed (from the T-28 review)
-- Result: —
+  - [x] Make, rename, import, save, delete, change picture and mirror work. The Crew refuses changes
+  - [x] Add, replace and remove a sound follow §8.7. After any problem the old sound stays
+  - [x] The pack size limit (5th check in §8.7) is checked here, because `SoundTools.save` cannot know the pack
+  - [x] A second "My pack" becomes "My pack 2". A failed import leaves nothing behind
+  - [x] A changed picture or sound is published to the widget and notifications
+  - [x] A replaced picture is stored under a new name, then the row changes, then the old files go. Files that no row uses are removed (from the T-28 review)
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 9 minor fixed, 1 minor open (characters.ts:147); Jest 2144 before joining with T-75; checked against stand-ins only; OPEN on a built app: cancelling a file picker, make, import and delete a pack · approved under D-34 · 97e3c11
 
 ### T-75 · Daily backup
 - Owner: backend-coder
 - Depends on: T-72
 - Context: SPEC US-18, F-9, §13 · LLD §10.1, §10.2, §10.5 · files: src/domain/backup/format.ts, src/services/backup.ts, src/ports/files.ts, src/adapters/files/folderAccess.ts, tests/domain/backup/*, tests/services/backup.test.ts
+- Status: Done
+- Acceptance criteria:
+  - [x] 24 Dec 2026 gives `backlog-2026-12-24.json`. A second run that day writes nothing
+  - [x] Only the newest 7 matching files are kept, and other files are never deleted
+  - [x] The file has no key, database ID, picture or sound
+  - [x] A missing or full folder records "Last backup failed on 24 Dec"
+- Result: ✅ reviewed twice, 0 critical, 2 major fixed, 1 minor open; Jest 2139; checked against stand-ins only; OPEN on a built app: Back in the folder picker, a full or missing folder · approved under D-34 · 81aefcf
+
+### T-92 · Backup into any folder the owner picks
+- Owner: backend-coder
+- Depends on: T-75
+- Context: SPEC US-18, F-9 · LLD §10.1, §10.2 · files: native/pictures/DocumentFolder.kt (or a shared part of it), native/module/*, src/ports/files.ts, src/adapters/files/folderAccess.ts, ktest/**, tests/adapters/files/*
 - Status: Backlog
 - Acceptance criteria:
-  - [ ] 24 Dec 2026 gives `backlog-2026-12-24.json`. A second run that day writes nothing
-  - [ ] Only the newest 7 matching files are kept, and other files are never deleted
-  - [ ] The file has no key, database ID, picture or sound
-  - [ ] A missing or full folder records "Last backup failed on 24 Dec"
+  - [ ] The Downloads entry of the picker and cloud folders work, with file names looked up in our own Kotlin code, without a new permission or package
+  - [ ] Only our own dated files are ever removed, also when a folder lists its files late or incompletely
 - Result: —
 
 ### T-76 · Restore with a removal list

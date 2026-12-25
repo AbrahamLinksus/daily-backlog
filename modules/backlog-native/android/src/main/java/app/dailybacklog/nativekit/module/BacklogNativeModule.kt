@@ -57,6 +57,10 @@ class BacklogNativeModule : Module() {
         PackCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
     }
 
+    private val folders: FolderCommands by lazy {
+        FolderCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
+    }
+
     private val dialogs = DialogCommands({ appContext.currentActivity })
 
     /** True if the app is in front and was told; otherwise the drain service has to run. */
@@ -143,10 +147,38 @@ class BacklogNativeModule : Module() {
 
             pictureFunctions()
 
+            folderFunctions()
+
             dialogFunctions()
 
             widgetFunctions()
         }
+
+    private fun ModuleDefinitionBuilder.folderFunctions() {
+        AsyncFunction("checkFolder") { uri: String, promise: Promise ->
+            folders.check(uri, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("listFolder") { uri: String, promise: Promise ->
+            folders.list(uri, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("createFile") { uri: String, name: String, promise: Promise ->
+            folders.create(uri, name, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("readFile") { uri: String, promise: Promise ->
+            folders.read(uri, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("writeFile") { uri: String, text: String, promise: Promise ->
+            folders.write(uri, text, { promise.resolve() }, promise::reject)
+        }
+
+        AsyncFunction("deleteFile") { uri: String, promise: Promise ->
+            folders.delete(uri, { promise.resolve() }, promise::reject)
+        }
+    }
 
     private fun ModuleDefinitionBuilder.widgetFunctions() {
         AsyncFunction("canPinWidget") { ->

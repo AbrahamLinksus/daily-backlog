@@ -8,7 +8,7 @@
 **TypeScript**
 - `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`. No `any`, no `!`, no `as` outside adapters and the `Day` / `Clock24` constructors.
 - Named exports only, except `App.tsx` and config files. Function components and hooks.
-- Data from outside (Notion, SQLite, native module, files) is checked by a hand-written parser in its adapter before it gets a domain type. No validation package.
+- Data from outside (Notion, SQLite, native module, files) is checked by a hand-written parser in its adapter before it gets a domain type. The backup file is checked in `src/domain/backup/format.ts`, beside its format. No validation package.
 - Dates are `Day` and `Clock24` strings. `new Date()` and `Date.now()` appear only in `src/adapters/system/`.
 - Animated code changes only `transform` and `opacity`, on the UI thread.
 
@@ -17,7 +17,7 @@
 - Receivers: save first, then act on screen, then start JavaScript. Use `goAsync()` and finish within 5 s.
 - Only platform APIs. A new Gradle dependency is a Tier 1 decision, like a package.
 
-**Words shown to the owner** live in `src/domain/text.ts`, `textReminders.ts` (reminders, their Settings rows, setup, review, Plan, widget rows) and `textSync.ts` (Notion), and follow DESIGN.md "Words". Kotlin has fixed text only for the setup message, "Nothing planned today", "{n} more", "{n} of {n}", "I'll remind you in an hour", "Already done", what TalkBack says for a widget tick ("Done: {title}", "Not done: {title}") and channel names, all in `strings.xml`, and the sound provider's fixed title "Character sound" (LLD §13.6).
+**Words shown to the owner** live in `src/domain/text.ts`, `textReminders.ts` (reminders, their Settings rows, setup, review, Plan, widget rows), `textSync.ts` (Notion), `textPacks.ts` (packs) and `textBackup.ts` (backup and restore), and follow DESIGN.md "Words". Kotlin has fixed text only for the setup message, "Nothing planned today", "{n} more", "{n} of {n}", "I'll remind you in an hour", "Already done", what TalkBack says for a widget tick ("Done: {title}", "Not done: {title}") and channel names, all in `strings.xml`, and the sound provider's fixed title "Character sound" (LLD §13.6).
 
 ## 2. Layering (dependencies point inward only)
 ```
@@ -52,7 +52,7 @@ Nowhere else. Plain functions and concrete classes are the default.
 - No commented-out code, no `console.*` (use `Logger`), no TODO without a task ID.
 
 ## 5. Errors, logging, config, tests
-- **Errors:** one class per case the owner can meet (`NoAccessError`, `MissingColumnError`, `NotAPackError`, `SoundRejectedError`, `NotABackupError`, `StoreBusyError`). Services turn them into state or a message; screens never read raw errors.
+- **Errors:** one class per case the owner can meet (`NoAccessError`, `MissingColumnError`, `NotAPackError`, `SoundRejectedError`, `NotABackupError`, `FolderNotSupportedError`, `StoreBusyError`). Services turn them into state or a message; screens never read raw errors.
 - **Logging:** `Logger` keeps the last 200 lines on the phone. Allowed: event names, ids, counts, HTTP status. Never: titles, notes, the key, request headers or bodies, file paths chosen by the owner.
 - **Config:** no environment variables in the app. Constants with a meaning are named (`SNOOZE_MS`, `DAY_LIMIT`).
 - **Tests:** Arrange-Act-Assert, one behaviour each, named `<unit> <condition> <expected>`. Fakes through ports; never mock a module inside a service test. No real time, network or Notion.
