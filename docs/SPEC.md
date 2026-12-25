@@ -23,16 +23,16 @@ There is one user. The PC view of the backlog is Notion itself.
 | US-03 | add a task in the app by typing only a title | I can capture without chatting or internet | Tap +, type, tap Add. The sheet stays open and empty for the next task |
 | US-04 | give a task a day and an optional time | it becomes a plan | It leaves Backlog and shows under that day in Today or Week, or in Week's "Later" group when the day is more than 6 days ahead |
 | US-05 | see today's tasks on one screen | I know what to do now | Tasks are in ranked order (F-11), finished ones at the bottom, with "2 of 5 done" |
-| US-06 | see the next 7 days | I can balance them | Week shows today plus 6 days, then a "Later" group at the bottom with tasks planned further ahead, by day and then in ranked order (F-11). Tapping a task opens it |
+| US-06 | see the next 7 days | I can balance them | Week shows today plus 6 days, then a "Later" group at the bottom with tasks planned further ahead, by day and then in ranked order (F-11). "Later" is hidden when it is empty. Tapping a task opens it |
 | US-07 | be warned when a day already has 5 tasks | I plan days I can finish | Adding a 6th shows "Friday already has 5 tasks" with Pick another day / Add anyway. It never blocks |
 | US-08 | get a reminder and act on it | I don't have to open the app | The notification has done, snooze and tomorrow buttons that work with the app closed and offline |
 | US-09 | have Claude think up a pun for each task and check it with me | the buttons feel fun and personal, and never miss the mark | Claude shows new puns for "Book dentist appointment" and asks if they are fine. Only approved puns reach the buttons. The rules in F-7 hold for every task |
 | US-10 | get a morning summary | I start knowing the plan | At 8:00 AM: today's task count and the first task |
 | US-11 | review unfinished tasks each evening and pick tomorrow's | nothing rolls over silently | At 9:00 PM a notification opens the review. Each task needs one choice, then backlog tasks can be tapped into tomorrow |
 | US-12 | see a character that changes with my progress | finishing tasks feels rewarding | The picture and line follow the table in F-6 |
-| US-13 | call it a day | I can stop without guilt or lost tasks | Today's remaining task reminders stop, the "given up" picture shows, unfinished tasks wait for the review, and Keep going after all reverses it |
+| US-13 | call it a day | I can stop without guilt or lost tasks | Today's remaining task reminders stop, the "given up" picture shows, unfinished tasks wait for the review, and Keep going after all reverses it. A reminder snoozed that day doesn't ring either |
 | US-14 | use my own character pictures | the app is mine | My six characters are in the app as a pack from the first start. In Settings, Character, I can switch packs, and change or mirror any picture |
-| US-15 | edit a task, or mark it done or not done | plans change and mistakes happen | Changes show everywhere, reach Notion, and move or cancel the reminder |
+| US-15 | edit a task, or mark it done or not done | plans change and mistakes happen | Changes show everywhere, reach Notion, and move or cancel the reminder. If a change is saved but the reminders are not updated, the app says so and tries again by itself |
 | US-16 | be asked before a task is deleted | I don't lose one by accident | "Delete this task?" names the task. Cancel changes nothing |
 | US-17 | connect the app to my Notion database once | setup is quick | Paste the access key, pick the database, see "Connected, 16 tasks". A wrong key gives a plain error |
 | US-18 | have a backup file saved every day | a copy exists outside Notion | After picking a folder once, a dated file appears daily and the newest 7 are kept. A file can be restored, and any tasks that would be removed are listed first |
@@ -79,6 +79,7 @@ There is one user. The PC view of the backlog is Notion itself.
 3. A task planned more than 6 days ahead shows in the "Later" group at the bottom of Week, and moves under its day once that day is within the 7 shown.
 - Errors / edge cases:
   - Empty title: Add is disabled. Titles stop at 200 characters, with a counter from 180.
+  - Closing any sheet with unsaved text, such as New task or Task, asks "Discard what you typed?", with Keep writing and Discard.
   - Past day or time: "That time has passed. Pick a later one."
   - Day already has 5 tasks: the US-07 warning.
   - Day after the deadline: "That's after the deadline, Monday 28 Dec." It can still be saved.
@@ -95,6 +96,7 @@ There is one user. The PC view of the backlog is Notion itself.
   - Quiet confirmations, such as "Moved. Friday now has 6 tasks", make no sound.
   - The sound is missing or can't be played: the phone's default sound plays. The notification is never lost or late because of its sound.
   - Ignored: it goes to the evening review.
+  - Tapping a reminder for a task that is already done or deleted opens the app and shows "Already done" or "This task is gone".
   - Tomorrow already has 5 tasks: it moves anyway and says "Moved. Friday now has 6 tasks".
   - Phone restarted or app updated: pending reminders still fire.
   - Phone was off at the time: the reminder shows once, soon after it turns on.
@@ -126,7 +128,7 @@ There is one user. The PC view of the backlog is Notion itself.
 - **The Crew** is the built-in set: snail, frog, owl, bear, lion, and a resting snail. It ships with the app, with six short, original sounds made for this project, one per state.
 - **The split:** the background is black, and the task list is a raised gray card centred on it, with black showing on both sides at every size. The character belongs to the black background, behind the card.
 - **Scrolling Today (any character):** the character slides from the top centre into the bottom right corner of the background, following the finger. It touches the right edge of the screen and stands on the tab bar, with no gap (from 1200 px: the bottom right corner of the Today panel). The card slides up in front of it.
-  - **See-through only around the character:** where the card covers the character, its background fades to 50% in a soft oval around it, and the oval follows the character. The rest of the card stays solid. Text, ticks and lines stay fully solid. Task names leave the right fifth of the row free.
+  - **See-through only around the character:** where the card covers the character, its background fades to 65% solid in a soft oval around it, and the oval follows the character. The rest of the card stays solid. Text, ticks and lines stay fully solid. In Today's rows, task names, times and deadlines further ahead are white. Orange deadline words (F-11) stay orange, on a small patch of the solid card colour. So all of them can be read over the character. Task names leave the right fifth of the row free.
   - **Framing:** the whole character is always in view. Ears, arms, tail and body are never cut. Empty space around a picture is trimmed first. It fits within 54% of the width (300 px at most) and 54% of the height between the small header and the tab bar (360 px at most).
   - **Small header:** the big line and count fade out, and a 68 px bar at the top shows the same line and "2 of 5 done".
   - The list is always tall enough to finish the slide, even with one task. Scrolling back up reverses everything.
@@ -201,7 +203,7 @@ One order is used in Today, Backlog, Week, the review and the widget:
 - The "Later" group in Week is ordered by day first, then by this order within each day.
 - **Day** is when the owner plans to do it. **Deadline** is the last day it can be done. They are separate fields, and neither changes the other.
 - The app works the order out itself each time it draws a list. No rank number is stored, because it would be wrong the next day.
-- A deadline within 2 days, today included, is shown in orange. Past ones say "Overdue since 22 Dec".
+- A deadline within 2 days, today included, is shown in orange. In Today's list it has a small patch of the solid card colour behind it (F-6). Past ones say "Overdue since 22 Dec".
 - **Each time the skill adds a task**, it reads the open tasks, applies the same order, says where the new one landed, and names up to two tasks at risk: due within 3 days with no day, planned after their deadline, or overdue. It suggests a day for each and moves nothing without a yes.
 - The morning summary names the top ranked task, and adds "1 due today" when there is one.
 
@@ -279,7 +281,7 @@ All are in `docs/design/prototype.html`, except those marked "to draw", which fo
 |---|---|---|---|
 | Today | What to do now | Character, line, done count, Call it a day, left over block, list, Review the day | Prototype |
 | Backlog | Tasks without a day | Count, ranked list, due dates, four pun buttons per task | Prototype |
-| Week | Balance the days | 7 days with their tasks, then a "Later" group for tasks further ahead | Prototype; "Later" group to draw |
+| Week | Balance the days | 7 days with their tasks, then a "Later" group for tasks further ahead, hidden when empty | Prototype; "Later" group approved as built |
 | New task / Pick a day | Capture and schedule | Title, deadline, 7 days, Later, time, full-day and after-deadline warnings | Prototype |
 | Task | Change one task | Title, notes, deadline, day, done, back to backlog, delete with confirmation | Prototype |
 | Evening review / Plan tomorrow | Decide and plan | One task at a time, then backlog picks | Prototype |

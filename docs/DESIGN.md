@@ -12,7 +12,8 @@ A dark, quiet app with one character that reacts to the day. The character and t
 | `page` | `#0A0A0A` | Screen background, small header |
 | `bg` | `#141414` | Text on orange, input fields |
 | `card` | `#1F1F1F` | Lists, sheets, tab bar |
-| `line` | `#333333` | Dividers, outlines, switched-off controls |
+| `line` | `#333333` | Plain divider lines |
+| `control` | `#757575` | Outlines of buttons, fields and day choices, and a switched-off switch |
 | `edge` | `#3A3A3A` | Border of the raised list card, panel borders on wide screens |
 | `text` | `#FFFFFF` | Main text |
 | `muted` | `#ADADAD` | Secondary text |
@@ -25,7 +26,7 @@ Grays are neutral, with no blue or purple tint. The app is always dark.
 - **Bricolage Grotesque** 800 for headings and the character's line. **Figtree** 500 / 600 / 700 for everything else.
 - Screen title 34–42, sheet title and character line 26, day names 19, body and tasks 16, small 13, plain action under a pun 12.
 - Task titles wrap and are never cut off.
-- Due dates sit under the title in `muted`, or `accent` when due within 2 days or overdue.
+- Due dates sit under the title in `muted`, or `accent` when due within 2 days or overdue. In Today's list, where the character can stand behind the words, names, times and other small text are `text`, done titles too. Due text in `accent` stays `accent` there, on a small patch of solid `card`.
 
 ## Shape and spacing
 - **Raised list:** Today, Backlog and Week each show one `card` centred on the black `page`, with 26 radius on all corners, a 1 px `edge` border and shadow `0 12px 32px rgba(0,0,0,.55)`. Side margin 20 on phones, growing with the width; 16 above the tab bar.
@@ -52,7 +53,7 @@ Grays are neutral, with no blue or purple tint. The app is always dark.
 | Press + | The plus turns 90° | 250 ms |
 | Reminder or message | Slides in | 280 ms |
 
-| Scroll Today (any character) | Slides whole into the bottom right of the black background. The card in front fades to 50% in a soft oval around it. Small header fades in | Follows the finger |
+| Scroll Today (any character) | Slides whole into the bottom right of the black background. The card in front fades to 65% solid, `rgba(31,31,31,0.65)`, in a soft oval around it. Small header fades in | Follows the finger |
 | Scroll Today (The Crew also) | Eyes look toward the tasks, leans up to 7° with speed, blinks when scrolling stops | Follows the finger |
 
 With reduced motion on, all of these are instant and the character stays still. The list also stays solid.

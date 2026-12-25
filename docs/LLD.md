@@ -142,6 +142,7 @@ Not used: any navigation, state, SVG, mask, notification, audio, widget, analyti
 - The Notion key is typed into the app and stored only by §3 `KeyVault`. The data source id is typed by nobody: the app finds it (§5) and keeps it in `settings`.
 - Signing values live in the owner's user-level Gradle properties, never in the repo: `BACKLOG_STORE_FILE`, `BACKLOG_STORE_PASSWORD`, `BACKLOG_KEY_ALIAS`, `BACKLOG_KEY_PASSWORD` (D-21). The owner types them there. No agent opens, prints or searches that file.
 - App id `app.dailybacklog`, permanent (D-18). URL scheme `dailybacklog`, fixed after M1. Links: `dailybacklog://today`, `://backlog`, `://review?day=YYYY-MM-DD`, `://setup`.
+- A task's reminder (kinds `task` and `snooze`) opens `dailybacklog://today?task=<id>`, with the task's internal id through `encodeURIComponent`, never its title (D-61, M4). It opens Today like the plain link, then the app looks the task up (§6.1, §9.5). A link without `task`, or with one that is empty or cannot be decoded, only opens Today. So reminders planned by an older version, the summaries, the test and the widget work as before.
 - `android.allowBackup: false` (D-17). Blocked permissions: `CAMERA`, `RECORD_AUDIO`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW` (D-27), `USE_BIOMETRIC`, `USE_FINGERPRINT` (D-28). Saving the Notion key without the last two is tested on the phone in M3. The full list of allowed permissions is in §13.2.
 
 ## §1 Task rules
@@ -388,7 +389,8 @@ interface NewTask { title: string; day: Day | null; time: Clock24 | null; deadli
 interface Outcome { task: Task | null; message: string }    // message = toast text
 
 class TaskActions {
-  constructor(d: { store: TaskStore; publisher: Publisher; sync: SyncRequester; clock: ClockPort; ids: IdPort });
+  constructor(d: { store: TaskStore; drain: Pick<ActionDrain, 'drain'>; publisher: Pick<Publisher, 'publish'>;
+    sync: SyncRequester; clock: ClockPort; ids: IdPort });
   add(input: NewTask): Promise<Outcome>;                     // "Added to Friday, ranked 2 of 4"
   edit(id: string, p: { title: string; notes: string; deadline: Day | null }): Promise<Outcome>;
   setDone(id: string, done: boolean): Promise<Outcome>;
@@ -400,14 +402,17 @@ class TaskActions {
   callItADay(): Promise<Outcome>;  keepGoing(): Promise<Outcome>;
 }
 class ActionDrain {
-  constructor(d: { store: TaskStore; bridge: NativeBridge; logger: Logger });
+  constructor(d: { store: TaskStore; bridge: NativeBridge; logger: Logger; clock: ClockPort });
   drain(): Promise<{ applied: number; changed: boolean; seq: number; ids: string[] }>;   // seq, ids: what to acknowledge
 }
 class Publisher {
   constructor(d: { store: TaskStore; drain: ActionDrain; bridge: NativeBridge; clock: ClockPort;
-    logger: Pick<Logger, 'log'>; sounds: Pick<SoundFiles, 'newest'>; connected: (s: Settings) => boolean });
+    logger: Pick<Logger, 'log'>; packs: Pick<PackReader, 'tryLoad' | 'soundFor' | 'stillFor'>;   // stillFor: M4, §7.1
+    connected: (s: Settings) => boolean });
   publish(opts?: { quietPast?: boolean }): Promise<void>;    // never rejects
   publishChecked(opts?: { quietPast?: boolean }): Promise<boolean>;   // whether Kotlin accepted it
+  upToDate(): boolean;                                       // M4, D-62: false while the phone's reminders are behind
+  subscribe(listener: () => void): () => void;               // M4: told only when upToDate() changes
 }
 interface SyncRequester { afterChange(): void }              // returns at once
 ```
@@ -460,13 +465,27 @@ sequenceDiagram
 - Publishes run one at a time. Each call has its own attempt that starts after the call, so it carries every change saved before it.
 - `quietPast` stays wanted until a publish that carries it is accepted.
 - An attempt that takes over 30 s is logged as `publish.stuck`. The next one still waits for it.
+- **Up to date or behind (D-62, M4).** `upToDate()` starts true, and answers at once, so a screen can read it with `useSyncExternalStore`. It lives in memory only; every app start publishes anyway.
+
+  | An attempt | `upToDate()` | Then |
+  |---|---|---|
+  | `ok` | true | Any waiting retry is cancelled, and the delays start over |
+  | `older_store` | true | Same. A newer update already won, so this is not a failure. `publishChecked` still answers false |
+  | Throws, or gives up after the redrains | false | Retry |
+  | No answer for 30 s | false | No retry beside it. When it answers after all, that answer counts as in the rows above |
+
+- **Retry:** the publisher itself calls `publishChecked()` again after 5 s, then 15 s, then every 60 s, until a row with "true" is reached. There is one retry timer at most, and any attempt that starts first cancels it. A retry reads the store afresh and still carries a wanted `quietPast`. It never repeats the save. The same error code is logged once until an attempt is accepted, so retries do not fill the log.
+- With the app closed there is no timer: the next app start, return or tap publishes. The background run joins in M3 (T-50).
+- A listener that throws does not stop the others or the publish.
 - The headless task always ends within 20 s, below the 30 s of `DrainService`. Work not done by then is repeated at the next trigger.
 - `connected` is always true until Notion exists. From M3 it is `dataSourceId !== null`.
 
 The drain runs, as part of a publish, at app start, on returning to the app, on the `actionsRecorded` event and in the headless task. The background task (M3) and every mutation in the app (M2) join them.
 
 ### §4.5 Errors and edge cases
-- Order is always save → publish → sync. A failed publish is logged and repeated at the next trigger; it never undoes the save.
+- Order is always save → publish → sync. A failed publish is logged and repeated, by the publisher's own retry (M4, §4.4) or the next trigger; it never undoes the save.
+- The action's `message` does not wait for the publish. That the reminders are behind is shown separately, from `upToDate()` (T-89), as "Saved, but your reminders aren't up to date. Trying again." (D-65, §9.5).
+- `snooze` on a day already called off still saves `snoozedUntil`, but promises no time, because the plan leaves that reminder out (§6.2). Its `message` is then "Saved. Reminders are off for today." (D-64). It reads `gaveUpOn` in the same transaction. `keepGoing` brings back a snooze that is still ahead (D-60, M4).
 - Moving clears `done`, `doneOn` and `snoozedUntil`. `toBacklog` also clears `time`.
 - `toTomorrow` message: "Moved. Friday now has 6 tasks" above 5, else "Moved to Friday".
 - `setDone(false)` keeps the day and time; a reminder still in the future is set again.
@@ -617,7 +636,7 @@ sequenceDiagram
 - **Responsibility:** work out which notifications the phone should hold, and guide the owner through setup.
 - **Path(s):** `src/services/reminders.ts`, `src/domain/alarmPlan.ts`
 - **Depends on:** §1, §2, §3, §8 (picture and sound), §13
-- **As built:** the plan is complete. `ReminderSetup` has `status` and `open`; `sendTest` comes in M4
+- **As built:** the plan is built and tested, but until T-58 the publisher sends an empty one (`REMINDERS_BEFORE_M4`). `ReminderSetup` has `status` and `open`. Everything marked M4 below is agreed and not built yet
 
 ### §6.1 Interfaces / signatures
 ```ts
@@ -630,13 +649,28 @@ interface AlarmPlan {
   taskTime: Clock24 | null;                                  // used by the Tomorrow button
 }
 buildAlarmPlan(tasks: Task[], s: Settings, now: Now): AlarmPlan[]
+const SNOOZE_MS = 3_600_000;                                 // M4: moves here from services/drain.ts
+taskLink(taskId: string): string                             // M4: 'dailybacklog://today?task=…' (§0.5)
+testAlarm(now: Now): AlarmPlan                               // M4: see below
 interface ReminderStatus { notifications: boolean; channelOn: boolean; exactAlarms: boolean; batteryUnrestricted: boolean }
-class ReminderSetup {
+type TappedTask = 'open' | 'done' | 'gone';                  // M4
+class ReminderSetup {                                        // the constructor is an M4 change; today it takes `system` alone
+  constructor(d: { system: ReminderSystem; store: TaskStore; drain: Pick<ActionDrain, 'drain'>;
+    publisher: Pick<Publisher, 'publish'>; clock: ClockPort });
   status(): Promise<ReminderStatus>;
   open(w: 'notifications' | 'channel' | 'exactAlarms' | 'battery'): Promise<void>;
-  sendTest(): Promise<void>;                                 // arrives after 10 s
+  sendTest(): Promise<void>;                                 // M4: arrives after 10 s; rejects if it could not be set
+  setTime(which: 'morning' | 'evening', time: Clock24): Promise<Outcome>;   // M4
+  setRemindersOn(on: boolean): Promise<Outcome>;             // M4
+  setCharacterSoundsOn(on: boolean): Promise<Outcome>;       // M4
+  taskState(taskId: string): Promise<TappedTask>;            // M4, D-61
 }
 ```
+**Who builds what (M4):** T-56 the domain part (`SNOOZE_MS`, `taskLink`, `testAlarm`, `TappedTask` and the plan, all in `alarmPlan.ts`); T-58 the class, and `drain.ts` and `taskActions.ts` then import `SNOOZE_MS` from the domain. Until then the number stands in both places. `AlarmPlan` keeps its shape, so Kotlin needs no change for the link: it stores and opens `openUrl` as it is, and Snooze and Tomorrow copy it to the new alarm.
+
+- **`testAlarm`:** `id: 'test'`, `kind: 'test'`, `taskId: null`, `taskTime: null`, `when: { epochMs: now.ms + 10_000 }`, `openUrl: 'dailybacklog://today'`, and the three default button labels of §2.5. Its title is "Test reminder" and its text "This is how your reminders will look and sound." (D-66), both in `text.ts`. It works with reminders switched off too.
+- **Settings:** each setter writes one setting in one transaction, then publishes without waiting for the answer. It answers `{ task: null, message }` with "Saved", or "That didn't save. Try again." when the store is busy. `setTime` and `setRemindersOn(true)` publish with `quietPast`; the other two do not. None asks for a sync, because settings stay on the phone.
+- **`taskState`:** first `drain()`, so a tap on Done a moment ago counts, then looks the task up: not in the store → `gone`; `done` → `done`; else `open`. If the drain fails, it answers from the store as it is. If the store cannot be read, it rejects and the app shows no message. It publishes nothing itself, because coming to the front already does.
 
 ### §6.2 Contracts: what is planned
 | Alarm id | For | Title / text |
@@ -649,13 +683,24 @@ class ReminderSetup {
 - Ids depend only on the task and its time, so Kotlin and TypeScript produce the same id for the same snooze or move, and nothing rings twice.
 - The plan also lists alarms already past, on earlier days too, for tasks that are still open and unmoved. Kotlin uses this to know which shown notifications may stay (§13.2), and that an alarm already rang. So a reminder of an open, unmoved task stays after midnight, and every one missed while the phone was off is shown once, however old (D-39). Past mornings and evenings of earlier days are not listed.
 - At most 400 alarms. When there are more, every alarm still ahead goes in before any past one: the nearest of those ahead, then the latest of the past. The list itself is in time order. Kotlin arms the nearest 50.
+- `openUrl`: `task` and `snooze` use `taskLink(taskId)` (M4); morning is `dailybacklog://today`; evening is `dailybacklog://review?day=<day>`.
 - `gaveUpOn`: leave out `task` and `snooze` alarms that fall on that day, also after midnight, so they do not turn up then. Morning and evening stay.
+- **A snooze set on the day called off is left out too (D-60, M4)**, also one that rings after midnight. Nothing new is stored: a snooze is always 60 minutes, so it was set at `snoozedUntil − SNOOZE_MS`. Leave it out if that moment **or** `snoozedUntil` itself falls on `gaveUpOn`:
+
+  | Called off on Thursday; snooze set | Rings | In the plan |
+  |---|---|---|
+  | Wed 11:30 PM | Thu 12:30 AM | No |
+  | Thu 2:00 PM, before or after "Call it a day" | Thu 3:00 PM | No |
+  | Thu 11:30 PM | Fri 12:30 AM | No |
+  | Fri 12:10 AM | Fri 1:10 AM | Yes |
+
+  `snoozedUntil` stays stored. "Keep going after all" clears `gaveUpOn`, so a snooze still ahead is back in the next plan under the same id. Kotlin has its own rule for the tap itself (§13.2).
 - Reminders off: the plan is empty (all four kinds).
 - Morning with nothing planned: "Nothing planned today" / "Pick something small from your backlog." Evening with nothing open: "All done" / "Plan Friday".
 - Summary texts are written for the data known now and rewritten at every publish.
 
 ### §6.5 Errors and edge cases
-- Changing the morning or evening time, or switching reminders on, publishes with `quietPast`, so a time already past today does not ring.
+- Changing the morning or evening time, or switching reminders on, publishes with `quietPast`, so a time already past today does not ring. A summary that has already rung or passed today does not ring again today, also when its time is moved later; the new time counts from the next day (US-20).
 - A chat task that syncs after its time: Kotlin shows it if it is at most 60 minutes late, otherwise stays silent.
 - Setup checklist text covers force stop: "If you force-stop the app, reminders pause until you open it."
 - The test uses kind `test` with no task; its buttons only close it. It takes the same path as a real reminder, so it plays the current state's sound.
@@ -693,7 +738,18 @@ interface WidgetRow {
 }
 ```
 
-**As built:** the snapshot is complete, except that `art` always names The Crew until character packs exist (M2).
+**`art[state]`, one entry for each of the six states (M4: T-57 reads it, T-58 fills it)**
+| Field | Value |
+|---|---|
+| `file` | The pack's **still** picture (`stillFile` in §3.3), never the animated file: a path relative to the app's private folder, like `Sound.path`. Exactly `packs/<packId>/<name>.webp`, where `<packId>` is a UUID and `<name>` is 1 to 80 of `A–Z a–z 0–9 _ -`. Not a `file://` address. `null`: The Crew chosen, no picture for this state, or the file is gone |
+| `crew` | Always the state's own name, also when `file` is set: `res/drawable/crew_<crew>`, used when `file` is `null` or cannot be shown |
+| `mirror` | The picture's Mirror choice: flip it left to right. False when `file` is `null`, and The Crew is never flipped |
+
+- `PackReader.stillFor(packId: string, state: CharacterState): { file: string; mirror: boolean } | null` gives the first and last field, and null for the `null` cases. It never throws. The snapshot is built after `tryLoad()`, so a start without a screen has the packs too.
+- Kotlin checks the form of `file` when it uses it, not when the publish arrives: a bad path costs one picture, never the reminders.
+- The shape and `version: 1` do not change. A stored snapshot with only `null` stays valid.
+
+**As built:** the snapshot is complete, except that `art` still names The Crew for every pack until T-58.
 
 ### §7.2 Contracts: what Kotlin computes
 `WidgetModel.build(snapshot, pendingActions, undo, now)` is pure Kotlin:
@@ -857,7 +913,7 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 |---|---|---|---|
 | Today | `today/TodayScreen` | Prototype, §9.6 | M2 |
 | Backlog | `screens/BacklogScreen` (FlatList) | Prototype | M2 |
-| Week, with "Later" | `screens/WeekScreen` | Prototype; Later is one more day block titled "Later", its rows showing the date | M2 |
+| Week, with "Later" | `screens/WeekScreen` | Prototype; Later is one more day block titled "Later", its rows showing the date. It holds `laterOf` (§1.1), so tasks more than 6 days ahead, and is not drawn when that is empty (D-58) | M2 |
 | New task, Pick a day, Task, Delete | `sheets/` | Prototype | M2 |
 | Settings, Character | `sheets/` | Prototype. To draw: a "Character sounds" switch under Reminders (M4); under each state in the pack editor, Add sound, or Play, Replace and Remove; Play only for The Crew (M6) | M2; pack editing M6 |
 | Connect Notion | `sheets/ConnectSheet` | To draw: hidden-text key field, database list, result line | M3 |
@@ -871,6 +927,9 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 - New task: warnings in this order: time passed (blocks), full day (Pick another day / Add anyway), after deadline (information only).
 - Add stays open and empty after saving, keeping the day picker open if it was.
 - Every tap calls one service method and shows its `message`. Buttons are disabled while their call runs, so a double tap acts once.
+- **Unsaved text (D-59, T-88):** closing a sheet that holds unsaved text asks "Discard what you typed?" with **Keep writing** and **Discard**, whichever way it is closed (Close, Android back, a tap beside it). Keep writing leaves the sheet and its text as they were. A sheet without unsaved text closes at once. A link never closes such a sheet and never asks (D-51).
+- **Tapped reminder (D-61, T-89):** a link with `task` opens Today, then asks `taskState` (§6.1): `done` shows "Already done", `gone` shows "This task is gone", `open` shows nothing. Once per tap. A sheet with unsaved text stays open.
+- **Reminders behind (D-62, T-89):** while `upToDate()` (§4.1) is false, a small line above the tabs says "Saved, but your reminders aren't up to date. Trying again." It stays until they are up to date again, then goes by itself (D-65). The owner sees a drawing before T-89 is finished.
 
 ### §9.6 Today scroll effect
 All sizes are dp and equal the prototype's px. Reanimated, UI thread only. Per frame only `transform` and `opacity` change.
@@ -900,11 +959,11 @@ All sizes are dp and equal the prototype's px. Reanimated, UI thread only. Per f
 | Big line, count, link, gear | opacity `max(0, 1 − 2.2k)`; not tappable below 0.1 |
 | Small header | opacity `max(0, 2.2k − 1.2)` |
 | Oval radii | `rx = 0.74·w·q`, `ry = 0.72·h·q`, centred on the character's middle |
-| See-through | card background inside the oval has alpha `1 − 0.5k`; solid from the oval's edge out |
+| See-through | card background inside the oval has alpha `1 − 0.35k`, so 65% solid at the end (D-53); solid from the oval's edge out |
 
-**The oval without repainting:** one view `G` holds a fixed picture, `backgroundImage: radial-gradient(ellipse 0.74w 0.72h at 50% 50%, rgba(31,31,31,0.5) 68%, #1F1F1F 100%)`. It moves so its centre stays on the character and scales by `q`. A solid `card` view above it has opacity `1 − k`; together they give exactly `1 − 0.5k`. `G` is `3 / min(1, s)` times the window in both directions, so its edge never shows. The character's position is converted to the card's own space by subtracting the card's left and `helloH − y`.
+**The oval without repainting:** one view `G` holds a fixed picture, `backgroundImage: radial-gradient(ellipse 0.74w 0.72h at 50% 50%, rgba(31,31,31,0.65) 68%, #1F1F1F 100%)` (tokens `cardSeeThrough` and `card`). It moves so its centre stays on the character and scales by `q`. A solid `card` view above it has opacity `1 − k`; together they give exactly `1 − 0.35k`. `G` is `3 / min(1, s)` times the window in both directions, so its edge never shows. The character's position is converted to the card's own space by subtracting the card's left and `helloH − y`.
 
-**Rows:** right padding 20% of the row; text shadow `0 1 3 rgba(0,0,0,.7)`. Text, ticks and lines are never see-through.
+**Rows:** right padding 20% of the row; text shadow `0 1 3 rgba(0,0,0,.7)`. Text, ticks and lines are never see-through. Words in a row on Today are `text` (white), also small text and done titles, never `muted`: at least 5.1 to 1 over any picture (D-53). Due text that is hot (§1.5) stays `accent`, on its own patch of solid `card`, radius `pill`, without a text shadow. The owner approved this orange exception (D-63).
 
 **The Crew only**
 - Lean: `clamp(0.35 × dp moved per 16.7 ms, −7, 7)` degrees around the feet. While leaning, shift left by `k·h·q·sin|a|` when leaning right, and up by `k·(w·q/2)·sin|a|`, so no part leaves the screen.
@@ -927,7 +986,7 @@ Rotation or resizing measures again and keeps `y`.
 **Accept in M2, release build on the owner's phone:** no visible stutter; AA contrast with all six chosen pictures (R10). If it stutters, in this order: Reanimated's scroll flags; a pre-drawn soft oval image in place of the gradient; then ask the owner. If the pinned header jitters, letting it scroll away normally also needs the owner's yes.
 
 ### §9.7 Theme, motion, accessibility
-- `theme/tokens.ts` holds DESIGN.md's colours, type sizes, radii and times. No literal colours elsewhere.
+- `theme/tokens.ts` holds DESIGN.md's colours, type sizes, radii and times. No literal colours elsewhere. Outlines of controls and a switched-off switch use `control` (`#757575`); plain divider lines use `line` (D-54).
 - Fonts: `.ttf` files in the module's `android/src/main/assets/fonts/`, used by file name (`Figtree-SemiBold`), so no font package or loading step.
 - `Press` is the one button wrapper: 95% shrink in 180 ms and a 500 ms ripple. `PunButton` shows pun and plain action; its accessibility label is the plain action, then the task title.
 - Ticks are `role="checkbox"` with checked state, 48 dp area. Vibration 12 ms.
@@ -1129,9 +1188,36 @@ All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answer
 |---|---|---|
 | Done | The task's alarms are held | Notification closes |
 | Snooze | New alarm `snooze:<task>:<tap + 60 min>`. Only an older snooze is replaced; a planned time still ahead stays | "I'll remind you in an hour", 5 s |
+| Snooze, on a day already called off (D-60, M4) | No new alarm. The tapped alarm and an older snooze are held | Notification closes, with no words |
 | Tomorrow | Alarm moves to tap day + 1 at `taskTime` (none if no time) | That day's `movedLine`, 5 s; just closes if the snapshot does not reach that day |
 
 Snooze or Tomorrow on a task that is already done only closes the notification; no action is saved. Confirmations use a silent channel. Each task has one notification (tag = task id), so a repeat replaces it. A second tap on the same alarm is ignored; if a notification with buttons is still there for an alarm that is no longer valid, it is removed.
+
+**Snooze after "Call it a day" (D-60, M4).** A reminder from an earlier day can still be on screen then (D-39).
+```kotlin
+// logic/ActionRules.kt
+fun notificationTap(action: RecordedAction, alarmId: String, alarms: List<Alarm>,
+    taskDone: Boolean = false, calledOff: Boolean = false): ActionDecision?
+```
+- `NativeStore.notificationTap` works out `calledOff` in the same transaction: the stored snapshot's `gaveUpOn` equals `action.tapDay`. No snapshot, or a broken one: false. So the day after, Snooze works as usual.
+- It changes `ActionKind.SNOOZE` only, and the test reminder and a done task are looked at first. The answer is `ActionDecision(action, Reply.Close, <tapped alarm and armed snoozes, held>)`.
+- The action **is** saved, so the drain sets `snoozedUntil` and "Keep going after all" can bring the snooze back (§6.2).
+
+**Picture on a notification (M4).** Task, snooze, morning, evening and test notifications show the character as their large icon. Confirmations and the group header do not.
+```kotlin
+// logic/NoticeRules.kt
+sealed interface NoticePicture {
+    data class Crew(val state: CharacterState) : NoticePicture
+    /** [state]: whose Crew picture to use if the file cannot be shown. */
+    data class Pack(val path: String, val mirror: Boolean, val state: CharacterState) : NoticePicture
+}
+fun picture(model: WidgetModel): NoticePicture
+```
+- The state is worked out when the notification fires, as for the sound (§13.6), from `WidgetModel` for today. With no entry for today the model's state is `nothing_done`.
+- `Pack` if `model.art.file` has the exact form of §7.1, else `Crew`. Anything else, such as `..`, is never turned into a file.
+- A pack file is read from the private folder and scaled to at most 256 px on its longer side while decoding, then flipped if `mirror`. Missing, damaged or out of memory: The Crew's picture for the state. If that fails as well: no picture.
+- The Crew's pictures are named in code as `R.drawable.crew_*`, so the release build keeps them.
+- A picture never stops or changes a notification, its sound or its buttons. The log gets the error type only, no path.
 
 **Channels:** `reminders` (high, phone's default sound, vibrates), one per character sound (high, vibrates, §13.6), `confirmations` (low, silent, no vibration). Reminders, the morning summary and the evening review share them. Android does not allow the app to change these later.
 
@@ -1223,6 +1309,7 @@ The work of all receivers runs on one background thread, one piece at a time. A 
 - If the service cannot start, the action is applied at the next app open or background run. The phone already looks right, because Kotlin did the visible part.
 - App in front: Kotlin sends `actionsRecorded` and does not start the service.
 - `taskId` null (test reminder): buttons only close the notification.
+- A link is used once. Android can hand the old link over again when it reopens the app from the recent apps list after ending it, and JavaScript cannot tell that from a new tap. **VERIFY (M4, emulator):** the native side has to drop the link of a start that carries `FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY` before JavaScript reads it.
 - Broken snapshot or missing picture file: draw The Crew's picture or the setup text, never crash the widget.
 - Logs hold action kinds and ids, and errors by type only, never titles or sound file names.
 - The group header cannot be posted: the reminder is already on screen and has sounded; only the error type is logged.
@@ -1345,6 +1432,13 @@ D-36 to D-39 and D-41 were made while the owner was away (D-34) and still wait f
 
 | Milestone | Section | Change | Why | Ref |
 |---|---|---|---|---|
+| Before M4 | §0.5, §6.1, §9.5, §13.5 | A task's reminder link names the task by id; `taskState`; an old link is not used twice | The app has to say "Already done" or "This task is gone" | D-61 |
+| Before M4 | §4.1, §4.4, §4.5, §9.5 | `upToDate`, `subscribe` and the publisher's own retry; constructors as in the code | Say that the reminders are behind, and try again | D-62 |
+| Before M4 | §6.1, §6.5 | Test reminder, times and switches in `ReminderSetup` | Needed by the M4 screens | D-57 |
+| Before M4 | §4.5, §6.2, §13.2 | No snooze from a day called off, in the plan and on the button | Call it a day means quiet | D-60 |
+| Before M4 | §7.1, §13.2 | `art[state].file` is the still picture; the picture on a notification | Missing on both sides | D-57 |
+| Before M4 | §9.2, §9.5 | "Later" is hidden when empty; the discard question | Owner's decisions | D-58, D-59 |
+| M2 | §9.6, §9.7 | Card 65% solid over the character, white text there, orange due text on a solid patch (D-63), `control` outlines | Contrast | D-53, D-54 |
 | M1 | §0.2, §0.3, §1, §2, §8, §9 | Real file names; what is built and what comes later | As built | code |
 | M1 | §0.4, §13.1 | `react-android` named in the native module; full Kotlin class table; `ERR_BAD_PAYLOAD`, `ERR_SOUND` | `DrainService` extends a React Native class; as built | D-33 |
 | M1 | §0.5, §11.2, §13.2 | Allowed and blocked library permissions; the build compares the APK with them | Libraries add permissions | D-27, D-28 |
