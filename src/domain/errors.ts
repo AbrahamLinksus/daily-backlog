@@ -19,3 +19,72 @@ export class PictureRejectedError extends Error {
 export class StoreDataError extends Error {
   override name = 'StoreDataError';
 }
+
+/**
+ * A request to Notion that did not work (LLD §5.3 D). It carries the status, Notion's error code and
+ * the path; never headers, bodies or the key (LLD §5.5).
+ */
+export class NotionError extends Error {
+  override name = 'NotionError';
+
+  constructor(
+    readonly path: string,
+    readonly status: number | null = null,
+    readonly code: string = '',
+  ) {
+    super([path, status, code].filter(Boolean).join(' '));
+  }
+}
+
+/** No key, a wrong key, or the key may not see the database. */
+export class NoAccessError extends NotionError {
+  override name = 'NoAccessError';
+}
+
+/** Notion asked to wait; no request is sent before `until`. */
+export class NotionBusyError extends NotionError {
+  override name = 'NotionBusyError';
+
+  constructor(
+    path: string,
+    readonly until: number,
+    status: number | null = null,
+    code = '',
+  ) {
+    super(path, status, code);
+  }
+}
+
+/** Notion could not be reached. */
+export class NotionOfflineError extends NotionError {
+  override name = 'NotionOfflineError';
+}
+
+/** A time limit, 409 or 5xx, still there after the retries. */
+export class NotionUnavailableError extends NotionError {
+  override name = 'NotionUnavailableError';
+}
+
+/** Any other refusal, such as 400. */
+export class NotionRequestError extends NotionError {
+  override name = 'NotionRequestError';
+}
+
+/** An answer that does not have the expected shape. */
+export class NotionDataError extends NotionError {
+  override name = 'NotionDataError';
+}
+
+/** A column of the database is missing or has another type. */
+export class MissingColumnError extends Error {
+  override name = 'MissingColumnError';
+
+  constructor(readonly column: string) {
+    super(`missing or wrong column: ${column}`);
+  }
+}
+
+/** The phone's secure storage failed. */
+export class KeyVaultError extends Error {
+  override name = 'KeyVaultError';
+}
