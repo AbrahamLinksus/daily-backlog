@@ -478,12 +478,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-33
 - Context: SPEC US-15, US-16, US-24 · LLD §4.1, §4.5, §9.2, §9.5 · files: src/ui/sheets/{TaskSheet,DeleteSheet}.tsx, tests/ui/sheets/{TaskSheet,DeleteSheet}.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Title, notes, deadline, day and done can be changed, and the change shows in every list
-  - [ ] "Delete this task?" names the task, and Cancel changes nothing
-  - [ ] If saving fails, the typed text stays, with "That didn't save. Try again."
-- Result: —
+  - [x] Title, notes, deadline, day and done can be changed, and the change shows in every list
+  - [x] "Delete this task?" names the task, and Cancel changes nothing
+  - [x] If saving fails, the typed text stays, with "That didn't save. Try again."
+- Result: ✅ on the emulator: edit, double tap on Save saves once, pick a day, delete, cancel, long notes, 200% text at 320 dp, date and time dialogs in landscape, 0 crashes · approved under D-34 · 9a06e98
 
 ### T-39 · Settings and Character: switch packs
 - Owner: frontend-coder
