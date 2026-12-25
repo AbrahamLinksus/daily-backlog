@@ -454,13 +454,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-33
 - Context: SPEC US-04, US-06, F-3 step 3, F-11 · LLD §1.1, §9.2 · files: src/ui/screens/WeekScreen.tsx, src/ui/screens/week/*, tests/ui/screens/WeekScreen.test.tsx, .results/T-36/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Shows today plus 6 days with their tasks. Tapping a task opens it
-  - [ ] A task 7 or more days ahead shows under "Later" with its date, by day and then rank
-  - [ ] When its day comes within the 7, it moves under that day
-  - [ ] To draw: the owner approved the drawing of "Later"
-- Result: —
+  - [x] Shows today plus 6 days with their tasks. Tapping a task opens it
+  - [x] A task 7 or more days ahead shows under "Later" with its date, by day and then rank
+  - [x] When its day comes within the 7, it moves under that day
+  - [x] To draw: the owner approved the drawing of "Later"
+- Result: ✅ the owner approved the "Later" group; on the emulator: days, Later, thin line gone (measured), 200% text, landscape, 0 crashes · approved under D-34 · 405ac62
 
 ### T-37 · New task and Pick a day
 - Owner: frontend-coder
@@ -506,6 +506,17 @@ Once T-33 is done, T-34 to T-39 can run together.
   - [x] It never adds tasks to a store that already has any
   - [x] A normal build contains no made-up tasks, proved by a test
 - Result: ✅ own app beside the real one; on the emulator 5,000 tasks filled once, none in the outbox, normal app untouched, first frame about 0.4 s; the real list is measured after T-34 and T-35 · approved under D-34 · a1c1a19
+
+### T-88 · Ask before unsaved text is thrown away (D-59)
+- Owner: frontend-coder
+- Depends on: T-33, T-37, T-38
+- Context: SPEC F-7 · LLD §9.1 · files: src/ui/nav/*, src/ui/sheets/*, src/domain/text.ts, tests/ui/nav/*, tests/ui/sheets/*
+- Status: Backlog
+- Acceptance criteria:
+  - [ ] Back, Close and a tap beside a sheet with unsaved text ask "Discard what you typed?" with Keep writing and Discard
+  - [ ] Keep writing loses nothing, and a sheet without changes closes without a question
+  - [ ] Closing after a save never asks
+- Result:
 
 ### T-86 · App icon (D-26)
 - Owner: frontend-coder
@@ -738,6 +749,9 @@ Starts after T-55. Can start together: T-56, T-57. T-60, T-61 and T-62 can run t
   - [ ] Every edit, tick, move and sync publishes the new plan and the chosen pack's sounds
   - [ ] A new morning or evening time already past today does not ring
   - [ ] `status()` reports all four permissions, and the test reminder is set for 10 seconds later
+  - [ ] A snoozed reminder does not ring after "Call it a day" (D-60)
+  - [ ] Tapping a reminder for a task already done or deleted shows "Already done" or "This task is gone" (D-61)
+  - [ ] When a change is saved but the reminders are not updated, the app says so and tries again by itself (D-62)
 - Result: —
 
 ### T-59 · Wiring for M4

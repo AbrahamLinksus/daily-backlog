@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-36 merged after the owner's yes to "Later" (D-58). The three reminder answers for T-58 are in (D-60 to D-62). T-88 (discard question) added.
 - T-38, for later: title and notes are counted differently (review 2, minor 4); new owner-visible words "Shorten the notes to save."; TalkBack not tried on a device yet.
 - T-37, for later: move PickerField out of DeadlineField.tsx into its own file; useWhen.ts:44/76 and AddSheet.tsx:51-54 minors in review2; LLD 1.5 title count is UTF-16 (decision 7); not seen on a device yet: date dialog in landscape, time dialog, TalkBack.
 - T-22: the code is on main and T-34 may start (D-53, D-54 recorded). Still open: numbers per picture with the T-21 page, and a look at the #757575 outlines on the emulator with T-35 and T-37.
