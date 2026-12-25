@@ -128,9 +128,11 @@ class NativeStore(
         alarmId: String,
     ): ActionDecision? =
         db.write { rows ->
-            val done = rows.widgetState().isDone(action.taskId)
+            val state = rows.widgetState()
+            val done = state.isDone(action.taskId)
+            val calledOff = state.isCalledOff(action.tapDay)
             ActionRules
-                .notificationTap(action, alarmId, rows.alarms(), done)
+                .notificationTap(action, alarmId, rows.alarms(), done, calledOff)
                 ?.also { rows.record(it) }
         }
 

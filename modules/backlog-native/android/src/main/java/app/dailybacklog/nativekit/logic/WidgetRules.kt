@@ -11,6 +11,9 @@ data class WidgetState(
     fun model(now: Now): WidgetModel =
         WidgetModel.build(SnapshotJson.readOrNull(snapshotJson), actions, undo, now)
 
+    /** Whether [day] is the one the stored snapshot says was called off. */
+    fun isCalledOff(day: String): Boolean = SnapshotJson.readOrNull(snapshotJson)?.gaveUpOn == day
+
     /**
      * Whether the task counts as done: the last tick or reopen not yet applied, else the
      * published row. A task the snapshot does not list counts as open.

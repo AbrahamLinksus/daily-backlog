@@ -80,13 +80,15 @@ object ActionRules {
      * A button on the notification of [alarmId]. Null means the tap is ignored: a second tap on
      * the same alarm, or an alarm that is no longer planned. A test reminder only closes, and
      * so do Snooze and Tomorrow on a task that is already done (section 4.2): nothing is saved
-     * for the drain, so the widget does not move the row.
+     * for the drain, so the widget does not move the row. On a day [calledOff], Snooze arms
+     * nothing but is still saved, so that "Keep going after all" can bring it back.
      */
     fun notificationTap(
         action: RecordedAction,
         alarmId: String,
         alarms: List<Alarm>,
         taskDone: Boolean = false,
+        calledOff: Boolean = false,
     ): ActionDecision? {
         val tapped = alarms.firstOrNull { it.plan.id == alarmId } ?: return null
         if (tapped.state != AlarmState.SHOWN) return null
@@ -100,8 +102,14 @@ object ActionRules {
         val snoozes = own.filter { it.plan.kind == AlarmKind.SNOOZE }
         return when (action.kind) {
             ActionKind.COMPLETE -> ActionDecision(action, Reply.Close, held)
-            ActionKind.SNOOZE ->
-                snooze(action, tapped.plan, holdArmed(snoozes) + AlarmRules.hold(tapped))
+            ActionKind.SNOOZE -> {
+                val superseded = holdArmed(snoozes) + AlarmRules.hold(tapped)
+                if (calledOff) {
+                    ActionDecision(action, Reply.Close, superseded)
+                } else {
+                    snooze(action, tapped.plan, superseded)
+                }
+            }
             ActionKind.TOMORROW -> tomorrow(action, tapped.plan, held)
             ActionKind.REOPEN -> null
         }

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.graphics.drawable.Icon
 import android.util.Log
 import app.dailybacklog.nativekit.R
 import app.dailybacklog.nativekit.alarms.ReminderNotices
@@ -20,6 +21,7 @@ internal class ReminderNotifier(
     private val context: Context,
     private val manager: NotificationManager,
     private val notices: ReminderNotices,
+    private val picture: () -> Icon? = { null },
     private val soundChannel: () -> String? = { null },
 ) {
     /** [quiet] is for all but the first of several missed reminders shown together. */
@@ -36,6 +38,7 @@ internal class ReminderNotifier(
                 .setAutoCancel(true)
                 .setGroup(ReminderNotices.GROUP)
                 .setDeleteIntent(DismissReceiver.pending(context, plan.notificationTag))
+        picture()?.let { notice.setLargeIcon(it) }
         NoticeRules.buttons(plan).forEach { (kind, label) ->
             notice.addAction(button(plan, kind, label))
         }
@@ -145,7 +148,9 @@ internal class ReminderNotifier(
                 app,
                 app.getSystemService(NotificationManager::class.java),
                 ReminderNotices.of(app),
-            ) { SoundChannels.of(app).current() }
+                { NoticePictures.of(app).current() },
+                { SoundChannels.of(app).current() },
+            )
         }
     }
 }
