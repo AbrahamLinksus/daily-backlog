@@ -585,12 +585,12 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-43
 - Context: SPEC F-8 · LLD §5.1, §5.2 (Column mapping), §5.3 A, §16 · files: src/domain/sync/*, tests/domain/sync/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every row of the table in §5.3 A has a test, including a tie in the same minute
-  - [ ] Approved puns from Notion are kept when the phone's change wins
-  - [ ] Travelling to another time zone does not move a task
-- Result: —
+  - [x] Every row of the table in §5.3 A has a test, including a tie in the same minute
+  - [x] Approved puns from Notion are kept when the phone's change wins
+  - [x] Travelling to another time zone does not move a task
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; 1680 tests · approved under D-34 · 62817c3
 
 ### T-45 · Notion client and key storage
 - Owner: backend-coder

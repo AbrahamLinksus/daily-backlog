@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- WAITS FOR THE OWNER before T-47 writes base_json: store Notion's row plus the phone's day and time (`Agreed`, src/domain/sync/mapping.ts) instead of the row only (LLD 3.3, 5.2). No migration needed. T-47/T-48: keep the phone's own day and time after settle/send_local, always take puns from Notion's row, skip an update with no changed columns. T-76: restore needs its own Source path. LLD 5.2 needs D-71.
 - T-56: the words are in src/domain/textReminders.ts (text.ts is near its size limit); LLD lines 37 and 671 and CONVENTIONS line 20 need a line. tests/ui/nav/links.test.ts needs a today?task= case (T-89).
 - T-57: its emulator criteria are checked with T-59 (steps in .results/T-57). Open: a notifier test for the picture and the link classes; look if The Crew picture is cropped (step 2); LLD 13.2 and the class table need the saved-state rule and the two new classes; the small T-09/T-10 leftovers are not done.
 - Phone (Galaxy S24): P1, P3, P4 passed; P2 2 and 7 min on time, 60 min to repeat; P6 started; P5 open. T-88: emulator look open; DESIGN.md (danger colour) and LLD 9.1 (back asks) need a line at the as-built sync.
