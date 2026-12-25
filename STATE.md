@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-89 follow-ups with T-60: a test for two different reminders in a row (useReminderState.ts:42-52), the system-bar inset counted twice from 1200 wide (Shell.tsx, Panels.tsx), LLD 9.5 needs the 2 s wait.
 - T-58 follow-ups: "Remind me in 1h" promises a time while reminders are off (taskActions.ts, with T-60); the Backlog row shows "Reminder at" on a called-off day (rowWords.ts, with T-60); T-61: status() can reject and has no time limit; LLD 639 and 752 as-built notes. T-59 needs no wiring for the plan: emulator checks and versionCode only.
 - WAITS FOR THE OWNER before T-47 writes base_json: store Notion's row plus the phone's day and time (`Agreed`, src/domain/sync/mapping.ts) instead of the row only (LLD 3.3, 5.2). No migration needed. T-47/T-48: keep the phone's own day and time after settle/send_local, always take puns from Notion's row, skip an update with no changed columns. T-76: restore needs its own Source path. LLD 5.2 needs D-71.
 - T-56: the words are in src/domain/textReminders.ts (text.ts is near its size limit); LLD lines 37 and 671 and CONVENTIONS line 20 need a line. tests/ui/nav/links.test.ts needs a today?task= case (T-89).

@@ -779,14 +779,14 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: frontend-coder
 - Depends on: T-58
 - Context: SPEC US-13, US-15, F-4 · LLD §0.5 (Links), §4.1, §6.1, §9.1 · D-51, D-61, D-62 · files: src/ui/nav/*, src/ui/services.ts, src/ui/hooks/{useIncomingLink,useReminderState}.ts, src/ui/components/ReminderNotice.tsx, tests/ui/nav/*, tests/ui/fakes/*, tests/ui/components/ReminderNotice.test.tsx, .results/T-89/*, docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Tapping a reminder opens Today. For a done task it says "Already done", for a deleted one "This task is gone", for an open one nothing. A sheet with unsaved text stays open
-  - [ ] The message shows once per tap, not again when the app is reopened from the recent apps list
-  - [ ] When a change is saved but the reminders are not up to date, the app says so, and the message goes by itself once they are
-  - [ ] The screens can reach the test reminder, the times and the switches through `useServices`
-  - [ ] To draw: the owner approved the drawing of the "not up to date" message
-- Result: —
+  - [x] Tapping a reminder opens Today. For a done task it says "Already done", for a deleted one "This task is gone", for an open one nothing. A sheet with unsaved text stays open
+  - [x] The message shows once per tap, not again when the app is reopened from the recent apps list
+  - [x] When a change is saved but the reminders are not up to date, the app says so, and the message goes by itself once they are
+  - [x] The screens can reach the test reminder, the times and the switches through `useServices`
+  - [x] To draw: the owner approved the drawing of the "not up to date" message
+- Result: ✅ reviewed, 0 critical, 0 major, 3 minor; OPEN until the emulator run: once per tap after a return from recent apps, 200% text, landscape · approved under D-34 · 9d75989
 
 ### T-60 · Reminder rows in Settings, with Character sounds
 - Owner: frontend-coder
