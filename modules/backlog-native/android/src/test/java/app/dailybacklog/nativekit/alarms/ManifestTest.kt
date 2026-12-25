@@ -70,6 +70,13 @@ class ManifestTest {
     }
 
     @Test
+    fun theWidgetIsOfferedToTheHomeScreen() {
+        val widget = elements("receiver").single { it.name().endsWith(".BacklogWidgetProvider") }
+
+        assertEquals("", widget.getAttribute("android:enabled"))
+    }
+
+    @Test
     fun onlyTheSoundProviderIsExported() {
         val provider = elements("provider").single()
 

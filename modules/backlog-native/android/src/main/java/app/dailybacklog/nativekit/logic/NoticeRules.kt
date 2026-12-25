@@ -29,7 +29,7 @@ private val PACK_PICTURE =
             "[A-Za-z0-9_-]{1,80}\\.webp",
     )
 
-/** What a reminder notification says. All words but [confirmation]'s `snoozed` are published. */
+/** What a reminder notification says. All words but [confirmation]'s last two are published. */
 object NoticeRules {
     /** The buttons in the order shown; none for a summary. */
     fun buttons(plan: AlarmPlan): List<Pair<ActionKind, String>> =
@@ -100,16 +100,19 @@ object NoticeRules {
 
     /**
      * The text that replaces a tapped notification, or null to close it. A move to a day the
-     * snapshot does not reach has no line, so that one closes too.
+     * snapshot does not reach has no line, so that one closes too. [snoozed] and [alreadyDone]
+     * are Kotlin's own words.
      */
     fun confirmation(
         reply: Reply,
         snapshot: WidgetSnapshot?,
         snoozed: String,
+        alreadyDone: String,
     ): String? =
         when (reply) {
             is Reply.Moved -> snapshot?.movedLine(reply.day)
             Reply.Snoozed -> snoozed
+            Reply.AlreadyDone -> alreadyDone
             Reply.Close, Reply.Redraw -> null
         }
 }

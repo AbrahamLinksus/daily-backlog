@@ -99,8 +99,14 @@ class ActionReceiver : BroadcastReceiver() {
             return
         }
         val snapshot = SnapshotJson.readOrNull(store.snapshotJson())
-        val snoozed = context.getString(R.string.reminder_snoozed)
-        notifier.confirm(tag, NoticeRules.confirmation(decision.reply, snapshot, snoozed))
+        val text =
+            NoticeRules.confirmation(
+                decision.reply,
+                snapshot,
+                context.getString(R.string.reminder_snoozed),
+                context.getString(R.string.reminder_already_done),
+            )
+        notifier.confirm(tag, text)
     }
 
     companion object {

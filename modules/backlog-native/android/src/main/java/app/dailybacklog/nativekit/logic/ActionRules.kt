@@ -10,6 +10,9 @@ sealed interface Reply {
     /** "I'll remind you in an hour". */
     data object Snoozed : Reply
 
+    /** "Already done" (D-61). */
+    data object AlreadyDone : Reply
+
     /** The moved line of [day] in the widget snapshot. */
     data class Moved(
         val day: String,
@@ -78,9 +81,9 @@ object ActionRules {
 
     /**
      * A button on the notification of [alarmId]. Null means the tap is ignored: a second tap on
-     * the same alarm, or an alarm that is no longer planned. A test reminder only closes, and
-     * so do Snooze and Tomorrow on a task that is already done (section 4.2): nothing is saved
-     * for the drain, so the widget does not move the row. On a day [calledOff], Snooze arms
+     * the same alarm, or an alarm that is no longer planned. A test reminder only closes.
+     * Snooze and Tomorrow on a task that is already done say so (D-61): nothing is saved for
+     * the drain, so the widget does not move the row. On a day [calledOff], Snooze arms
      * nothing but is still saved, so that "Keep going after all" can bring it back.
      */
     fun notificationTap(
@@ -94,7 +97,8 @@ object ActionRules {
         if (tapped.state != AlarmState.SHOWN) return null
         val moot = taskDone && action.kind != ActionKind.COMPLETE
         if (tapped.plan.taskId == null || moot) {
-            return ActionDecision(null, Reply.Close, listOf(AlarmRules.hold(tapped)))
+            val reply = if (tapped.plan.taskId == null) Reply.Close else Reply.AlreadyDone
+            return ActionDecision(null, reply, listOf(AlarmRules.hold(tapped)))
         }
         val own = alarms.filter { it.plan.taskId == action.taskId }
         val held = holdArmed(own) + AlarmRules.hold(tapped)

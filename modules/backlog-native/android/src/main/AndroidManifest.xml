@@ -43,13 +43,9 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
-        <!--
-            The home screen widget. Android itself sends its updates, so it is not exported.
-            Not offered until M5: T-68 removes android:enabled.
-        -->
+        <!-- The home screen widget. Android itself sends its updates, so it is not exported. -->
         <receiver
             android:name="app.dailybacklog.nativekit.widget.BacklogWidgetProvider"
-            android:enabled="false"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

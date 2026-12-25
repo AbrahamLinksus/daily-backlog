@@ -28,6 +28,8 @@ const native: NativeModuleApi = {
   includedPacks: reply('included'),
   pickDate: reply('day'),
   pickTime: reply('time'),
+  canPinWidget: reply('canPin'),
+  requestPinWidget: reply('pin'),
   addListener: () => ({ remove: () => void sent.push('removed') }),
 };
 

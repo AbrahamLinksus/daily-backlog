@@ -42,6 +42,9 @@ export interface ReminderSystem {
 }
 
 export interface WidgetHost {
+  /** Whether the launcher can add the widget for the app. False on any failure; never rejects. */
+  canPin(): Promise<boolean>;
+  /** True if the launcher took the request and now asks the owner; false if it cannot. */
   requestPin(): Promise<boolean>;
 }
 

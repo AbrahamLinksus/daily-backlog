@@ -24,7 +24,7 @@ class TickReminderTest {
     }
 
     @Test
-    fun snoozeOrTomorrowOnATickedTasksReminderOnlyClosesIt() {
+    fun snoozeOrTomorrowOnATickedTasksReminderSaysAlreadyDone() {
         listOf(ActionKind.SNOOZE, ActionKind.TOMORROW).forEach { kind ->
             val fresh = TestPhone().apply { publish(alarms = listOf(reminder)) }
             fresh.store.fire("r1", fresh.time(NOON + 30 * MINUTE))
@@ -32,7 +32,7 @@ class TickReminderTest {
 
             val tap = fresh.store.notificationTap(action(kind, taskId = id(1)), "r1")
 
-            assertEquals(kind.wire, Reply.Close, tap?.reply)
+            assertEquals(kind.wire, Reply.AlreadyDone, tap?.reply)
             assertEquals(kind.wire, mapOf("r1" to AlarmState.HELD), fresh.states())
             assertEquals(1, fresh.store.actions().size)
             assertEquals(5, fresh.model(32 * MINUTE).total)
@@ -46,7 +46,7 @@ class TickReminderTest {
 
         val tap = phone.store.notificationTap(action(ActionKind.SNOOZE, taskId = id(1)), "r1")
 
-        assertEquals(Reply.Close, tap?.reply)
+        assertEquals(Reply.AlreadyDone, tap?.reply)
         assertTrue(phone.store.actions().isEmpty())
     }
 

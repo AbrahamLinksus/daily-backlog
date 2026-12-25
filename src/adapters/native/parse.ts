@@ -171,6 +171,9 @@ function chosen<T>(json: string, read: (text: string) => T | null): T | null {
   return fields.value === null ? null : (read(text(fields, 'value')) ?? bad('value'));
 }
 
+/** Whether the launcher can add the widget, or took the request to. */
+export const parsePinned = (json: string): boolean => flag(answer(json), 'value');
+
 export const parsePickedDay = (json: string): Day | null => chosen(json, parseDay);
 
 export const parsePickedTime = (json: string): Clock24 | null => chosen(json, parseClock24);

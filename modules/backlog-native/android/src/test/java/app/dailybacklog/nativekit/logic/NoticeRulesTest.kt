@@ -13,7 +13,7 @@ class NoticeRulesTest {
                 .toString(),
         )
 
-    private fun confirmation(reply: Reply) = NoticeRules.confirmation(reply, snapshot, "Later")
+    private fun confirmation(reply: Reply) = NoticeRules.confirmation(reply, snapshot, "Later", "Done before")
 
     @Test
     fun aTaskReminderHasThreeButtonsWithThePublishedLabels() {
@@ -44,13 +44,18 @@ class NoticeRulesTest {
     @Test
     fun aMoveBeyondTheSnapshotOrWithoutOneJustCloses() {
         assertNull(confirmation(Reply.Moved("2027-06-01")))
-        assertNull(NoticeRules.confirmation(Reply.Moved("2026-12-25"), null, "Later"))
+        assertNull(NoticeRules.confirmation(Reply.Moved("2026-12-25"), null, "Later", "Done before"))
     }
 
     @Test
     fun snoozeSaysTheAppsOwnLineAndDoneCloses() {
         assertEquals("Later", confirmation(Reply.Snoozed))
         assertNull(confirmation(Reply.Close))
+    }
+
+    @Test
+    fun aTaskAlreadyDoneSaysSo() {
+        assertEquals("Done before", confirmation(Reply.AlreadyDone))
     }
 
     @Test

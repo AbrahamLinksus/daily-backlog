@@ -11,6 +11,7 @@ import app.dailybacklog.nativekit.logic.BridgeJson
 import app.dailybacklog.nativekit.logic.NoticeLock
 import app.dailybacklog.nativekit.logic.SettingsPage
 import app.dailybacklog.nativekit.logic.byWire
+import app.dailybacklog.nativekit.widget.WidgetPin
 import app.dailybacklog.nativekit.widget.WidgetRedraw
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.common.LifecycleState
@@ -139,7 +140,21 @@ class BacklogNativeModule : Module() {
             pictureFunctions()
 
             dialogFunctions()
+
+            widgetFunctions()
         }
+
+    private fun ModuleDefinitionBuilder.widgetFunctions() {
+        AsyncFunction("canPinWidget") { ->
+            val context = appContext.reactContext
+            BridgeJson.writePinned(context != null && WidgetPin.of(context).supported())
+        }
+
+        AsyncFunction("requestPinWidget") { ->
+            val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+            BridgeJson.writePinned(WidgetPin.of(context).request())
+        }
+    }
 
     private fun ModuleDefinitionBuilder.dialogFunctions() {
         AsyncFunction("pickDate") { json: String, promise: Promise ->

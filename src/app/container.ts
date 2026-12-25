@@ -6,6 +6,7 @@ import { backlogNative, type NativeModuleApi } from '../adapters/native/nativeMo
 import { ExpoPictureTools } from '../adapters/native/pictureTools';
 import { ExpoReminderSystem } from '../adapters/native/reminderSystem';
 import { ExpoSystemDialogs } from '../adapters/native/systemDialogs';
+import { ExpoWidgetHost } from '../adapters/native/widgetHost';
 import { openExpoSqlDriver } from '../adapters/sqlite/openExpoSqlDriver';
 import { SqlitePackStore } from '../adapters/sqlite/sqlitePackStore';
 import { SqliteTaskStore } from '../adapters/sqlite/sqliteTaskStore';
@@ -75,7 +76,19 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
   const system = new ExpoReminderSystem(native);
   const reminders = new ReminderSetup({ system, store, drain, publisher, clock });
   const dialogs = new ExpoSystemDialogs(native);
-  return { store, clock, bridge, drain, publisher, actions, characters, reminders, dialogs };
+  const widget = new ExpoWidgetHost(native);
+  return {
+    store,
+    clock,
+    bridge,
+    drain,
+    publisher,
+    actions,
+    characters,
+    reminders,
+    dialogs,
+    widget,
+  };
 }
 
 /** A failed start is logged here, for the headless task, the triggers and the screens alike. */

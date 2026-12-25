@@ -37,6 +37,13 @@ object BridgeJson {
             .put("result", result.wire)
             .toString()
 
+    /** The answer of `WidgetHost.canPin` and `requestPin`. */
+    fun writePinned(asked: Boolean): String =
+        JSONObject()
+            .put("version", PayloadVersion.CURRENT)
+            .put("value", asked)
+            .toString()
+
     fun writeStatus(status: ReminderStatus): String =
         JSONObject()
             .put("version", PayloadVersion.CURRENT)

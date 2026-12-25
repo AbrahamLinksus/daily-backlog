@@ -16,6 +16,8 @@ export interface NativeModuleApi {
   includedPacks(): Promise<string>;
   pickDate(json: string): Promise<string>;
   pickTime(json: string): Promise<string>;
+  canPinWidget(): Promise<string>;
+  requestPinWidget(): Promise<string>;
   addListener(event: 'actionsRecorded', listener: () => void): { remove(): void };
 }
 
