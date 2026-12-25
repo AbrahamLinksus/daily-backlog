@@ -7,7 +7,7 @@
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
 | Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (12/16 tasks) |
+| Milestone | M1 · Prove it on the phone (13/16 tasks) |
 | Next step | M1 · start every Backlog task whose dependencies are Done |
 | Modes | approval: batch-low-risk · cost: quality |
 | Last updated | 2026-12-25 |
@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- M1 as-built sync, LLD 15 (P2): Android refuses `force-idle` while an alarm-clock reminder is under an hour away, so P2 is "left alone with the screen off", not forced deep idle.
+- Owner choice open: the three reminder buttons are cut off on Android 16 ("DONE AND D…"); shorter default words are needed. Offer options, do not choose.
 - Small points left from T-11 (the proof screen is deleted in M2): check on a device that local times are right around a clock change (`dates.ts`), and before M6 that a failed save cannot remove a sound file in use (`proofSetup.ts`).
 - `check.sh` now runs without `CHECK_NO_COVERAGE` everywhere.
 - M1 as-built sync: LLD 3.3 (FULL), 6.2 (which alarms take the 400 places), the ports in D-40.

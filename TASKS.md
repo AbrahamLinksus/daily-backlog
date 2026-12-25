@@ -166,13 +166,13 @@ Only the proofs in LLD §15. Can start together: T-01, T-02, T-04, T-12.
 - Owner: docs
 - Depends on: T-11, T-12
 - Context: LLD §0.5, §11.2, §11.5, §15 · SPEC §10 (Distribution) · files: docs/phone/build-and-install.md, docs/phone/m1-checklist.md, scripts/build-apk.sh (read), src/ui/proof/* (read)
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
-  - [ ] Numbered steps cover the signing key and its second copy, the four signing values, USB debugging, building, installing, updating and uninstalling
-  - [ ] It says how to check Android developer verification for the owner's country, before P5
-  - [ ] P1 to P4 and P6 each have steps, what a pass looks like and a box to tick, including the restart, silent mode and Do Not Disturb cases
-  - [ ] It contains no real path, name, password or key
-- Result: —
+  - [x] Numbered steps cover the signing key and its second copy, the four signing values, USB debugging, building, installing, updating and uninstalling
+  - [x] It says how to check Android developer verification for the owner's country, before P5
+  - [x] P1 to P4 and P6 each have steps, what a pass looks like and a box to tick, including the restart, silent mode and Do Not Disturb cases
+  - [x] It contains no real path, name, password or key
+- Result: ✅ two guides, last review 0 major, steps corrected with emulator results · approved under D-34 · 06aaafe
 
 ### T-14 · Owner step: signing key and USB debugging
 - Owner: tester (records the result) · **Owner step**
