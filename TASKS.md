@@ -975,11 +975,11 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-71
 - Context: SPEC F-12 steps 4 and 6 · LLD §8.2, §8.7 (Play, Export), §13.1 · files: native/pictures/*, native/sounds/*, native/module/*, src/ports/native.ts, src/adapters/native/*, ktest/**, tests/adapters/native/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
   - [ ] A saved pack file can be imported again with the same pictures, mirrors and sounds
-  - [ ] Play uses notification volume, stops on request and reports a silent phone
-- Result: —
+  - [x] Play uses notification volume, stops on request and reports a silent phone
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 3 minor open; Kotlin 428, Jest 2032; tested with stand-ins for Android folder, WebP codec and player; OPEN: save to a real folder and import again on the emulator, sound on the phone · approved under D-34 · b0c0c8d
 
 ### T-74 · Pack editing service
 - Owner: backend-coder

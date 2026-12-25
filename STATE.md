@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-73: a hung cloud folder leaves a save unanswered until restart, so the T-78 screen needs a way out. try save and import with a real folder on the emulator, then tick its first criterion; Do Not Disturb while playing on the phone. LLD 13.1 and 13.2 need its lines.
 - Emulator round of 26 Dec, 03:16: late line, hidden names, restart, unsaved text, two missed reminders and the test reminder work. Open for T-63: damaged pack picture, snooze into the next day on a called-off day, time zone into another day.
 - T-74: refuse saving an empty pack (D-82); a picture over the pack limit gets the same kind of message as a sound. T-76, T-79: a restore also undoes later edits and replaces settings, but the LLD asks for a yes only when tasks are removed. Ask the owner whether it should always ask (recommended).
 - T-91: see the late line on the emulator, then tick its first criterion. LLD 7.5 redraw triggers need the new alarm.
