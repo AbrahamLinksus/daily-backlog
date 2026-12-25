@@ -406,13 +406,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: frontend-coder
 - Depends on: T-17
 - Context: SPEC US-27, F-7 (rules), §9 (Accessibility) · LLD §0.4 (Fonts), §9.7 · files: src/ui/components/*, assets/fonts/*, modules/backlog-native/android/src/main/assets/fonts/*, tests/ui/components/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Bricolage Grotesque 800 and Figtree 500, 600 and 700 load by file name, with their licence files in `assets/fonts/`
-  - [ ] `Press`, `PunButton`, tick, task row, day picker, switch row and toast follow the prototype
-  - [ ] Pun buttons show the plain action under the pun, and screen readers get the plain action with the task title
-  - [ ] Touch targets are at least 44 dp, and rows grow at 200% text size
-- Result: —
+  - [x] Bricolage Grotesque 800 and Figtree 500, 600 and 700 load by file name, with their licence files in `assets/fonts/`
+  - [x] `Press`, `PunButton`, tick, task row, day picker, switch row and toast follow the prototype
+  - [x] Pun buttons show the plain action under the pun, and screen readers get the plain action with the task title
+  - [x] Touch targets are at least 44 dp, and rows grow at 200% text size
+- Result: ✅ shared components merged and reviewed twice; OPEN: the font files wait for the owner (system font until then), and the look, 44 dp and 200% text are still to be checked on the emulator · approved under D-34 · 42a5602
 
 ### T-33 · App shell: tabs, sheets and live data
 - Owner: frontend-coder

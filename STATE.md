@@ -37,6 +37,9 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-22 contrast, from T-32: #333333 on #1F1F1F 1.30 (switch off, outlines), toast edge about 1.45, white knob on accent 3.12, disabled accent 1.91.
+- T-33, from the T-32 review: one toast state in the shell, drawn inside the Modal while a sheet is open; turn off the left/right swap; old minors 7 and 8 (src/ui/hooks/useLiveReducedMotion.ts joins its files). Emulator, with the first screen that uses them: components at 100% and 200% text, 320 dp wide, 44 dp targets.
+- T-32 is merged with one criterion open: font files. When the owner says yes: add BricolageGrotesque-ExtraBold.ttf and Figtree-{Medium,SemiBold,Bold}.ttf to modules/backlog-native/android/src/main/assets/fonts/, the two OFL texts to assets/fonts/, set FONT_FILES_PRESENT=true in src/ui/theme/fonts.ts and drop the system font test.
 - Owner: may the font files (Bricolage Grotesque, Figtree) be downloaded from the Google Fonts GitHub page? T-32 is built without them.
 - From the T-27 review: T-38 hands back the stored text for an untouched field; T-50 asks for a sync when a drain changed something; T-48/T-50 get a time limit for native calls; T-58/T-59 file lists need publisher.ts, tests/services and handover.test.ts to remove REMINDERS_BEFORE_M4.
 - Owner, before M4: should a snooze after Call it a day ring; what to say for a task that is already done or gone; how to tell that a change was saved but the reminders were not updated.
