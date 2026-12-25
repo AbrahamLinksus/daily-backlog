@@ -596,13 +596,13 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-46
 - Context: SPEC US-17, §8, §9 (Security) · LLD §3.1 (`KeyVault`), §5.1, §5.2, §5.3 D, §5.5, §16 · files: src/ports/notion.ts, src/adapters/notion/*, src/adapters/secure/*, tests/adapters/notion/*, tests/fakes/FakeNotion.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] All seven calls work against recorded-shape answers made in code. No test uses the real Notion
-  - [ ] Requests are at least 350 ms apart, and `Retry-After` is respected
-  - [ ] The key is only in the `Authorization` header and secure storage, never in an error or log
-  - [ ] `FakeNotion` can produce every failure named in §16
-- Result: —
+  - [x] All seven calls work against recorded-shape answers made in code. No test uses the real Notion
+  - [x] Requests are at least 350 ms apart, and `Retry-After` is respected
+  - [x] The key is only in the `Authorization` header and secure storage, never in an error or log
+  - [x] `FakeNotion` can produce every failure named in §16
+- Result: ✅ reviewed twice, 2 major fixed (redirects refused, one row per page); 1756 tests; never run against the real Notion · approved under D-34 · 27678a7
 
 ### T-47 · Read from Notion
 - Owner: backend-coder
