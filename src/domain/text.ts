@@ -14,6 +14,12 @@ const numberWord = (count: number): string => NUMBER_WORDS[count - 1] ?? String(
 
 export const dayName = (day: Day): string => DAY_NAMES[weekdayOf(day)] ?? '';
 
+/** 'Fri' */
+export const shortDayName = (day: Day): string => SHORT_DAY_NAMES[weekdayOf(day)] ?? '';
+
+/** 'Monday 28 Dec' */
+export const longDate = (day: Day): string => `${dayName(day)} ${shortDate(day)}`;
+
 /** '22 Dec' */
 export const shortDate = (day: Day): string =>
   `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1] ?? ''}`;
@@ -33,8 +39,7 @@ export function dueText(
   const left = daysBetween(today, t.deadline);
   if (left < 0) return { text: `Overdue since ${shortDate(t.deadline)}`, hot: true };
   if (left === 0) return { text: 'Due today', hot: true };
-  const weekday = SHORT_DAY_NAMES[weekdayOf(t.deadline)] ?? '';
-  return { text: `Due ${weekday} ${shortDate(t.deadline)}`, hot: left <= 2 };
+  return { text: `Due ${shortDayName(t.deadline)} ${shortDate(t.deadline)}`, hot: left <= 2 };
 }
 
 /** The character's lines (LLD §1.5). */
@@ -100,10 +105,151 @@ export const notAcceptedText = {
 };
 
 export const saveFailedText = "That didn't save. Try again.";
+export const startingText = 'Starting';
 export const startFailedText = 'The app could not start.';
 
 export const soundProblemText = {
   too_large: 'That file is too large. Choose one under 2 MB.',
   not_audio: "That sound can't be played. Choose another.",
   too_long: 'That sound is too long. Choose one of 10 seconds or less.',
+};
+
+// The M2 screens and toasts. Names of the pun buttons' plain actions are in labels.ts.
+
+const countOf = (count: number): string => `${count} ${tasksWord(count)}`;
+
+/** From this many days ahead a weekday alone could be read as this week's. */
+const DATED_FROM = 7;
+
+/** 'Friday', or 'Thu 31 Dec' from a week ahead. */
+const dayRef = (day: Day, today: Day): string =>
+  daysBetween(today, day) < DATED_FROM ? dayName(day) : `${shortDayName(day)} ${shortDate(day)}`;
+
+/** Used by more than one screen or sheet. */
+export const commonText = {
+  today: 'Today',
+  backlog: 'Backlog',
+  week: 'Week',
+  later: 'Later',
+  settings: 'Settings',
+  addTask: 'Add task',
+  close: 'Close',
+  cancel: 'Cancel',
+  pickDay: 'Pick a day',
+  /** Also the empty time field. */
+  noReminder: 'No reminder',
+};
+
+/** A pun button as read aloud: its plain action, then the task. */
+export const spokenAction = (action: string, title: string): string => `${action}, ${title}`;
+
+export const todayText = {
+  /** Also the small header. */
+  doneCount: (done: number, total: number) => `${done} of ${total} done`,
+  dayDoneCount: (day: Day, done: number, total: number) =>
+    `${dayName(day)}, ${done} of ${total} done`,
+  callItADay: 'Call it a day',
+  canWait: (open: number) => `${countOf(open)} can wait.`,
+  keepGoing: 'Keep going after all',
+  leftOver: (count: number) => `${count} left over`,
+  fromEarlier: 'From earlier',
+  decide: 'Decide',
+  empty: 'Pick something small to start with.',
+  pickFromBacklog: 'Pick from backlog',
+  review: 'Review the day',
+};
+
+export const backlogText = {
+  summary: (count: number) => `${countOf(count)} without a day, soonest deadline first`,
+  empty: 'Your backlog is empty',
+  addFirst: 'Add a task',
+};
+
+/** The lines under a task's title. The due text is `dueText`. */
+export const taskMetaText = {
+  time: (time: Clock24, late: boolean) => `${clockText(time)}${late ? ', late' : ''}`,
+  reminderAt: (time: Clock24) => `Reminder at ${clockText(time)}`,
+  fromChat: 'Added from chat',
+  separator: ' · ',
+};
+
+export const weekText = {
+  dayTitle: (day: Day, today: Day) => (day === today ? commonText.today : dayName(day)),
+  /** The count shows only on a day above the limit. */
+  dayNote: (day: Day, total: number, limit: number) =>
+    total > limit ? `${shortDate(day)}, ${countOf(total)}` : shortDate(day),
+  free: 'Free',
+};
+
+/** New task, Pick a day and the day picker. */
+export const scheduleText = {
+  newTask: 'New task',
+  titleField: 'What needs doing?',
+  titleCounter: (length: number, max: number) => `${length} of ${max}`,
+  deadlineField: 'Deadline (optional)',
+  noDeadline: 'No deadline',
+  clear: 'Clear',
+  /** The two "Clear" buttons as read aloud. */
+  clearDeadline: 'Clear deadline',
+  clearReminder: 'Clear reminder',
+  dayLoad: (count: number) => (count === 0 ? weekText.free : countOf(count)),
+  calendar: 'Calendar',
+  dateField: 'Date',
+  chooseDate: 'Choose a date',
+  timeField: 'Remind me at (optional)',
+  addTo: (day: Day | null, today: Day) => `Add to ${day === null ? 'backlog' : dayRef(day, today)}`,
+  chooseDay: 'Choose a day',
+  scheduleFor: (day: Day, today: Day) => `Schedule for ${dayRef(day, today)}`,
+  dayPassed: 'That day has passed. Pick a later one.',
+  timePassed: 'That time has passed. Pick a later one.',
+  afterDeadline: (deadline: Day) => `That's after the deadline, ${longDate(deadline)}.`,
+  fullDay: (day: Day, total: number, today: Day) =>
+    `${dayRef(day, today)} already has ${countOf(total)}`,
+  fullDayHint: 'You can add this one too, or choose a lighter day.',
+  pickAnotherDay: 'Pick another day',
+  addAnyway: 'Add anyway',
+};
+
+/** The Task sheet. */
+export const taskText = {
+  heading: 'Task',
+  titleField: 'Title',
+  notesField: 'Notes',
+  noDay: 'No day yet',
+  changeDay: 'Change',
+  save: 'Save',
+  markDone: 'Mark as done',
+  markNotDone: 'Mark as not done',
+  toBacklog: 'Back to backlog',
+  delete: 'Delete task',
+};
+
+export const deleteText = {
+  title: 'Delete this task?',
+  body: (title: string) => `“${title}” will be removed from the app and from Notion.`,
+  confirm: 'Delete',
+};
+
+/** Settings and Character. */
+export const characterText = {
+  heading: 'Character',
+  change: 'Change',
+  packList: 'Character pack',
+  crewName: 'The Crew',
+};
+
+/** What a task action says. A move to another day is `movedLine`. */
+export const toastText = {
+  added: (day: Day | null, rank: number, total: number, today: Day) =>
+    `Added to ${day === null ? 'your backlog' : dayRef(day, today)}, ranked ${rank} of ${total}`,
+  scheduled: (day: Day, time: Clock24 | null, today: Day) =>
+    `Scheduled for ${dayRef(day, today)}${time === null ? '' : ` at ${clockText(time)}`}`,
+  saved: 'Saved',
+  notDone: 'Marked as not done',
+  toBacklog: 'Back in your backlog',
+  /** `label` is the task's snooze button. */
+  snoozed: (label: string, time: Clock24) => `${label}. ${taskMetaText.reminderAt(time)}`,
+  deleted: 'Deleted',
+  calledItADay: "Today's reminders are off. See you at the evening review.",
+  keptGoing: 'Reminders are back on',
 };
