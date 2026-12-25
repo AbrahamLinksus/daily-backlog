@@ -1,0 +1,119 @@
+import { clockOf, dayOf, type Day, type Now } from '../../../src/domain/dates';
+import type { Settings } from '../../../src/domain/settings';
+import type { Task } from '../../../src/domain/task';
+import type { Services } from '../../../src/ui/services';
+
+export const taskId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+export function task(n: number, changes: Partial<Task> = {}): Task {
+  return {
+    id: taskId(n),
+    notionPageId: null,
+    title: `Task ${n}`,
+    day: null,
+    time: null,
+    deadline: null,
+    done: false,
+    doneOn: null,
+    notes: '',
+    source: 'App',
+    plainLabels: false,
+    labels: { done: '', snooze: '', tomorrow: '', pick: '' },
+    createdAt: n,
+    snoozedUntil: null,
+    ...changes,
+  };
+}
+
+const SETTINGS: Settings = {
+  morning: clockOf(8, 0),
+  evening: clockOf(21, 0),
+  remindersOn: true,
+  hideNamesOnWidget: false,
+  characterSoundsOn: true,
+  selectedPackId: 'crew',
+  gaveUpOn: null,
+  dataSourceId: null,
+  databaseName: null,
+  backupFolderUri: null,
+  lastBackup: null,
+  sync: { kind: 'not_connected' },
+};
+
+/** A store in memory that counts its reads and its listeners. */
+export class FakeStore {
+  tasks: Task[] = [];
+  reads = 0;
+  broken = false;
+  readonly listeners = new Set<() => void>();
+  readonly settings: Settings = { ...SETTINGS };
+
+  all = async () => {
+    this.reads += 1;
+    if (this.broken) throw new Error('secret detail');
+    return [...this.tasks];
+  };
+
+  setting = async <K extends keyof Settings>(k: K) => {
+    if (this.broken) throw new Error('secret detail');
+    return this.settings[k];
+  };
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  /** As after a `mutate`. */
+  change(tasks: Task[]) {
+    this.tasks = tasks;
+    this.listeners.forEach((listener) => listener());
+  }
+}
+
+/** Starts on Thursday 24 December at 14:10. */
+export class FakeClock {
+  value: Now = { ms: 0, day: dayOf(2026, 12, 24), time: clockOf(14, 10) };
+
+  now = () => this.value;
+
+  set(day: Day, hours: number, minutes: number, ms = 0) {
+    this.value = { ms, day, time: clockOf(hours, minutes) };
+  }
+}
+
+const done = async () => ({ task: null, message: 'Saved' });
+
+export class FakeServices implements Services {
+  store = new FakeStore();
+  clock = new FakeClock();
+  reminders: Services['reminders'] = {
+    status: async () => ({
+      notifications: true,
+      channelOn: true,
+      exactAlarms: true,
+      batteryUnrestricted: true,
+    }),
+    open: async () => undefined,
+  };
+  actions: Services['actions'] = {
+    add: done,
+    edit: done,
+    setDone: done,
+    schedule: done,
+    toBacklog: done,
+    toTomorrow: done,
+    snooze: done,
+    remove: done,
+    callItADay: done,
+    keepGoing: done,
+  };
+  characters: Services['characters'] = {
+    list: async () => [],
+    artFor: () => ({ kind: 'crew', name: 'nothing_done' }),
+    soundFor: () => null,
+    select: async () => undefined,
+    remove: async () => undefined,
+  };
+  dialogs: Services['dialogs'] = { pickDate: async () => null, pickTime: async () => null };
+}

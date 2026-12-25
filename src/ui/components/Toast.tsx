@@ -21,6 +21,8 @@ interface Props {
   above: number;
   onHide: () => void;
   duration?: number;
+  /** True when this toast was already on screen elsewhere: no announcement and no slide. */
+  again?: boolean;
 }
 
 type ShownProps = Omit<Props, 'message' | 'id'> & { message: string };
@@ -46,8 +48,8 @@ function useTimeout(onHide: () => void, duration: number) {
   }, [duration]);
 }
 
-function useSlideUp() {
-  const reduced = useLiveReducedMotion();
+function useSlideUp(still: boolean) {
+  const reduced = useLiveReducedMotion() || still;
   const shown = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {
     shown.value = reduced ? 1 : timing(1, durations.toast);
@@ -58,12 +60,12 @@ function useSlideUp() {
   }));
 }
 
-function Shown({ message, above, onHide, duration = TOAST_MS }: ShownProps) {
-  const slide = useSlideUp();
+function Shown({ message, above, onHide, duration = TOAST_MS, again = false }: ShownProps) {
+  const slide = useSlideUp(again);
   useTimeout(onHide, duration);
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(message);
-  }, [message]);
+    if (!again) AccessibilityInfo.announceForAccessibility(message);
+  }, [message, again]);
   return (
     <View pointerEvents="box-none" style={[styles.place, { bottom: above + GAP }]} testID="toast">
       <Animated.View style={[styles.box, slide]}>

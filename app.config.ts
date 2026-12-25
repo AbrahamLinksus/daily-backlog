@@ -65,6 +65,7 @@ const config: ExpoConfig = {
     './plugins/withBuildTools',
     './plugins/withReleaseSigning',
     './plugins/withIncludedPacks',
+    './plugins/withDarkTheme',
   ],
 };
 

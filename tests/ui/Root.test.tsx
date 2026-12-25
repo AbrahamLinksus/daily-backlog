@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Root } from '../../src/ui/Root';
-import { FakeServices } from './fakeServices';
+import { FakeServices } from './fakes/fakeServices';
 
 type Mocks = typeof import('./reanimatedMock');
 
@@ -15,6 +15,15 @@ jest.mock(
   'react-native-reanimated',
   () => jest.requireActual<Mocks>('./reanimatedMock').reanimated,
 );
+
+// A stand-in, so that building Today never changes this file.
+jest.mock('../../src/ui/today/TodayScreen', () => ({
+  TodayScreen: () => {
+    const { TodayStandIn } =
+      jest.requireActual<typeof import('./fakes/standIns')>('./fakes/standIns');
+    return <TodayStandIn />;
+  },
+}));
 
 describe('Root', () => {
   it('Root while the app starts shows its name and a spinner', async () => {
@@ -44,5 +53,31 @@ describe('Root', () => {
     await fireEvent.press(screen.getByTestId('start-retry'));
 
     expect(screen.getByTestId('today-screen')).toBeTruthy();
+  });
+});
+
+describe('Root and the store', () => {
+  it('Root whose tasks cannot be read says the start failed', async () => {
+    const services = new FakeServices();
+    services.store.broken = true;
+
+    await render(<Root open={async () => services} />);
+
+    expect(screen.getByText('The app could not start.')).toBeTruthy();
+    expect(screen.queryByText(/secret/)).toBeNull();
+  });
+});
+
+describe('Root in any language', () => {
+  it('Root turns off the swap of left and right in right-to-left languages', async () => {
+    const swap = jest.fn();
+
+    jest.isolateModules(() => {
+      const { I18nManager } = jest.requireActual<typeof import('react-native')>('react-native');
+      jest.spyOn(I18nManager, 'swapLeftAndRightInRTL').mockImplementation(swap);
+      jest.requireActual('../../src/ui/Root');
+    });
+
+    expect(swap).toHaveBeenCalledWith(false);
   });
 });

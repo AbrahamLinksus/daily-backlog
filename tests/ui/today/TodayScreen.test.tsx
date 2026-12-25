@@ -233,14 +233,6 @@ describe('TodayScreen for screen readers', () => {
     expect(screen.getByRole('checkbox', { name: 'Pick up the parcel, 4:00 PM' })).not.toBeChecked();
   });
 
-  it('TodayScreen names the tabs and the +', async () => {
-    await show();
-
-    expect(screen.getByRole('tab', { name: 'Today' })).toBeSelected();
-    expect(screen.getByRole('tab', { name: 'Week' })).not.toBeSelected();
-    expect(screen.getByRole('button', { name: 'Add task' })).toBeDisabled();
-  });
-
   it('TodayScreen offers the small header only once the big line has faded', async () => {
     await show();
     const reading = () =>
@@ -255,20 +247,11 @@ describe('TodayScreen for screen readers', () => {
 });
 
 describe('TodayScreen layout', () => {
-  it('TodayScreen on a phone has a tab bar and one panel', async () => {
-    await show();
-
-    expect(screen.getByTestId('tab-bar')).toBeTruthy();
-    expect(screen.queryByTestId('backlog-space')).toBeNull();
-  });
-
-  it('TodayScreen from 1200 wide is a panel beside two others, without tabs', async () => {
+  it('TodayScreen from 1200 wide keeps the wide side gap', async () => {
     mockWindow = { width: 1200, height: 800, scale: 1, fontScale: 1 };
 
     await show(492, 750);
 
-    expect(screen.queryByTestId('tab-bar')).toBeNull();
-    expect(screen.getByTestId('backlog-space')).toBeTruthy();
     expect(styleOf('task-card').marginHorizontal).toBeCloseTo(44.28);
   });
 });

@@ -74,7 +74,8 @@ export function minutesAhead(now: Now, minutes: number): { day: Day; time: Clock
 
 /**
  * That wall time in the phone's zone, in epoch milliseconds. A time the clock skips moves forward
- * and a repeated one takes its first pass, as Kotlin arms them.
+ * and a repeated one takes its first pass, as Kotlin arms them. Read with `Date`, so it uses the
+ * zone the app started with: not for a running app that must follow a change of zone.
  */
 export function epochOf(day: Day, time: Clock24): number {
   const [year, month, date] = [day.slice(0, 4), day.slice(5, 7), day.slice(8)].map(Number);
@@ -83,11 +84,53 @@ export function epochOf(day: Day, time: Clock24): number {
   return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1, hours, mins).getTime();
 }
 
-/** The clock time the phone's zone shows at that moment, clock changes included. */
-export function clockAt(epochMs: number): Clock24 {
+const ZONE_PARTS: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+};
+
+/** `Date`'s own reading of the zone, which is the one the app started with. */
+export function dateWallClock(epochMs: number): { day: Day; time: Clock24 } {
   const at = new Date(epochMs);
-  return clockOf(at.getHours(), at.getMinutes());
+  return {
+    day: dayOf(at.getFullYear(), at.getMonth() + 1, at.getDate()),
+    time: clockOf(at.getHours(), at.getMinutes()),
+  };
 }
+
+/**
+ * The day and clock time the phone's zone shows at that moment, clock changes included. Asked of
+ * `Intl`, made anew each time: the app's engine keeps the zone it started with for `Date`, so a
+ * change of zone would not show until a restart. Null if `Intl` gives no plain numbers.
+ */
+function plainParts(epochMs: number): { day: Day; time: Clock24 } | null {
+  const parts = new Intl.DateTimeFormat('en-GB', ZONE_PARTS).formatToParts(epochMs);
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  const [year, month, date] = [value('year'), value('month'), value('day')];
+  const [hour, minute] = [value('hour'), value('minute')];
+  const plain = [year, month, date, hour, minute].every(Number.isInteger);
+  if (!plain || parts.some((part) => part.type === 'dayPeriod')) return null;
+  // Some engines write midnight as 24.
+  return { day: dayOf(year, month, date), time: clockOf(hour % 24, minute) };
+}
+
+/** As `plainParts`, and null as well if `Intl` fails: the clock must never stop the start. */
+export function zoneWallClock(epochMs: number): { day: Day; time: Clock24 } | null {
+  try {
+    return plainParts(epochMs);
+  } catch {
+    return null;
+  }
+}
+
+export const wallClock = (epochMs: number): { day: Day; time: Clock24 } =>
+  zoneWallClock(epochMs) ?? dateWallClock(epochMs);
+
+export const clockAt = (epochMs: number): Clock24 => wallClock(epochMs).time;
 
 /** About when today began, without reading the phone's zone. */
 export function startOfToday(now: Now): number {

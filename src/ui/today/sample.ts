@@ -41,6 +41,4 @@ export const TRIAL_WORDS = {
   },
   oneRow: 'Show one row',
   allRows: 'Show all rows',
-  tabs: ['Today', 'Backlog', 'Week'],
-  add: 'Add task',
 } as const;

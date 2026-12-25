@@ -81,6 +81,7 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
 async function createContainer() {
   const clock = new SystemClock();
   const logger = new FileLogger(clock);
+  clock.logTo(logger);
   try {
     const native = backlogNative();
     const container = services(native, await openStores(clock, logger), clock, logger);

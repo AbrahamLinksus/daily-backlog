@@ -95,6 +95,7 @@ describe('Toast shown again', () => {
     expect(box()).toContain('"translateY":20');
 
     motion.reduced = true;
+    await screen.unmount();
     await render(toast(2));
 
     expect(box()).toContain('"translateY":0');
