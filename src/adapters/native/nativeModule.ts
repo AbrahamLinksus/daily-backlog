@@ -10,6 +10,10 @@ export interface NativeModuleApi {
   saveSound(uri: string, folder: string): Promise<string>;
   playSound(json: string): Promise<string>;
   stopSound(): Promise<void>;
+  inspectPicture(uri: string): Promise<string>;
+  savePicture(uri: string, folder: string, name: string): Promise<string>;
+  importPack(uri: string, folder: string): Promise<string>;
+  includedPacks(): Promise<string>;
   addListener(event: 'actionsRecorded', listener: () => void): { remove(): void };
 }
 

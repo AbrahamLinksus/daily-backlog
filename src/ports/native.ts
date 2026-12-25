@@ -1,4 +1,4 @@
-/** The native module's ports (LLD §13.1). Picture tools arrive with character packs. */
+/** The native module's ports (LLD §13.1). */
 import type { AlarmPlan, ReminderStatus } from '../domain/alarmPlan';
 import type { Sound } from '../domain/character';
 import type { Clock24, Day } from '../domain/dates';
@@ -60,6 +60,43 @@ export interface SoundTools {
   ): Promise<SavedSound | { problem: 'not_audio' | 'too_large' | 'too_long' }>;
   play(s: Sound): Promise<{ muted: boolean }>;
   stop(): Promise<void>;
+}
+
+export interface PictureReport {
+  cutOff: boolean;
+  /** False for a picture without a see-through background: it shows as a rectangle. */
+  seeThrough: boolean;
+  animated: boolean;
+}
+
+/** Paths are relative to the app's private folder. A still picture is its own `stillFile`. */
+export interface SavedPicture {
+  file: string;
+  stillFile: string;
+  width: number;
+  height: number;
+  animated: boolean;
+}
+
+export interface ImportedPack {
+  name: string;
+  pictures: Partial<Record<CharacterState, SavedPicture & { mirror: boolean }>>;
+  sounds: Partial<Record<CharacterState, SavedSound>>;
+  soundsDropped: number;
+}
+
+export interface PictureTools {
+  /** Rejects with `PictureRejectedError`. */
+  inspect(uri: string): Promise<PictureReport>;
+  /** Stores into `folder`, `packs/<packId>`. Rejects with `PictureRejectedError`. */
+  save(uri: string, folder: string, name: string): Promise<SavedPicture>;
+  /**
+   * Fills the new folder `packs/<packId>`; `uri` is a chosen file or a name from
+   * `includedPacks`. Rejects with `NotAPackError`, and leaves nothing behind.
+   */
+  importPack(uri: string, folder: string): Promise<ImportedPack>;
+  /** The names of the pack files that came with the app. */
+  includedPacks(): Promise<string[]>;
 }
 
 export interface SystemDialogs {

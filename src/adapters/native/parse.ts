@@ -1,7 +1,14 @@
 /** Hand-written checks of what the native module answers. */
 import type { ReminderStatus } from '../../domain/alarmPlan';
 import { parseDay } from '../../domain/dates';
-import type { RecordedAction, SavedSound } from '../../ports/native';
+import type { CharacterState } from '../../domain/task';
+import type {
+  ImportedPack,
+  PictureReport,
+  RecordedAction,
+  SavedPicture,
+  SavedSound,
+} from '../../ports/native';
 import { PAYLOAD_VERSION } from './nativeModule';
 
 /** An answer that does not have the agreed shape. The message never quotes it. */
@@ -84,6 +91,10 @@ export function parseSavedSound(
   if (fields.problem !== undefined) {
     return { problem: oneOf(fields, 'problem', ['not_audio', 'too_large', 'too_long']) };
   }
+  return sound(fields);
+}
+
+function sound(fields: Fields): SavedSound {
   return {
     file: text(fields, 'file'),
     hash: text(fields, 'hash'),
@@ -94,3 +105,62 @@ export function parseSavedSound(
 }
 
 export const parsePlayed = (json: string) => ({ muted: flag(answer(json), 'muted') });
+
+const STATES: readonly CharacterState[] = [
+  'nothing_done',
+  'started',
+  'over_halfway',
+  'nearly_there',
+  'all_done',
+  'given_up',
+];
+
+function picture(fields: Fields): SavedPicture {
+  return {
+    file: text(fields, 'file'),
+    stillFile: text(fields, 'stillFile'),
+    width: count(fields, 'width'),
+    height: count(fields, 'height'),
+    animated: flag(fields, 'animated'),
+  };
+}
+
+/** The entries of the states that are there. */
+function byState<T>(value: unknown, what: string, read: (fields: Fields) => T) {
+  const from = object(value, what);
+  const found: Partial<Record<CharacterState, T>> = {};
+  for (const state of STATES) {
+    if (from[state] !== undefined) found[state] = read(object(from[state], what));
+  }
+  return found;
+}
+
+export function parsePictureReport(json: string): PictureReport {
+  const fields = answer(json);
+  return {
+    cutOff: flag(fields, 'cutOff'),
+    seeThrough: flag(fields, 'seeThrough'),
+    animated: flag(fields, 'animated'),
+  };
+}
+
+export const parseSavedPicture = (json: string): SavedPicture => picture(answer(json));
+
+export function parseImportedPack(json: string): ImportedPack {
+  const fields = answer(json);
+  return {
+    name: text(fields, 'name'),
+    pictures: byState(fields.pictures, 'pictures', (from) => ({
+      ...picture(from),
+      mirror: flag(from, 'mirror'),
+    })),
+    sounds: byState(fields.sounds, 'sounds', sound),
+    soundsDropped: count(fields, 'soundsDropped'),
+  };
+}
+
+export function parseIncludedPacks(json: string): string[] {
+  const { names } = answer(json);
+  const list = Array.isArray(names) ? names : bad('names');
+  return list.map((name: unknown) => (typeof name === 'string' ? name : bad('names')));
+}

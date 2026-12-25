@@ -18,6 +18,7 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.modules.ModuleDefinitionBuilder
 
 private const val ACTIONS_RECORDED = "actionsRecorded"
 
@@ -45,6 +46,10 @@ class BacklogNativeModule : Module() {
             val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
             return SoundCommands.of(context)
         }
+
+    private val pictures: PictureCommands by lazy {
+        PictureCommands.of(appContext.reactContext ?: throw Exceptions.ReactContextLost())
+    }
 
     /** True if the app is in front and was told; otherwise the drain service has to run. */
     private fun tellAppInFront(): Boolean {
@@ -126,5 +131,25 @@ class BacklogNativeModule : Module() {
             AsyncFunction("stopSound") { promise: Promise ->
                 sounds.stop({ promise.resolve() }, promise::reject)
             }
+
+            pictureFunctions()
         }
+
+    private fun ModuleDefinitionBuilder.pictureFunctions() {
+        AsyncFunction("inspectPicture") { uri: String, promise: Promise ->
+            pictures.inspect(uri, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("savePicture") { uri: String, folder: String, name: String, promise: Promise ->
+            pictures.save(uri, folder, name, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("importPack") { uri: String, folder: String, promise: Promise ->
+            pictures.importPack(uri, folder, promise::resolve, promise::reject)
+        }
+
+        AsyncFunction("includedPacks") { promise: Promise ->
+            pictures.includedPacks(promise::resolve, promise::reject)
+        }
+    }
 }

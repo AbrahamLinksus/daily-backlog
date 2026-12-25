@@ -1,15 +1,12 @@
 package app.dailybacklog.nativekit.module
 
 import android.content.Context
-import android.util.Log
 import app.dailybacklog.nativekit.logic.SoundJson
 import app.dailybacklog.nativekit.sounds.SoundChecker
 import app.dailybacklog.nativekit.sounds.SoundPreview
 import expo.modules.kotlin.exception.CodedException
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
-
-private const val TAG = "BacklogNative"
 
 /** `SoundTools` (docs/LLD.md section 13.1): each call takes and gives JSON text. */
 internal class SoundCommands(
@@ -48,31 +45,13 @@ internal class SoundCommands(
         failed: (CodedException) -> Unit,
     ) = answer(previews, "the sound cannot be stopped", done, failed) { SoundPreview.stop() }
 
-    /**
-     * Runs [work] on [queue] and always answers, once. An uncaught throwable there, an Error too,
-     * would end the app and leave the caller waiting.
-     */
     private fun <T : Any> answer(
         queue: Executor,
         problem: String,
         done: (T) -> Unit,
         failed: (CodedException) -> Unit,
         work: () -> T,
-    ) = queue.execute {
-        var refusal = CodedException("ERR_SOUND", problem, null)
-        val result =
-            try {
-                work()
-            } catch (error: CodedException) {
-                refusal = error
-                null
-            } catch (error: Throwable) {
-                // By type only: the message could name the owner's file.
-                Log.w(TAG, "$problem: ${error.javaClass.simpleName}")
-                null
-            }
-        if (result == null) failed(refusal) else done(result)
-    }
+    ) = queue.answer(CodedException("ERR_SOUND", problem, null), done, failed, work)
 
     companion object {
         private val saveQueue = queue("sound-saves")

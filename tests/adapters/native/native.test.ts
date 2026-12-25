@@ -22,6 +22,10 @@ const native: NativeModuleApi = {
   saveSound: (_uri, folder) => reply('save')(folder),
   playSound: reply('play'),
   stopSound: async () => undefined,
+  inspectPicture: reply('inspect'),
+  savePicture: (_uri, _folder, name) => reply('picture')(name),
+  importPack: (_uri, folder) => reply('pack')(folder),
+  includedPacks: reply('included'),
   addListener: () => ({ remove: () => void sent.push('removed') }),
 };
 
