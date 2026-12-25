@@ -37,6 +37,8 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-34, from the T-22 review: Review link white and underlined, day pills orange on a solid card fill (show the owner a picture), left-over block and errors white; keep the today-screen testID. Documents to update for D-53 and D-54: SPEC 129 and 204, DESIGN 15, 28, 55, LLD 903, 905, 907.
+- T-40, for later: LLD 11.2 and CONVENTIONS 2 need the speed test; the M4 backup task must keep the speed test app out of the real backup folder; T-41 removes only app.dailybacklog.speedtest.
 - D-53 and D-54 are built after T-33 is merged, before T-35 to T-39 use the outline colour. The owner chose the contrast from calculated numbers; the check on the owner's own phone (T-18) is still open.
 - D-51 (a link never closes a sheet with unsaved text) and D-52 (speed test app has its own id) are taken and get recorded with T-33 and T-40.
 - M2 as-built sync: the exact LLD and CONVENTIONS changes for T-31 are in its report, section "Rework 1" (PackReader, SoundFiles removed, publisher uses soundFor).

@@ -55,6 +55,8 @@
 | D-53 | 2026-12-25 | Text over the character (owner, in chat, from pictures) | The see-through part of the card goes from 50% to 65% solid, and small text and done titles over it are white: at least 5.1 to 1 over any picture, even pure white | 50% with gray text (2.0 on the snail); 50% with white text (3.2 at worst) | T-22, T-34 |
 | D-54 | 2026-12-25 | Outlines of controls (owner, in chat, from pictures) | The switched-off switch and the outlines of buttons and day choices are #757575 in place of #333333 (3.6 to 1 on the card); plain divider lines stay | keep #333333 (1.3) | T-22 |
 | D-55 | 2026-12-25 | App icon design (owner, in chat, from pictures) | C, the peeking snail looking over a task list; the owner still approves the final preview before the files are added | snail with a tick, sleepy snail, shell tick | T-86 |
+| D-52 | 2026-12-25 | Speed test is its own app (under D-50, owner told) | `app.dailybacklog.speedtest`, "Backlog speed test", own link scheme, no private pack | share the real app's id, which could mix or delete real tasks | T-40 |
+| D-56 | 2026-12-25 | App icon, final version (owner, in chat: "yes i approve") | Version B "Big eyes" of the peeking snail, with the matching one-colour and notification icons | version A "two rows" | T-86 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

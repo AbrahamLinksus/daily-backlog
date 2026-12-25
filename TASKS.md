@@ -500,12 +500,12 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-31
 - Context: SPEC §9 (Latency) · LLD §3.5, §11.2 · files: scripts/build-apk.sh, app.config.ts, src/app/*, tests/scripts/build-apk.test.ts
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] `build-apk.sh --speed-test` makes a separately named APK that fills an empty store with 5,000 made-up tasks
-  - [ ] It never adds tasks to a store that already has any
-  - [ ] A normal build contains no made-up tasks, proved by a test
-- Result: —
+  - [x] `build-apk.sh --speed-test` makes a separately named APK that fills an empty store with 5,000 made-up tasks
+  - [x] It never adds tasks to a store that already has any
+  - [x] A normal build contains no made-up tasks, proved by a test
+- Result: ✅ own app beside the real one; on the emulator 5,000 tasks filled once, none in the outbox, normal app untouched, first frame about 0.4 s; the real list is measured after T-34 and T-35 · approved under D-34 · a1c1a19
 
 ### T-86 · App icon (D-26)
 - Owner: frontend-coder
