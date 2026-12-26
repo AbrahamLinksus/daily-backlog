@@ -613,6 +613,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] Every row of the table in §5.3 B has a test. An incomplete read never removes a task
   - [ ] When Notion returns nothing, the app asks first and changes nothing
   - [ ] Two syncs never overlap
+  - [ ] A task with an unsent `full` change (a restore) is not removed by a read (trash, two 404s, another data source), and is not settled while any of the 12 columns differs
 - Result: —
 
 ### T-48 · Send to Notion
@@ -625,6 +626,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] A create that timed out after Notion saved it does not make a second row
   - [ ] An edit made during sending is kept and sent next
   - [ ] Every row of the table in §5.3 D has a test
+  - [ ] A `full` change is sent with all 12 columns and `in_trash: false` (a new page after 404). A restored create with source "Chat" or empty that times out after Notion saved it makes no second page and ends with that source
 - Result: —
 
 ### T-49 · Connect, change and disconnect
@@ -1021,14 +1023,14 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-75
 - Context: SPEC US-18, F-9 · LLD §5.2 (outbox `full`), §10.1, §10.4, §10.5 · files: src/domain/backup/restorePlan.ts, src/services/backup.ts, src/services/sync/push.ts, tests/domain/backup/*, tests/services/backup.test.ts, tests/services/sync/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The plan lists every task that would be removed. Nothing changes before a yes
-  - [ ] If the list changed since it was shown, nothing is restored and the new list is returned
-  - [ ] A safety copy is made first. If it fails, the restore stops
-  - [ ] Done tasks outside the backup's range are never touched
+  - [x] The plan lists every task that would be removed. Nothing changes before a yes
+  - [x] If the list changed since it was shown, nothing is restored and the new list is returned
+  - [x] A safety copy is made first. If it fails, the restore stops
+  - [x] Done tasks outside the backup's range are never touched
   - [ ] A task in Notion's trash is taken out of it, not made twice
-- Result: —
+- Result: ✅ reviewed three times, 0 critical, 1 major fixed, 2 minor open; Jest 2257; tested with stand-ins only; OPEN: taking a task out of the trash in Notion is sent by T-48, and nothing was tried on a device. Known limits: a save that threw, with an edit right after, keeps its copy; if the phone dies between the copy and the commit and a task is edited after that. In both cases a later restore can push out the older copy · approved under D-34 · 5a40b0c
 
 ### T-77 · Wiring for M6
 - Owner: backend-coder

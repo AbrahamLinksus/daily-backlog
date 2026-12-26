@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Restore (T-76): T-77 wires ExpoPickedFiles, ExpoSafetyCopies and a sync stand-in that must go once Notion can be connected. LLD 5.3 A, B and D need the three lines for `full` changes before T-47 (.results/T-76, also in T-47 and T-48).
 - Pack editor (T-78): a save that hangs blocks Save until a restart; a native time limit would be a task of its own. LLD 13.1 needs `stop(): Promise<boolean>`.
 - T-80 also fixes from the T-78 review: useName.ts (an older rename that fails can rename on close), PictureQuestion.tsx (second question with the same words is not read aloud; focus can jump back). Later: Make and Import stay blocked until a restart if the native import hangs.
 - Pack editing (T-74): T-78 wraps exportFile in withLimit and shows saveSlow. A pack deleted during a save keeps its folder until the save ends or the next start. T-78 must stop a second Save tap. Open: characters.ts:147 marks a pack removed before the commit, so after a failed commit choosing it gives The Crew until a restart.
