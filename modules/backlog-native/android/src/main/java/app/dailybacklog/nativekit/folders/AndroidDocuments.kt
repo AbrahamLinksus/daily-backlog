@@ -1,11 +1,14 @@
 package app.dailybacklog.nativekit.folders
 
 import android.content.ContentResolver
+import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.net.Uri
+import android.os.CancellationSignal
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import app.dailybacklog.nativekit.logic.Documents
+import app.dailybacklog.nativekit.logic.FolderCall
 import app.dailybacklog.nativekit.logic.FolderEntry
 import app.dailybacklog.nativekit.logic.FolderPage
 import java.io.FileNotFoundException
@@ -20,22 +23,29 @@ import java.io.OutputStream
 internal class AndroidDocuments(
     private val resolver: ContentResolver,
 ) : Documents {
-    override fun writable(folder: String): Boolean {
+    override fun writable(
+        folder: String,
+        call: FolderCall,
+    ): Boolean {
         val picked = Uri.parse(folder)
         val document = DocumentsContract.buildDocumentUriUsingTree(picked, idOf(picked))
-        return row(document, Document.COLUMN_MIME_TYPE, Document.COLUMN_FLAGS) {
+        return row(document, call, Document.COLUMN_MIME_TYPE, Document.COLUMN_FLAGS) {
             val flags = it.getInt(it.getColumnIndexOrThrow(Document.COLUMN_FLAGS))
             it.text(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR &&
                 flags and Document.FLAG_DIR_SUPPORTS_CREATE != 0
         }
     }
 
-    override fun page(folder: String): FolderPage {
+    override fun page(
+        folder: String,
+        call: FolderCall,
+    ): FolderPage {
         val picked = Uri.parse(folder)
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(picked, idOf(picked))
         val cursor =
             query(
                 children,
+                call,
                 Document.COLUMN_DOCUMENT_ID,
                 Document.COLUMN_DISPLAY_NAME,
                 Document.COLUMN_MIME_TYPE,
@@ -73,24 +83,58 @@ internal class AndroidDocuments(
         return made.toString()
     }
 
-    override fun name(address: String): String =
-        row(Uri.parse(address), Document.COLUMN_DISPLAY_NAME) {
-            it.text(Document.COLUMN_DISPLAY_NAME)
+    override fun entry(
+        address: String,
+        call: FolderCall,
+    ): FolderEntry =
+        row(Uri.parse(address), call, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE) {
+            FolderEntry(
+                address,
+                it.text(Document.COLUMN_DISPLAY_NAME),
+                it.text(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR,
+            )
         }
 
-    override fun size(address: String): Long? =
-        row(Uri.parse(address), Document.COLUMN_SIZE) {
+    override fun size(
+        address: String,
+        call: FolderCall,
+    ): Long? =
+        row(Uri.parse(address), call, Document.COLUMN_SIZE) {
             val column = it.getColumnIndexOrThrow(Document.COLUMN_SIZE)
             if (it.isNull(column)) null else it.getLong(column)
         }
 
-    override fun input(address: String): InputStream =
-        resolver.openInputStream(Uri.parse(address)) ?: throw IOException("file not opened")
+    override fun input(
+        address: String,
+        call: FolderCall,
+    ): InputStream {
+        val stream = open(address, "r", call).createInputStream()
+        call.onGiveUp(stream::close)
+        return stream
+    }
 
-    override fun output(address: String): OutputStream =
+    override fun output(
+        address: String,
+        call: FolderCall,
+    ): OutputStream {
         // "wt" truncates: a plain write can leave the end of a longer file behind.
-        resolver.openOutputStream(Uri.parse(address), "wt")
+        val file = open(address, "wt", call)
+        val stream = file.createOutputStream()
+        // Told as a failure, so the storage app need not keep the half that was written.
+        call.onGiveUp { file.parcelFileDescriptor.closeWithError("given up") }
+        return stream
+    }
+
+    private fun open(
+        address: String,
+        mode: String,
+        call: FolderCall,
+    ): AssetFileDescriptor =
+        resolver.openAssetFileDescriptor(Uri.parse(address), mode, signal(call))
             ?: throw IOException("file not opened")
+
+    private fun signal(call: FolderCall): CancellationSignal =
+        CancellationSignal().also { call.onGiveUp(it::cancel) }
 
     override fun delete(address: String): Boolean =
         DocumentsContract.deleteDocument(resolver, Uri.parse(address))
@@ -120,18 +164,20 @@ internal class AndroidDocuments(
 
     private fun query(
         uri: Uri,
+        call: FolderCall,
         vararg columns: String,
     ): Cursor =
-        resolver.query(uri, arrayOf(*columns), null, null, null)
+        resolver.query(uri, arrayOf(*columns), null, null, null, signal(call))
             ?: throw IOException("folder not listed")
 
     /** What [read] makes of the one row about a document. Fails if there is none. */
     private fun <T> row(
         uri: Uri,
+        call: FolderCall,
         vararg columns: String,
         read: (Cursor) -> T,
     ): T =
-        query(uri, *columns).use {
+        query(uri, call, *columns).use {
             if (!it.moveToFirst()) throw FileNotFoundException("document not found")
             read(it)
         }

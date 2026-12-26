@@ -1,6 +1,8 @@
 /** A folder that lists its files late or incompletely, or holds two of one name. */
 import { expect, it } from '@jest/globals';
 
+import { Backup } from '../../src/services/backup';
+
 import { days, failed, good, nameOf, ok, setup, TODAY, freshDatabases } from './backupSetup';
 
 freshDatabases();
@@ -60,6 +62,68 @@ it('counts two files of one day as one of the 7', async () => {
     const twice = listing.files.filter((file) => file.name === nameOf(17));
     return { ...listing, files: [...listing.files, ...twice, ...twice] };
   };
+
+  await backup.runDaily();
+
+  expect(days(folder)).toEqual([12, 13, 14, 15, 16, 17, 24].map(nameOf));
+});
+
+it('reads the old files once a day when a broken one keeps more than 7 listed', async () => {
+  const { backup, folder, store, older } = await setup();
+  older(10, 11, 12, 13, 14, 15, 16);
+  folder.disk.set(nameOf(17), 'half');
+  await backup.runDaily();
+  const seq = await store.storeSeq();
+  const reads = folder.reads;
+
+  await backup.runDaily();
+  await backup.runDaily();
+
+  expect(await store.storeSeq()).toBe(seq);
+  // Today's file only, once a run.
+  expect(folder.reads).toBe(reads + 2);
+});
+
+it('does not save the same result again after the app was closed', async () => {
+  const { backup, folder, store, clock, logger, older } = await setup();
+  older(10, 11, 12, 13, 14, 15, 16);
+  folder.disk.set(nameOf(17), 'half');
+  await backup.runDaily();
+  const seq = await store.storeSeq();
+
+  await new Backup({ store, folder, clock, logger }).runDaily();
+
+  expect(await store.storeSeq()).toBe(seq);
+});
+
+it('makes no second file when a listing marked complete does not show the saved one', async () => {
+  const { backup, folder, last } = await setup();
+  await backup.runDaily();
+  const listed = folder.files.bind(folder);
+  folder.files = async () => ({ ...(await listed()), files: [] });
+
+  await backup.runDaily();
+
+  expect(folder.changes).toEqual([`write ${TODAY}`]);
+  expect(await last()).toEqual(ok);
+});
+
+it('saves again a file of today that was deleted', async () => {
+  const { backup, folder, last } = await setup();
+  await backup.runDaily();
+  folder.disk.delete(TODAY);
+
+  await backup.runDaily();
+
+  expect(folder.changes).toEqual([`write ${TODAY}`, `write ${TODAY}`]);
+  expect(await last()).toEqual(ok);
+});
+
+it('looks again for old files after another folder is chosen', async () => {
+  const { backup, folder, older } = await setup();
+  await backup.runDaily();
+  await backup.chooseFolder();
+  older(10, 11, 12, 13, 14, 15, 16, 17);
 
   await backup.runDaily();
 

@@ -175,8 +175,8 @@ class BacklogNativeModule : Module() {
             folders.write(uri, text, { promise.resolve() }, promise::reject)
         }
 
-        AsyncFunction("deleteFile") { uri: String, promise: Promise ->
-            folders.delete(uri, { promise.resolve() }, promise::reject)
+        AsyncFunction("deleteFile") { folder: String, uri: String, name: String, promise: Promise ->
+            folders.delete(folder, uri, name, { promise.resolve() }, promise::reject)
         }
     }
 

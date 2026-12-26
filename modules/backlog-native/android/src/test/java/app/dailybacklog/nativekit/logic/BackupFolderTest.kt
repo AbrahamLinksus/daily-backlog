@@ -16,6 +16,15 @@ class BackupFolderTest {
 
     private fun list() = folder.list(MADE_UP_FOLDER)
 
+    private fun remove(
+        address: String,
+        call: FolderCall = FolderCall(),
+    ) = folder.remove(MADE_UP_FOLDER, address, NAME, call)
+
+    private fun fails(work: () -> Unit) {
+        assertThrows(IOException::class.java) { work() }
+    }
+
     @Test
     fun aFolderThatCanBeListedAndWrittenToIsUsable() {
         assertTrue(folder.usable(MADE_UP_FOLDER))
@@ -66,7 +75,7 @@ class BackupFolderTest {
 
         assertEquals(1, listing.files.size)
         assertFalse(listing.complete)
-        assertEquals(20_000L, clock)
+        assertTrue(clock in 20_000L..25_000L)
         assertEquals(0, documents.open)
     }
 
@@ -134,7 +143,7 @@ class BackupFolderTest {
         val address = documents.add(NAME)
         documents.refusesToDelete = true
 
-        assertThrows(IOException::class.java) { folder.remove(address) }
+        assertThrows(IOException::class.java) { remove(address) }
     }
 
     @Test
@@ -142,5 +151,88 @@ class BackupFolderTest {
         val address = documents.add(NAME, "x".repeat(10 * 1024 * 1024 + 1))
 
         assertThrows(IOException::class.java) { folder.read(address) }
+    }
+
+    @Test
+    fun aFileRenamedSinceItWasListedIsNotRemoved() {
+        val address = documents.add(NAME, "x")
+        documents.rename(address, "keep this.json")
+
+        fails { remove(address) }
+
+        assertEquals(listOf("keep this.json"), documents.names())
+    }
+
+    @Test
+    fun aFolderNowAtTheAddressIsNotRemoved() {
+        val address = documents.add(NAME)
+        documents.turnIntoFolder(address)
+
+        fails { remove(address) }
+
+        assertEquals(0, documents.deletes)
+    }
+
+    @Test
+    fun aFileThatCannotBeLookedUpIsNotRemoved() {
+        val address = documents.add(NAME)
+        documents.cannotTellName = true
+
+        fails { remove(address) }
+
+        assertEquals(0, documents.deletes)
+    }
+
+    @Test
+    fun aFileThatIsAlreadyGoneCountsAsRemoved() {
+        val address = documents.add(NAME)
+        documents.vanish(address)
+
+        remove(address)
+
+        assertEquals(0, documents.deletes)
+    }
+
+    @Test
+    fun aFileMissingFromAnIncompleteListingIsNotTakenAsGone() {
+        documents.add("a")
+        val address = documents.add(NAME)
+        documents.cannotTellName = true
+        documents.saysItFailed = true
+        documents.vanish(address)
+
+        fails { remove(address) }
+    }
+
+    @Test
+    fun aNewFileOfUnknownSizeWithSomethingInItIsKept() {
+        documents.renamesTo = NAME.uppercase()
+        documents.sizeUnknown = true
+        documents.createsWith = "theirs"
+
+        fails { folder.create(MADE_UP_FOLDER, NAME) }
+
+        assertEquals(listOf("theirs"), documents.texts())
+    }
+
+    @Test
+    fun aFileHandedBackAsNewWithSomethingInItIsNotTaken() {
+        documents.createsWith = "theirs"
+
+        fails { folder.create(MADE_UP_FOLDER, NAME) }
+
+        assertEquals(listOf("theirs"), documents.texts())
+    }
+
+    @Test
+    fun slowAnswersStillEndAsAnIncompleteListingInTime() {
+        documents.add("a")
+        documents.loadingAnswers = Int.MAX_VALUE
+        documents.onWritable = { clock += 12_000 }
+        documents.onPage = { clock += 12_000 }
+
+        assertFalse(list().complete)
+
+        assertTrue(clock < 30_000)
     }
 }

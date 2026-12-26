@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import app.dailybacklog.nativekit.folders.AndroidDocuments
 import app.dailybacklog.nativekit.logic.ChosenFolder
+import app.dailybacklog.nativekit.logic.FolderCall
 import app.dailybacklog.nativekit.logic.NewDocument
 import java.io.IOException
 import java.io.OutputStream
@@ -21,7 +22,7 @@ internal class DocumentFolder(
     private val folder = picked.toString()
 
     override fun names(): List<String> {
-        val page = documents.page(folder)
+        val page = documents.page(folder, FolderCall())
         page.close()
         return page.entries.map { it.name }
     }
@@ -35,7 +36,7 @@ private class PickedDocument(
     private val documents: AndroidDocuments,
     private var address: String,
 ) : NewDocument {
-    override fun output(): OutputStream = documents.output(address)
+    override fun output(): OutputStream = documents.output(address, FolderCall())
 
     override fun rename(newName: String) {
         val renamed =

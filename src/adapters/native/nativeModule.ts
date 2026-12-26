@@ -8,7 +8,8 @@ export interface NativeFolderApi {
   createFile(folderUri: string, name: string): Promise<string>;
   readFile(uri: string): Promise<string>;
   writeFile(uri: string, text: string): Promise<void>;
-  deleteFile(uri: string): Promise<void>;
+  /** Removes the file only while it still has this name and is no folder. */
+  deleteFile(folderUri: string, uri: string, name: string): Promise<void>;
 }
 
 export interface NativeModuleApi extends NativeFolderApi {

@@ -51,9 +51,13 @@ export class FakeNativeFolder implements NativeFolderApi {
     this.entry(uri).text = text;
   }
 
-  async deleteFile(uri: string) {
-    this.entry(uri);
+  async deleteFile(_folder: string, uri: string, name: string) {
+    if (this.entry(uri).name !== name) throw new Error('ERR_FOLDER');
     this.disk.delete(uri);
+  }
+
+  rename(uri: string, name: string): void {
+    this.entry(uri).name = name;
   }
 
   private entry(uri: string) {

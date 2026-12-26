@@ -38,8 +38,20 @@ interface BackupDeps {
   logger: Pick<Logger, 'log'>;
 }
 
+/**
+ * Today's file as this process last left it, in memory only. A folder can list late, so its own
+ * word that the file is missing is not taken until the file itself does not read.
+ */
+interface Done {
+  key: string;
+  file: FolderFile;
+  /** The old files were looked through today. */
+  tidied: boolean;
+}
+
 export class Backup {
   private last: Promise<void> = Promise.resolve();
+  private done: Done | null = null;
 
   constructor(private readonly d: BackupDeps) {}
 
@@ -92,23 +104,41 @@ export class Backup {
 
   /** False if an earlier run of today left nothing to do. */
   private async bringUpToDate(folder: string, now: Now): Promise<boolean> {
-    // Listed once a run: each listing asks Android about every file.
-    const listing = await this.d.folder.files(folder);
+    const { key, name, listing, existing, saved, tidied } = await this.look(folder, now.day);
     const { files, complete } = listing;
-    const name = backupName(now.day);
-    const existing = files.find((file) => file.name === name);
+    const ok = await this.recordedOk(now.day);
     // Saved earlier today, and not listed yet: another file of that name would be made.
-    if (!complete && !existing && (await this.recordedOk(now.day))) return false;
-    const saved = existing !== undefined && (await this.isToday(existing, now.day));
-    // An earlier run of today may have had an incomplete listing and left old files.
-    const untidy = isUntidy(listing, now.day);
-    if (saved && !untidy && (await this.recordedOk(now.day))) return false;
+    if (!complete && !existing && ok) return false;
     const today = existing ?? (await this.d.folder.create(folder, name));
+    // An earlier run of today may have had an incomplete listing and left old files.
+    if (saved && ok && (tidied || !isUntidy(listing, now.day))) {
+      this.done = { key, file: today, tidied };
+      return false;
+    }
     if (!saved) await this.write(today, now);
     // Reached only with today's file read back whole.
     const others = files.filter((file) => file.name !== name);
     await this.tidy({ files: [...others, today], complete }, now.day);
+    this.done = { key, file: today, tidied: complete };
     return true;
+  }
+
+  /** What the folder holds now, and whether today's file is in it and whole. */
+  private async look(folder: string, day: Day) {
+    const key = `${folder} ${day}`;
+    const known = this.done?.key === key ? this.done : null;
+    // Listed once a run: each listing asks Android about every file.
+    const listing = await this.d.folder.files(folder);
+    const name = backupName(day);
+    const listed = listing.files.find((file) => file.name === name);
+    const existing = listed ?? (await this.stillThere(known));
+    const saved = existing !== undefined && (await this.isToday(existing, day));
+    return { key, name, listing, existing, saved, tidied: known?.tidied ?? false };
+  }
+
+  /** The file an earlier run left, if it can still be read. */
+  private async stillThere(known: Done | null): Promise<FolderFile | undefined> {
+    return known && (await this.readsWhole(known.file)) ? known.file : undefined;
   }
 
   /** Only a complete listing says what is old enough to go. */
@@ -158,7 +188,10 @@ export class Backup {
     return last?.day === day && last.ok;
   }
 
-  private record(day: Day, ok: boolean): Promise<void> {
-    return this.d.store.mutate((tx) => tx.setSetting('lastBackup', { day, ok }));
+  private async record(day: Day, ok: boolean): Promise<void> {
+    const last = await this.d.store.setting('lastBackup');
+    // Unchanged: saving it again would only look like a change to the store.
+    if (last?.day === day && last.ok === ok) return;
+    await this.d.store.mutate((tx) => tx.setSetting('lastBackup', { day, ok }));
   }
 }

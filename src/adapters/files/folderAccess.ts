@@ -39,11 +39,14 @@ export class ExpoFolderAccess implements FolderAccess {
 
   async files(folder: string): Promise<FolderListing> {
     const { files, complete } = parseFolderListing(await this.native.listFolder(folder));
-    return { complete, files: files.map((file) => this.file(file.uri, file.name, complete)) };
+    const one = ({ uri, name }: { uri: string; name: string }) =>
+      this.file(folder, { uri, name }, complete);
+    return { complete, files: files.map(one) };
   }
 
   async create(folder: string, name: string): Promise<FolderFile> {
-    return this.file(parseMadeFile(await this.native.createFile(folder, name)), name, true);
+    const uri = parseMadeFile(await this.native.createFile(folder, name));
+    return this.file(folder, { uri, name }, true);
   }
 
   /** A folder that fails or does not answer cannot be listed, so it is not usable either. */
@@ -55,14 +58,18 @@ export class ExpoFolderAccess implements FolderAccess {
     }
   }
 
-  private file(uri: string, name: string, removable: boolean): FolderFile {
+  private file(
+    folder: string,
+    { uri, name }: { uri: string; name: string },
+    removable: boolean,
+  ): FolderFile {
     return {
       name,
       read: async () => parseFileText(await this.native.readFile(uri)),
       write: (text) => this.native.writeFile(uri, text),
       remove: async () => {
         if (!removable) throw new Error('listing incomplete');
-        await this.native.deleteFile(uri);
+        await this.native.deleteFile(folder, uri, name);
       },
     };
   }

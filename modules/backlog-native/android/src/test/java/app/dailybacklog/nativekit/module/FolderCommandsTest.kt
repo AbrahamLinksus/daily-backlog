@@ -3,13 +3,16 @@ package app.dailybacklog.nativekit.module
 import app.dailybacklog.nativekit.logic.BackupFolder
 import app.dailybacklog.nativekit.logic.Documents
 import app.dailybacklog.nativekit.logic.FakeDocuments
+import app.dailybacklog.nativekit.logic.FolderCall
+import app.dailybacklog.nativekit.logic.FolderThreads
 import app.dailybacklog.nativekit.logic.MADE_UP_FOLDER
-import app.dailybacklog.nativekit.logic.SoundWorkers
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 
 class FolderCommandsTest {
     private val documents = FakeDocuments()
@@ -17,9 +20,9 @@ class FolderCommandsTest {
 
     private fun commands(
         of: Documents = documents,
-        workers: SoundWorkers = SoundWorkers(1),
+        threads: FolderThreads = FolderThreads(),
         limitMs: Long = 5_000,
-    ) = FolderCommands(BackupFolder(of), Executor(Runnable::run), workers, limitMs)
+    ) = FolderCommands(BackupFolder(of), Executor(Runnable::run), threads, limitMs)
 
     private val done: (String) -> Unit = { answers += it }
 
@@ -43,7 +46,7 @@ class FolderCommandsTest {
         assertEquals("a.json", file.getString("name"))
         assertEquals(address, file.getString("uri"))
 
-        commands.delete(address, { answers += "deleted" }) { answers += it.code }
+        commands.delete(MADE_UP_FOLDER, address, "a.json", { answers += "deleted" }) { answers += it.code }
         assertEquals("deleted", answers.last())
         assertEquals(emptyList<String>(), documents.names())
     }
@@ -58,21 +61,30 @@ class FolderCommandsTest {
     }
 
     @Test
-    fun aFolderThatHangsIsGivenUpAndLeavesNoThreadForMoreWork() {
+    fun aFolderThatHangsIsGivenUpAndAnotherOneStillWorks() {
         val release = CountDownLatch(1)
+        val told = CountDownLatch(2)
         val hanging =
             object : Documents by documents {
-                override fun writable(folder: String): Boolean {
-                    release.await()
+                override fun writable(
+                    folder: String,
+                    call: FolderCall,
+                ): Boolean {
+                    if (folder == MADE_UP_FOLDER) {
+                        call.onGiveUp { told.countDown() }
+                        release.await()
+                    }
                     return true
                 }
             }
-        val commands = commands(of = hanging, limitMs = 20)
+        val commands = commands(of = hanging, limitMs = 100)
 
-        commands.check(MADE_UP_FOLDER, done) { answers += it.code }
-        commands.check(MADE_UP_FOLDER, done) { answers += it.code }
+        repeat(5) { commands.check(MADE_UP_FOLDER, done) { answers += it.code } }
+        commands.check("content://made.up.cloud/tree/b2", done) { answers += it.code }
 
-        assertEquals(listOf("ERR_FOLDER", "ERR_FOLDER"), answers)
+        assertEquals(List(5) { "ERR_FOLDER" }, answers.dropLast(1))
+        assertEquals(true, JSONObject(answers.last()).getBoolean("usable"))
+        assertTrue(told.await(5, TimeUnit.SECONDS))
         release.countDown()
     }
 }

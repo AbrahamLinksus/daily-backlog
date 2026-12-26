@@ -83,6 +83,16 @@ it('two files of one name are read and removed each by its own address', async (
   expect(native.texts()).toEqual(['first']);
 });
 
+it('a file renamed since it was listed is not removed', async () => {
+  const uri = native.add(NAME, 'x');
+  const file = await only();
+  native.rename(uri, 'keep this.json');
+
+  await expect(file.remove()).rejects.toThrow();
+
+  expect(native.texts()).toEqual(['x']);
+});
+
 it('a file from an incomplete listing is not removed', async () => {
   native.add(NAME, 'x');
   native.complete = false;

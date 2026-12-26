@@ -10,6 +10,7 @@ export class FakeFolder implements FolderAccess {
   /** What the picker gives; an `Error` is thrown, as for a folder that is refused. */
   picked: string | null | Error = FOLDER;
   listings = 0;
+  reads = 0;
   missing = false;
   /** The folder is still loading, so these names are left out of its listings. */
   partial: Set<string> | null = null;
@@ -43,6 +44,7 @@ export class FakeFolder implements FolderAccess {
       name,
       read: async () => {
         this.reach();
+        this.reads += 1;
         const text = this.disk.get(name);
         if (text === undefined || this.unreadable.has(name)) throw new Error('cannot read');
         return text;
