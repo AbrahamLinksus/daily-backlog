@@ -1,4 +1,4 @@
-/** The daily backup file (LLD §10.2). It says how it went in the `lastBackup` setting. */
+/** The daily backup file (LLD §10.2), which says how it went in `lastBackup`, and restoring one. */
 import {
   backupDay,
   backupName,
@@ -6,29 +6,54 @@ import {
   isOtherFormat,
   parseBackup,
   serializeBackup,
+  type BackupFile,
 } from '../domain/backup/format';
+import type { RestorePlan } from '../domain/backup/restorePlan';
 import type { Day, Now } from '../domain/dates';
 import { BackupNotSavedError } from '../domain/errors';
-import type { ClockPort } from '../ports/clock';
-import type { FolderAccess, FolderFile } from '../ports/files';
-import type { Logger } from '../ports/logger';
-import type { TaskStore } from '../ports/store';
+import type { FolderFile } from '../ports/files';
 import { errorCode } from './errorCode';
 import { readSettings } from './readSettings';
+import { Restore, type OpenedBackup, type RestoreDeps, type Restored } from './restore';
 
 const KEPT = 7;
 
-interface BackupDeps {
-  store: TaskStore;
-  folder: FolderAccess;
-  clock: ClockPort;
-  logger: Pick<Logger, 'log'>;
-}
-
 export class Backup {
-  private last: Promise<void> = Promise.resolve();
+  /** The daily runs, folder choices and restores, one at a time. */
+  private last: Promise<unknown> = Promise.resolve();
+  private readonly restoring: Restore;
 
-  constructor(private readonly d: BackupDeps) {}
+  constructor(private readonly d: RestoreDeps) {
+    this.restoring = new Restore(d, (job) => this.inTurn(job));
+  }
+
+  /**
+   * The address of the file the owner picks for `open`; null if they close the picker. Throws
+   * `FilePickerError`.
+   */
+  async chooseFile(): Promise<string | null> {
+    try {
+      return await this.d.picked.pick();
+    } catch (error) {
+      this.d.logger.log('restore.pick_failed', { code: errorCode(error) });
+      throw error;
+    }
+  }
+
+  /** Throws `NotABackupError`. Changes nothing. */
+  open(uri: string): Promise<OpenedBackup> {
+    return this.restoring.open(uri);
+  }
+
+  /** Changes nothing but what the sync before it brings. */
+  plan(file: BackupFile): Promise<RestorePlan> {
+    return this.restoring.plan(file);
+  }
+
+  /** `changed` when the removal list is no longer `shown`: nothing was restored. */
+  restore(file: BackupFile, shown: RestorePlan): Promise<Restored> {
+    return this.restoring.restore(file, shown);
+  }
 
   /**
    * A new folder has no result yet. Closing the picker changes nothing, and neither does a folder
@@ -38,14 +63,12 @@ export class Backup {
   async chooseFolder(): Promise<void> {
     const uri = await this.d.folder.pick();
     if (uri === null) return;
-    const saved = this.last.then(() =>
+    await this.inTurn(() =>
       this.d.store.mutate(async (tx) => {
         await tx.setSetting('backupFolderUri', uri);
         await tx.setSetting('lastBackup', null);
       }),
     );
-    this.last = saved.catch(() => {});
-    await saved;
   }
 
   /**
@@ -53,8 +76,14 @@ export class Backup {
    * failure is recorded and the next run tries again.
    */
   runDaily(): Promise<void> {
-    this.last = this.last.then(() => this.attempt());
-    return this.last;
+    return this.inTurn(() => this.attempt());
+  }
+
+  /** A job that fails does not stop the ones after it. */
+  private inTurn<T>(job: () => Promise<T>): Promise<T> {
+    const done = this.last.then(job);
+    this.last = done.catch(() => {});
+    return done;
   }
 
   private async attempt(): Promise<void> {

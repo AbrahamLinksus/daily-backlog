@@ -4,9 +4,11 @@ import { afterEach, beforeEach } from '@jest/globals';
 import { buildBackup, serializeBackup } from '../../src/domain/backup/format';
 import { clockOf, dayOf, type Day } from '../../src/domain/dates';
 import { Backup } from '../../src/services/backup';
+import type { RestoreDeps } from '../../src/services/restore';
 import { openFakeExpo, sandbox, task } from '../adapters/sqlite/fixtures';
-import { FakeClock, FakeLogger } from '../fakes/fakes';
+import { FakeClock, FakeLogger, FakeSync } from '../fakes/fakes';
 import { FakeFolder, FOLDER } from '../fakes/fakeFolder';
+import { FakeCopies, FakePicked, FakeRestoreSync } from '../fakes/fakeRestore';
 
 let box: ReturnType<typeof sandbox>;
 
@@ -29,6 +31,20 @@ const SETTINGS = {
   hideNamesOnWidget: false,
   characterSoundsOn: true,
 };
+/** A `Backup` for the daily file only: what restoring needs is never reached. */
+export function backupOf(d: Pick<RestoreDeps, 'store' | 'folder' | 'clock' | 'logger'>) {
+  const unused = () => Promise.reject(new Error('not for the daily file'));
+  return new Backup({
+    ...d,
+    picked: new FakePicked(),
+    copies: new FakeCopies(),
+    drain: { drain: unused },
+    publisher: { publish: unused },
+    sync: new FakeRestoreSync(),
+    sender: new FakeSync(),
+  });
+}
+
 export const nameOf = (date: number) => `backlog-2026-12-${String(date).padStart(2, '0')}.json`;
 export const good = (date: number) =>
   serializeBackup(
@@ -40,7 +56,7 @@ export async function setup(chosen = true) {
   const folder = new FakeFolder();
   const clock = new FakeClock();
   const logger = new FakeLogger();
-  const backup = new Backup({ store, folder, clock, logger });
+  const backup = backupOf({ store, folder, clock, logger });
   await store.mutate(async (tx) => {
     await tx.put(task());
     if (chosen) await tx.setSetting('backupFolderUri', FOLDER);

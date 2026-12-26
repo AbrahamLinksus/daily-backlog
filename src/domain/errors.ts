@@ -127,3 +127,22 @@ export class BackupNotSavedError extends Error {
 export class FolderNotSupportedError extends Error {
   override name = 'FolderNotSupportedError';
 }
+
+/** The file is not a whole backup of this app. Nothing was changed. */
+export class NotABackupError extends Error {
+  override name = 'NotABackupError';
+}
+
+/** The file picker could not be used. It carries the library's code only, never its message. */
+export class FilePickerError extends Error {
+  override name = 'FilePickerError';
+
+  constructor(readonly code: string = '') {
+    super('The file picker could not be used.');
+  }
+}
+
+/** The tasks could not be copied aside, so nothing was restored. */
+export class SafetyCopyError extends Error {
+  override name = 'SafetyCopyError';
+}

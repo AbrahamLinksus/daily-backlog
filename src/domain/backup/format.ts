@@ -87,10 +87,14 @@ const SETTINGS: Shape<BackupSettings> = {
 
 const isTask = (value: unknown): value is BackupTask => fits(value, TASK);
 
+const unique = (values: string[]): boolean => new Set(values).size === values.length;
+
+/** The app never writes an id or a Notion page twice; a restore could not save such a file. */
 const isTaskList: Check = (value) =>
   Array.isArray(value) &&
   value.every(isTask) &&
-  new Set(value.map((task) => task.id)).size === value.length;
+  unique(value.map((task) => task.id)) &&
+  unique(value.flatMap((task) => task.notionPageId ?? []));
 
 const FILE: Shape<BackupFile> = {
   app: (value) => value === 'daily-backlog',
@@ -103,7 +107,7 @@ const FILE: Shape<BackupFile> = {
 };
 
 /** The listed members and no others, so no sync data or other setting reaches a file or the app. */
-const taskMembers = (task: BackupTask): BackupTask => ({
+export const taskMembers = (task: BackupTask): BackupTask => ({
   id: task.id,
   notionPageId: task.notionPageId,
   title: task.title,
@@ -133,13 +137,23 @@ const settingMembers = (settings: BackupSettings): BackupSettings => ({
   characterSoundsOn: settings.characterSoundsOn,
 });
 
-/** A done task from before the range is left out; Notion keeps it. */
+/**
+ * A done task from before the range is left out; Notion keeps it. Open with the owner: whether one
+ * that was never sent to Notion belongs in the file. This is the one place to change.
+ */
 const inRange = (task: Task, doneSince: Day): boolean =>
   !task.done || task.doneOn === null || task.doneOn >= doneSince;
 
+/** The first day of the daily file's done tasks. */
+export const rangeStart = (today: Day): Day => addDays(today, -DONE_RANGE_DAYS);
+
 /** Values are not checked here: one the reader refuses then fails the whole backup. */
-export function buildBackup(tasks: Task[], settings: BackupSettings, now: Now): BackupFile {
-  const doneSince = addDays(now.day, -DONE_RANGE_DAYS);
+export function buildBackup(
+  tasks: Task[],
+  settings: BackupSettings,
+  now: Now,
+  doneSince: Day = rangeStart(now.day),
+): BackupFile {
   return {
     app: 'daily-backlog',
     format: 1,

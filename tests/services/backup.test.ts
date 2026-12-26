@@ -2,10 +2,19 @@ import { expect, it } from '@jest/globals';
 
 import { parseBackup } from '../../src/domain/backup/format';
 import { FolderNotSupportedError } from '../../src/domain/errors';
-import { Backup } from '../../src/services/backup';
 import { task } from '../adapters/sqlite/fixtures';
 import { FOLDER } from '../fakes/fakeFolder';
-import { connect, days, failed, good, ok, setup, TODAY, freshDatabases } from './backupSetup';
+import {
+  backupOf,
+  connect,
+  days,
+  failed,
+  good,
+  ok,
+  setup,
+  TODAY,
+  freshDatabases,
+} from './backupSetup';
 
 freshDatabases();
 
@@ -92,7 +101,7 @@ it('never rejects, even when the store fails', async () => {
     subscribe: () => () => {},
   };
 
-  await new Backup({ store, folder, clock, logger }).runDaily();
+  await backupOf({ store, folder, clock, logger }).runDaily();
 
   expect(logger.lines.map((l) => l.event)).toEqual(['backup.failed']);
 });
@@ -145,7 +154,7 @@ it('a choice that could not be saved does not stop later runs', async () => {
   let fails = true;
   const flaky: typeof store.mutate = (work) =>
     fails ? Promise.reject(new Error('busy')) : store.mutate(work);
-  const backup = new Backup({
+  const backup = backupOf({
     store: Object.assign(Object.create(store), { mutate: flaky }),
     ...{ folder, clock, logger },
   });

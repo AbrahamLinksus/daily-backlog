@@ -189,3 +189,12 @@ export function toFields(task: Task, agreed: Agreed | null, zone: ZoneClock): Re
     ...(base ? fromNotion(base) : newRow(task)),
   };
 }
+
+/** As `toFields`, with every column from the task: the row a restore sends (`outbox.full`). */
+export function toFullFields(task: Task, agreed: Agreed | null, zone: ZoneClock): RemoteFields {
+  return {
+    ...toFields(task, agreed, zone),
+    ...newRow(task),
+    source: task.source === 'Notion' ? '' : task.source,
+  };
+}
