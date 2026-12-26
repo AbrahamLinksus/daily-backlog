@@ -145,3 +145,47 @@ describe('removeSound, playSound and stopSound', () => {
     expect(setup().sounds.stops).toBe(1);
   });
 });
+
+describe('playSound for the sound played last', () => {
+  it('a second playSound of a sound still playing stops it', async () => {
+    const app = await withSound();
+    await app.characters.playSound(app.id, 'started');
+
+    await app.characters.playSound(app.id, 'started');
+
+    expect(setup().sounds.played).toHaveLength(1);
+    expect(setup().sounds.playing).toBe(false);
+  });
+
+  it('a second playSound of a sound that has ended plays it again', async () => {
+    const app = await withSound();
+    await app.characters.playSound(app.id, 'started');
+    setup().sounds.playing = false;
+
+    await app.characters.playSound(app.id, 'started');
+
+    expect(setup().sounds.played).toHaveLength(2);
+  });
+
+  it('playSound of another state plays it over the one before', async () => {
+    const app = await withSound();
+    await app.characters.playSound(app.id, 'started');
+
+    await app.characters.playSound('crew', 'started');
+
+    expect(setup().sounds.played).toHaveLength(2);
+    expect(setup().sounds.stops).toBe(0);
+  });
+});
+
+describe('playSound after a stop', () => {
+  it('playSound after a stop plays at once', async () => {
+    const app = await withSound();
+    await app.characters.playSound(app.id, 'started');
+    await app.characters.stopSound();
+
+    await app.characters.playSound(app.id, 'started');
+
+    expect(setup().sounds.played).toHaveLength(2);
+  });
+});

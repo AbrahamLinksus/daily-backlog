@@ -74,6 +74,8 @@ let ids = 0;
 
 export const expoModule = {
   requireNativeModule: () => nativeModule,
+  // Asked for by the image picker as it loads; no test here opens it.
+  createPermissionHook: () => () => null,
   uuid: { v4: () => `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}` },
 };
 

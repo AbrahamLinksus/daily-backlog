@@ -8,7 +8,7 @@ import { Button } from '../../components/Button';
 import { DOUBLE_TAP_MS } from '../../components/useOnce';
 import { colors, type } from '../../theme/tokens';
 import { PackRow } from './PackRow';
-import { usePacks } from './usePacks';
+import type { usePacks } from './usePacks';
 import { useSelectPack } from './useSelectPack';
 
 /** False at first: the second tap of the tap that opened the sheet must not choose a pack. */
@@ -44,8 +44,7 @@ function ListProblem({ reload }: { reload: () => Promise<void> }) {
   );
 }
 
-export function PackList() {
-  const { status, packs, chosen, reload } = usePacks();
+export function PackList({ status, packs, chosen, reload }: ReturnType<typeof usePacks>) {
   const { select, switching } = useSelectPack(reload);
   const settled = useSettled();
   if (status === 'loading') return <Spinner />;

@@ -106,6 +106,8 @@ function sound(fields: Fields): SavedSound {
 
 export const parsePlayed = (json: string) => ({ muted: flag(answer(json), 'muted') });
 
+export const parseStopped = (json: string): boolean => flag(answer(json), 'playing');
+
 const STATES: readonly CharacterState[] = [
   'nothing_done',
   'started',

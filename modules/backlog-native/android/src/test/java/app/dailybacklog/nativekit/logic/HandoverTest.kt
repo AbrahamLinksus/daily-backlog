@@ -204,6 +204,7 @@ class HandoverTest {
                 "refused" to
                     SoundJson.writeImport(SoundImportResult.Refused(SoundProblem.TOO_LONG)),
                 "played" to SoundJson.writePlayed(true),
+                "stopped" to SoundJson.writeStopped(true),
             )
 
         assertEquals(written.keys, answers.keys().asSequence().toSet())

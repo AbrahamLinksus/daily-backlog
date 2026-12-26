@@ -128,6 +128,8 @@ export class FakeSounds implements SoundTools {
   bytes = 1;
   readonly played: unknown[] = [];
   stops = 0;
+  /** A played sound is still heard: a test sets it false when the sound has ended. */
+  playing = false;
   /** Runs after the file is stored and before the answer. */
   afterFile: (path: string) => void | Promise<void> = () => undefined;
 
@@ -145,11 +147,15 @@ export class FakeSounds implements SoundTools {
 
   async play(sound: unknown) {
     this.played.push(sound);
+    this.playing = true;
     return { muted: false };
   }
 
   async stop() {
     this.stops += 1;
+    const was = this.playing;
+    this.playing = false;
+    return was;
   }
 }
 

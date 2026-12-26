@@ -32,9 +32,12 @@ internal object SoundPreview {
         return silent
     }
 
+    /** True if a sound was still playing. One that has ended or failed was let go already. */
     @Synchronized
-    fun stop() {
-        player.getAndSet(null)?.release()
+    fun stop(): Boolean {
+        val playing = player.getAndSet(null) ?: return false
+        playing.release()
+        return true
     }
 
     /** A player that has ended or failed. One that has been replaced is already released. */

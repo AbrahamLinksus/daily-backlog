@@ -44,7 +44,9 @@ class SoundPreviewTest {
     }
 
     @After
-    fun stop() = SoundPreview.stop()
+    fun stop() {
+        SoundPreview.stop()
+    }
 
     @Test
     fun aSoundPlaysAtNotificationVolume() {
@@ -85,6 +87,25 @@ class SoundPreviewTest {
         SoundPreview.stop()
 
         assertEquals(listOf(1), releases())
+    }
+
+    @Test
+    fun stopSaysWhetherASoundWasStillPlaying() {
+        assertEquals(false, SoundPreview.stop())
+        play()
+
+        assertEquals(true, SoundPreview.stop())
+        assertEquals(false, SoundPreview.stop())
+    }
+
+    @Test
+    fun stopAfterTheEndOfASoundSaysThatNoneWasPlaying() {
+        play()
+        val player = MediaPlayer.made.single()
+
+        player.completion.onCompletion(player)
+
+        assertEquals(false, SoundPreview.stop())
     }
 
     @Test

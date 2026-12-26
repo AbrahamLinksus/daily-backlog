@@ -45,7 +45,9 @@ export class FakeSoundTools implements SoundTools {
     return { muted: false };
   }
 
-  async stop() {}
+  async stop() {
+    return false;
+  }
 }
 
 /** A UUID-shaped id that counts up from 101. */

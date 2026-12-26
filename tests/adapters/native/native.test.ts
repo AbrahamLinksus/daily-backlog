@@ -21,7 +21,7 @@ const native: NativeModuleApi = {
   openSettings: async (page) => void sent.push(page),
   saveSound: (_uri, folder) => reply('save')(folder),
   playSound: reply('play'),
-  stopSound: async () => undefined,
+  stopSound: reply('stop'),
   inspectPicture: reply('inspect'),
   savePicture: (_uri, _folder, name) => reply('picture')(name),
   importPack: (_uri, folder) => reply('pack')(folder),
@@ -71,17 +71,24 @@ it('reminder and sound calls pass through', async () => {
     batteryUnrestricted: false,
   };
   const saved = { file: 'f', hash: 'h', type: 'wav', bytes: 1, durationMs: 2 };
-  Object.assign(answers, { status: flags, save: saved, play: { muted: true } });
+  Object.assign(answers, {
+    status: flags,
+    save: saved,
+    play: { muted: true },
+    stop: { playing: true },
+  });
   const system = new ExpoReminderSystem(native);
   const tools = new ExpoSoundTools(native);
 
   await system.openSettings('battery');
   await system.scheduleTest({ id: 'test' } as never);
-  await tools.stop();
 
   expect(await system.status()).toEqual(flags);
   expect(await tools.save('u', 'packs/x/sounds')).toEqual(saved);
   expect(await tools.play({ kind: 'crew', name: 'started' })).toEqual({ muted: true });
+  expect(await tools.stop()).toBe(true);
+  answers.stop = { playing: false };
+  expect(await tools.stop()).toBe(false);
   answers.save = { problem: 'too_large' };
   expect(await tools.save('u', 'f')).toEqual({ problem: 'too_large' });
 });

@@ -38,6 +38,9 @@ object SoundJson {
     fun writePlayed(muted: Boolean): String =
         JSONObject().put("version", PayloadVersion.CURRENT).put("muted", muted).toString()
 
+    fun writeStopped(playing: Boolean): String =
+        JSONObject().put("version", PayloadVersion.CURRENT).put("playing", playing).toString()
+
     private fun settings(text: String): SoundSettings =
         reading {
             val json = JSONObject(text)

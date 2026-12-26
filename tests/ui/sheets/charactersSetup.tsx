@@ -40,13 +40,14 @@ export function packServices(): FakeServices {
 export async function draw(sheet: ReactElement, services: FakeServices) {
   const go = jest.fn<Nav['replace']>();
   const toast = jest.fn<(message: string) => void>();
+  const close = jest.fn<Nav['close']>();
   const nav: Nav = {
     tab: 'today',
     sheets: [],
     go: jest.fn(),
     open: go,
     replace: go,
-    close: jest.fn(),
+    close,
   };
   await render(
     <ContainerContext.Provider value={services}>
@@ -55,5 +56,5 @@ export async function draw(sheet: ReactElement, services: FakeServices) {
       </ToastContext.Provider>
     </ContainerContext.Provider>,
   );
-  return { replace: go, toast };
+  return { replace: go, toast, close };
 }

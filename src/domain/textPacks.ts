@@ -70,4 +70,11 @@ export const packText = {
   badPicture: "That picture can't be used. Choose another.",
   keepPicture: 'Keep it',
   chooseAnother: 'Choose another',
+  /** The two answers about a picture as read aloud. `state` is a name from `states`. */
+  spokenChoice: {
+    keep: (state: string) => `Keep this picture for ${state}`,
+    another: (state: string) => `Choose another picture for ${state}`,
+  },
+  /** A change, import or delete that has not answered yet. It goes on. */
+  slow: "That hasn't finished yet.",
 };

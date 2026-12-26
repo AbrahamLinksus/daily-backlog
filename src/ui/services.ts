@@ -36,7 +36,32 @@ export interface Services {
     | 'callItADay'
     | 'keepGoing'
   >;
-  characters: Pick<Characters, 'list' | 'artFor' | 'soundFor' | 'select' | 'remove'>;
+  characters: Pick<
+    Characters,
+    | 'list'
+    | 'artFor'
+    | 'soundFor'
+    | 'select'
+    | 'remove'
+    | 'make'
+    | 'rename'
+    | 'importFile'
+    | 'exportFile'
+    | 'checkPicture'
+    | 'setPicture'
+    | 'mirror'
+    | 'setSound'
+    | 'removeSound'
+    | 'playSound'
+    | 'stopSound'
+  >;
+  /** Android's pickers. Each is null if the owner closes it, and rejects if it cannot be used. */
+  pickers: {
+    pickPicture(): Promise<string | null>;
+    pickSound(): Promise<string | null>;
+    pickPackFile(): Promise<string | null>;
+    pickFolder(): Promise<string | null>;
+  };
   /** Open them through `useDialogs`. */
   dialogs: {
     pickDate(start: Day | null, min: Day | null): Promise<Day | null>;

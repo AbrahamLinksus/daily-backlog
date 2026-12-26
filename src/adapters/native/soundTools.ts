@@ -1,7 +1,7 @@
 import type { Sound } from '../../domain/character';
 import type { SoundTools } from '../../ports/native';
 import { toPayload, type NativeModuleApi } from './nativeModule';
-import { parsePlayed, parseSavedSound } from './parse';
+import { parsePlayed, parseSavedSound, parseStopped } from './parse';
 
 export class ExpoSoundTools implements SoundTools {
   constructor(private readonly native: NativeModuleApi) {}
@@ -14,7 +14,7 @@ export class ExpoSoundTools implements SoundTools {
     return parsePlayed(await this.native.playSound(toPayload(s)));
   }
 
-  stop(): Promise<void> {
-    return this.native.stopSound();
+  async stop() {
+    return parseStopped(await this.native.stopSound());
   }
 }

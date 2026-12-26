@@ -9,7 +9,7 @@ export interface NativeModuleApi {
   openSettings(page: string): Promise<void>;
   saveSound(uri: string, folder: string): Promise<string>;
   playSound(json: string): Promise<string>;
-  stopSound(): Promise<void>;
+  stopSound(): Promise<string>;
   inspectPicture(uri: string): Promise<string>;
   savePicture(uri: string, folder: string, name: string): Promise<string>;
   importPack(uri: string, folder: string): Promise<string>;

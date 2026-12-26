@@ -1,6 +1,7 @@
 /** The one composition root (docs/CONVENTIONS.md section 2). Adapters are created only here. */
 import { FileLogger } from '../adapters/files/fileLogger';
 import { ExpoPackFiles } from '../adapters/files/packFiles';
+import { ExpoPackPickers } from '../adapters/files/pickers';
 import { ExpoNativeBridge } from '../adapters/native/nativeBridge';
 import { backlogNative, type NativeModuleApi } from '../adapters/native/nativeModule';
 import { ExpoPictureTools } from '../adapters/native/pictureTools';
@@ -79,6 +80,7 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
   const reminders = new ReminderSetup({ system, store, drain, publisher, clock });
   const dialogs = new ExpoSystemDialogs(native);
   const widget = new ExpoWidgetHost(native);
+  const pickers = new ExpoPackPickers();
   return {
     store,
     clock,
@@ -87,6 +89,7 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
     publisher,
     actions,
     characters,
+    pickers,
     reminders,
     dialogs,
     widget,

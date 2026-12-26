@@ -139,6 +139,24 @@ export class FakeServices implements Services {
     soundFor: () => null,
     select: async () => undefined,
     remove: async () => undefined,
+    make: async () => '',
+    rename: async () => undefined,
+    importFile: async () => ({ pack: { id: '', name: '', origin: 'imported' }, soundsDropped: 0 }),
+    exportFile: async () => '',
+    checkPicture: async () => ({ cutOff: false, seeThrough: true, animated: false }),
+    setPicture: async () => undefined,
+    mirror: async () => undefined,
+    setSound: async () => undefined,
+    removeSound: async () => undefined,
+    playSound: async () => ({ muted: false }),
+    stopSound: async () => undefined,
+  };
+  /** Each answers as a closed picker does. */
+  pickers: Services['pickers'] = {
+    pickPicture: async () => null,
+    pickSound: async () => null,
+    pickPackFile: async () => null,
+    pickFolder: async () => null,
   };
   dialogs: Services['dialogs'] = { pickDate: async () => null, pickTime: async () => null };
   widget: Services['widget'] = { canPin: async () => false, requestPin: async () => false };

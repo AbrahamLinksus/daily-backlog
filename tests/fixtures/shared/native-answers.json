@@ -18,5 +18,6 @@
     "durationMs": 900
   },
   "refused": { "version": 1, "problem": "too_long" },
-  "played": { "version": 1, "muted": true }
+  "played": { "version": 1, "muted": true },
+  "stopped": { "version": 1, "playing": true }
 }

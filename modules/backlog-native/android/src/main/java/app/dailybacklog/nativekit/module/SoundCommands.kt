@@ -39,11 +39,13 @@ internal class SoundCommands(
         SoundJson.writePlayed(SoundPreview.play(context, sound))
     }
 
-    /** After any [play] still waiting, on the same thread. */
+    /** After any [play] still waiting, on the same thread. Says whether a sound was playing. */
     fun stop(
-        done: (Unit) -> Unit,
+        done: (String) -> Unit,
         failed: (CodedException) -> Unit,
-    ) = answer(previews, "the sound cannot be stopped", done, failed) { SoundPreview.stop() }
+    ) = answer(previews, "the sound cannot be stopped", done, failed) {
+        SoundJson.writeStopped(SoundPreview.stop())
+    }
 
     private fun <T : Any> answer(
         queue: Executor,

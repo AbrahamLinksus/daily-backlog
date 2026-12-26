@@ -62,7 +62,8 @@ export interface SoundTools {
     folder: string,
   ): Promise<SavedSound | { problem: 'not_audio' | 'too_large' | 'too_long' }>;
   play(s: Sound): Promise<{ muted: boolean }>;
-  stop(): Promise<void>;
+  /** True if a sound was still playing. */
+  stop(): Promise<boolean>;
 }
 
 export interface PictureReport {

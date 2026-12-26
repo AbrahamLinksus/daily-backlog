@@ -49,9 +49,10 @@ describe('CharacterSheet', () => {
 
     expect(screen.getByText('The Crew')).toBeTruthy();
     expect(screen.getByText('Shapes')).toBeTruthy();
+    // Three beside The Crew's name, and three of its six in the editor below.
     expect(
       screen.getAllByTestId(/^crew-(nothing_done|nearly_there|all_done)$/, hidden),
-    ).toHaveLength(3);
+    ).toHaveLength(6);
     expect(thumbs().map((t) => [t.props.source].flat()[0].uri)).toEqual(
       Array(3).fill('file:///shape-still.webp'),
     );
@@ -145,7 +146,7 @@ describe('CharacterSheet slow or broken files', () => {
 
     expect(thumbs()).toHaveLength(0);
     expect(screen.getByText("A picture couldn't be loaded.")).toBeTruthy();
-    expect(screen.getAllByTestId('crew-all_done', hidden)).toHaveLength(2);
+    expect(screen.getAllByTestId('crew-all_done', hidden)).toHaveLength(3);
   });
 
   it('CharacterSheet shows The Crew and a message for a broken picture', async () => {

@@ -138,7 +138,7 @@ class BacklogNativeModule : Module() {
             }
 
             AsyncFunction("stopSound") { promise: Promise ->
-                sounds.stop({ promise.resolve() }, promise::reject)
+                sounds.stop(promise::resolve, promise::reject)
             }
 
             pictureFunctions()

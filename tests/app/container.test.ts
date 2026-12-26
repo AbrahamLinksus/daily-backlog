@@ -10,6 +10,8 @@ jest.mock('expo', () => ({
   },
 }));
 jest.mock('expo-sqlite', () => ({}));
+// Asks for its own native module as it loads, which is not the one under test.
+jest.mock('expo-image-picker', () => ({}));
 jest.mock('expo-file-system', () => ({
   Paths: { document: 'doc' },
   File: class {

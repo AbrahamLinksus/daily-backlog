@@ -13,6 +13,8 @@ interface Props {
   multiline?: boolean;
   autoFocus?: boolean;
   onSubmitEditing?: NonNullable<TextInputProps['onSubmitEditing']>;
+  /** The box was left, or its enter key pressed. */
+  onEndEditing?: NonNullable<TextInputProps['onEndEditing']>;
   maxLength?: number;
   /** `submit` keeps the keyboard open after its enter key. */
   submitBehavior?: NonNullable<TextInputProps['submitBehavior']>;

@@ -42,6 +42,8 @@ export class Characters {
   /** Removed packs, which a `select` that read them earlier must not choose. */
   private readonly removed = new Set<string>();
   private plays = 0;
+  /** The pack and state played last, until a stop: playing it again stops it (LLD §8.7). */
+  private previewed: string | null = null;
   private readonly folders: PackFolders;
   private readonly editor: PackEditor;
   private readonly transfer: PackTransfer;
@@ -121,18 +123,28 @@ export class Characters {
     return this.editor.removeSound(id, state);
   }
 
-  /** A state without a sound plays nothing, and so does a call that a stop or a play overtook. */
+  /**
+   * A second play of a sound still heard stops it. A state without a sound plays nothing, and so
+   * does a call that a stop or a play overtook.
+   */
   async playSound(id: string, state: CharacterState): Promise<{ muted: boolean }> {
     const turn = (this.plays += 1);
+    const key = `${id}/${state}`;
+    const again = key === this.previewed;
+    this.previewed = null;
+    if (again && (await this.d.sounds.stop())) return { muted: false };
     if (id !== CREW_PACK_ID) await this.d.reader.load();
     if (turn !== this.plays) return { muted: false };
     const sound = this.d.reader.soundFor(id, state);
-    return sound ? this.d.sounds.play(sound) : { muted: false };
+    if (!sound) return { muted: false };
+    this.previewed = key;
+    return this.d.sounds.play(sound);
   }
 
-  stopSound(): Promise<void> {
+  async stopSound(): Promise<void> {
     this.plays += 1;
-    return this.d.sounds.stop();
+    this.previewed = null;
+    await this.d.sounds.stop();
   }
 
   /**
