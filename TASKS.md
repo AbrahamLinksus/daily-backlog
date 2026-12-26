@@ -1044,14 +1044,14 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: frontend-coder
 - Depends on: T-77
 - Context: SPEC US-14, US-28, US-29, F-6 (Adding a picture), F-12 · LLD §8.1, §8.7, §9.2 · files: src/ui/sheets/{CharacterSheet,DeletePackSheet}.tsx, src/ui/sheets/characters/*, tests/ui/sheets/{CharacterSheet,DeletePackSheet}.test.tsx, .results/T-78/*, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Make, import, rename, save and delete a pack work, and delete asks first
-  - [ ] Each state has Change and Mirror, plus Add sound, or Play, Replace and Remove. The Crew has Play only
-  - [ ] A 14-second file shows "That sound is too long. Choose one of 10 seconds or less." and the old sound stays
-  - [ ] A cut-off or solid-background picture gives a choice to keep it or choose another
+  - [x] Make, import, rename, save and delete a pack work, and delete asks first
+  - [x] Each state has Change and Mirror, plus Add sound, or Play, Replace and Remove. The Crew has Play only
+  - [x] A 14-second file shows "That sound is too long. Choose one of 10 seconds or less." and the old sound stays
+  - [x] A cut-off or solid-background picture gives a choice to keep it or choose another
   - [ ] To draw: the owner approved the drawing of the sound controls
-- Result: —
+- Result: ✅ reviewed twice, 0 critical, 5 major fixed, 4 minor open; Jest 2293, Kotlin 437; tested with stand-ins only; OPEN: the owner sees the drawing at the end (D-68), real pickers, sound and TalkBack on a device · approved under D-34 · 4a19001
 
 ### T-79 · Backup rows and Restore screen
 - Owner: frontend-coder
