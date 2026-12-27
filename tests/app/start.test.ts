@@ -8,6 +8,8 @@ const fake = () => jest.requireActual<typeof import('./fakeDevice')>('./fakeDevi
 jest.mock('expo', () => fake().expoModule);
 jest.mock('expo-file-system', () => fake().fileSystemModule);
 jest.mock('expo-sqlite', () => fake().sqliteModule);
+jest.mock('expo/fetch', () => fake().fetchModule);
+jest.mock('expo-secure-store', () => fake().secureStoreModule);
 
 /** A new process. `from` is the phone as an earlier one left it. */
 function newProcess(from?: ReturnType<typeof fake>) {

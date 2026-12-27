@@ -8,6 +8,7 @@ import type { IdPort } from '../../ports/native';
 import type { NotionApi } from '../../ports/notion';
 import type { TaskTx } from '../../ports/store';
 import {
+  askedCount,
   countTasks,
   emptyReadTasks,
   judgeRead,
@@ -61,16 +62,20 @@ export class Pull {
   /**
    * Remove was answered. Notion is read again: only if it still lacks every counted page does
    * anything go, and only of what the question counted. Null: that is not known any more, so what
-   * is missing now is asked about.
+   * is missing now is asked about. `shown` is the number the owner answered for: with another one
+   * by then, nothing is touched and the answer is null.
    */
   async confirmEmpty(
     { dataSourceId, lease }: Omit<PullRequest, 'manual'>,
     counted: Counted | null,
-  ): Promise<Pulled> {
+    shown: number,
+  ): Promise<Pulled | null> {
     const since = rangeStart(this.d.clock.now().day);
     const read = await this.query(dataSourceId, since);
     if (!read.complete) return { kind: 'incomplete' };
-    return lease.write(async (tx): Promise<Pulled> => {
+    return lease.write(async (tx): Promise<Pulled | null> => {
+      // In the transaction that removes: a task may have gone while Notion was read.
+      if ((await askedCount(tx, this.d.clock.now().day, counted)) !== shown) return null;
       const all = await emptyReadTasks(tx, since);
       const asked = counted ? all.filter((task) => counted.has(task.id)) : all;
       const gone = missingFrom(asked, read.rows);

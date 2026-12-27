@@ -10,6 +10,9 @@ jest.mock('expo', () => ({
   },
 }));
 jest.mock('expo-sqlite', () => ({}));
+// Both ask for native modules of their own as they load.
+jest.mock('expo/fetch', () => ({}));
+jest.mock('expo-secure-store', () => ({}));
 // Asks for its own native module as it loads, which is not the one under test.
 jest.mock('expo-image-picker', () => ({}));
 jest.mock('expo-file-system', () => ({

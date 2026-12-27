@@ -98,6 +98,7 @@ it('never rejects, even when the store fails', async () => {
     all: busy,
     mutate: busy,
     storeSeq: busy,
+    view: busy,
     subscribe: () => () => {},
   };
 

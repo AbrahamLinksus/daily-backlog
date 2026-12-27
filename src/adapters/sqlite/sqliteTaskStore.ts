@@ -2,7 +2,7 @@ import type { Settings } from '../../domain/settings';
 import type { Task } from '../../domain/task';
 import type { ClockPort } from '../../ports/clock';
 import type { SqlDriver } from '../../ports/sql';
-import type { TaskStore, TaskTx } from '../../ports/store';
+import type { TaskStore, TaskTx, TaskView } from '../../ports/store';
 import { migrate } from './migrations';
 import { readSetting, SqliteTaskTx } from './sqliteTaskTx';
 import type { Row } from './rowFields';
@@ -42,6 +42,11 @@ export class SqliteTaskStore implements TaskStore {
     return () => {
       this.listeners.delete(listener);
     };
+  }
+
+  /** In the writers' queue, so that no change comes between two of the reads. */
+  view<T>(work: (view: TaskView) => Promise<T>): Promise<T> {
+    return this.driver.write((tx) => work(new SqliteTaskTx(tx, this.clock)));
   }
 
   async mutate<T>(work: (tx: TaskTx) => Promise<T>): Promise<T> {

@@ -84,7 +84,7 @@ async function restoredThenEmptiedAgain() {
 
 inBoth('Remove takes no rows in that would hide a second emptying', async (app) => {
   const s = await restoredThenEmptiedAgain();
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
   expect(await s.titles()).toEqual(['Four', 'Three']);
 
   expect(await app(s).syncNow('open')).toEqual({ kind: 'ask_empty', count: 2 });

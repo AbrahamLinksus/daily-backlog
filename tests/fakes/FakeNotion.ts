@@ -61,6 +61,8 @@ export class FakeNotion implements NotionApi {
   /** Queries say they could not read everything. */
   incomplete = false;
   readonly rows = new Map<string, Row>();
+  /** The databases the key can see. */
+  readonly sources = new Set<string>([FAKE_SOURCE]);
   /** Pages that answer 404. */
   readonly hidden = new Set<string>();
   readonly calls: string[] = [];
@@ -115,7 +117,7 @@ export class FakeNotion implements NotionApi {
 
   async findDataSources(): Promise<DataSource[]> {
     this.begin('findDataSources');
-    return this.empty ? [] : [{ id: FAKE_SOURCE, name: 'Backlog' }];
+    return this.empty ? [] : [...this.sources].map((id) => ({ id, name: 'Backlog' }));
   }
 
   async getSchema(ds: string): Promise<Record<string, string>> {
@@ -152,7 +154,7 @@ export class FakeNotion implements NotionApi {
     this.begin('getPage');
     const row = this.rows.get(id);
     if (!row || this.hidden.has(id) || this.unshared) return 'not_found';
-    const readable = row.dataSourceId === FAKE_SOURCE && this.wrongColumn() === undefined;
+    const readable = this.sources.has(row.dataSourceId) && this.wrongColumn() === undefined;
     return {
       row: readable ? { ...row.task } : null,
       inTrash: row.inTrash,
@@ -210,7 +212,7 @@ export class FakeNotion implements NotionApi {
   }
 
   private checkSource(ds: string): void {
-    if (ds !== FAKE_SOURCE || this.unshared) throw FAILURES.no_access();
+    if (!this.sources.has(ds) || this.unshared) throw FAILURES.no_access();
   }
 
   private wrongColumn() {

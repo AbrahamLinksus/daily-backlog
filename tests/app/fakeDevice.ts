@@ -183,3 +183,32 @@ export const sqliteModule = {
       return { ...db, getAllAsync };
     }),
 };
+
+/** Every request the app makes. Nothing leaves this PC: each one fails as with no network. */
+export const network = { requests: [] as string[] };
+
+type Answer = (url: string, method: string, body: string) => { status: number; json: object };
+
+/** Null for no network. A test may answer in Notion's place. */
+export const notion = { answer: null as Answer | null };
+
+export const fetchModule = {
+  fetch: async (url: string, init: { method: string; body?: string }) => {
+    network.requests.push(url);
+    if (!notion.answer) throw new TypeError('no network');
+    const { status, json } = notion.answer(url, init.method, init.body ?? '');
+    return { status, headers: { get: () => null }, text: async () => JSON.stringify(json) };
+  },
+};
+
+/** Android's secure storage, with how often it was read. */
+export const keyStore = { items: new Map<string, string>(), reads: 0 };
+
+export const secureStoreModule = {
+  getItemAsync: async (name: string) => {
+    keyStore.reads += 1;
+    return keyStore.items.get(name) ?? null;
+  },
+  setItemAsync: async (name: string, value: string) => void keyStore.items.set(name, value),
+  deleteItemAsync: async (name: string) => void keyStore.items.delete(name),
+};

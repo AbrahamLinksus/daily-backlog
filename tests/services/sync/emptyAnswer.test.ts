@@ -59,7 +59,7 @@ it('answerEmpty remove after a restored task was sent removes nothing', async ()
   await s.edit(one.id, {}, { full: true });
   await send(s, one.id);
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(titles);
   expect(await s.state()).toMatchObject({ kind: 'ok' });
@@ -71,7 +71,7 @@ it('answerEmpty remove keeps a new task sent meanwhile and its unsent edit', asy
   await send(s, task?.id ?? '');
   await s.edit(task?.id ?? '', { notes: 'unsent' });
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   // A page of the app's own does not count: Notion still has none of the two asked about.
   expect(await s.titles()).toEqual(['New']);
@@ -84,7 +84,7 @@ it('answerEmpty remove takes only the tasks the question counted', async () => {
   await send(s, task?.id ?? '');
   s.notion.rows.forEach((row) => (row.inTrash = true));
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['New']);
 });
@@ -93,7 +93,7 @@ it('answerEmpty remove keeps a task edited since the question', async () => {
   const { s, one } = await asked();
   await s.edit(one.id, { notes: 'unsent' });
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
   expect(await s.queued()).toHaveLength(1);
@@ -103,7 +103,7 @@ it('answerEmpty remove keeps a task ticked outside the app since the question', 
   const { s, one } = await asked();
   s.native.pending = [action({ taskId: one.id, at: s.clock.value.ms })];
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
 });
@@ -113,7 +113,7 @@ it('answerEmpty remove still keeps it after the question was asked again unseen'
   await s.edit(one.id, { notes: 'unsent' });
   await s.sync.syncNow('background');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
 });
@@ -123,7 +123,7 @@ it('answerEmpty remove after Sync now asked again takes the edited task too', as
   await s.edit(one.id, { notes: 'unsent' });
   await s.sync.syncNow('manual');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual([]);
 });
@@ -133,7 +133,7 @@ it('answerEmpty remove when Notion has rows again removes nothing and takes them
   Object.assign(s.rowOf(one.notionPageId), { inTrash: false });
   Object.assign(s.rowOf(one.notionPageId).task.fields, { title: 'Back' });
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['Back', 'Two']);
   expect(await s.state()).toMatchObject({ kind: 'ok' });
@@ -145,7 +145,7 @@ it.each(['offline', 'server_error', 'no_access'] as const)(
     const { s } = await asked();
     s.notion.fail(failure);
 
-    await s.sync.answerEmpty(true);
+    await s.sync.answerEmpty(true, await s.asked());
 
     expect(await s.titles()).toEqual(titles);
     expect(await s.state()).toEqual({ kind: 'ask_empty', count: 2 });
@@ -156,7 +156,7 @@ it('answerEmpty remove after an incomplete read removes nothing', async () => {
   const { s } = await asked();
   s.notion.incomplete = true;
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(titles);
   expect(await s.state()).toEqual({ kind: 'ask_empty', count: 2 });
@@ -166,10 +166,10 @@ it('answerEmpty remove after a restart asks once more before it removes', async 
   const { s } = await asked();
   const restarted = new SyncService(s.deps);
 
-  await restarted.answerEmpty(true);
+  await restarted.answerEmpty(true, await s.asked());
   expect(await s.titles()).toEqual(titles);
   expect(await s.state()).toEqual({ kind: 'ask_empty', count: 2 });
-  await restarted.answerEmpty(true);
+  await restarted.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual([]);
 });
@@ -182,7 +182,7 @@ it('answerEmpty remove whose lease was taken over removes nothing', async () => 
     return real(...args);
   };
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(titles);
 });
@@ -191,7 +191,7 @@ it('answerEmpty remove keeps a task snoozed since the question', async () => {
   const { s, one } = await asked();
   s.native.pending = [action({ kind: 'snooze', taskId: one.id, at: s.clock.value.ms })];
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
 });
@@ -203,7 +203,7 @@ it.each([true, false])('answerEmpty %s without a question does nothing', async (
   const before = await s.state();
   s.notion.calls.length = 0;
 
-  await s.sync.answerEmpty(remove);
+  await s.sync.answerEmpty(remove, await s.asked());
 
   expect(s.notion.calls).toEqual([]);
   expect(await s.state()).toEqual(before);
@@ -217,7 +217,7 @@ it('answerEmpty remove keeps a task edited since the question, after an offline 
   await s.sync.syncNow('background');
   await s.sync.syncNow('background');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
   expect(await s.queued()).toHaveLength(1);
@@ -230,7 +230,7 @@ it.each([true, false])(
     await s.store.mutate((tx) => tx.sync.setMark('lease', s.clock.value.ms + MINUTE));
     const published = s.native.published.length;
 
-    await s.sync.answerEmpty(remove);
+    await s.sync.answerEmpty(remove, await s.asked());
 
     expect(s.native.published.length).toBeGreaterThan(published);
     expect(await s.titles()).toEqual(titles);

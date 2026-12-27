@@ -6,7 +6,7 @@ import {
   NotionDataError,
   NotionRequestError,
 } from '../../domain/errors';
-import { COLUMNS, type RemoteFields, type RemoteTask } from '../../domain/sync/mapping';
+import { wrongColumn, type RemoteFields, type RemoteTask } from '../../domain/sync/mapping';
 import type { DataSource, NotionApi, RemotePage } from '../../ports/notion';
 import { dataSourceOf, listOf, pageOf, schemaOf, taskOf } from './parse';
 import { ALL_COLUMNS_QUERY, createdFilter, propertiesOf, rangeFilter } from './requestBodies';
@@ -125,8 +125,8 @@ export class NotionClient implements NotionApi {
 
   private async checkColumns(ds: string): Promise<void> {
     const schema = await this.getSchema(ds);
-    const wrong = Object.values(COLUMNS).find(({ name, type }) => schema[name] !== type);
-    if (wrong) throw new MissingColumnError(wrong.name);
+    const wrong = wrongColumn(schema);
+    if (wrong) throw new MissingColumnError(wrong);
   }
 
   /** Every page of a list; a refused cursor or too many rows leaves it incomplete. */

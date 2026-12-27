@@ -3,7 +3,12 @@ import type { SoundProblem } from './character';
 
 /** The database stayed locked too long; nothing was saved (LLD §3.5). */
 export class StoreBusyError extends Error {
-  override name = 'StoreBusyError';
+  override name: string = 'StoreBusyError';
+}
+
+/** A sync did not get to read: another one holds the lease, most likely. */
+export class SyncRunningError extends StoreBusyError {
+  override name = 'SyncRunningError';
 }
 
 /** The file is not a character pack, is damaged or is too large. Nothing was added. */
@@ -111,6 +116,45 @@ export class MissingColumnError extends Error {
   constructor(readonly column: string) {
     super(`missing or wrong column: ${column}`);
   }
+}
+
+/** Another database was chosen while changes wait for the one before. */
+export class UnsentChangesError extends Error {
+  override name = 'UnsentChangesError';
+
+  constructor(
+    readonly changes: number,
+    readonly disconnected: boolean,
+  ) {
+    super('UnsentChangesError');
+  }
+}
+
+/**
+ * The database in use is gone, or the app may no longer see it. Nothing was changed; `choose` with
+ * `keepAll` carries on. `deletions`: deleted tasks whose deletion is not sent yet.
+ */
+export class OldDatabaseGoneError extends Error {
+  override name = 'OldDatabaseGoneError';
+
+  constructor(readonly deletions: number) {
+    super('OldDatabaseGoneError');
+  }
+}
+
+/** `keepAll` was given, but the database in use can be read again. Nothing was changed. */
+export class OldDatabaseBackError extends Error {
+  override name = 'OldDatabaseBackError';
+}
+
+/** The stored key was refused for the database in use, which does not say that it is gone. */
+export class OldDatabaseRefusedError extends NoAccessError {
+  override name = 'OldDatabaseRefusedError';
+}
+
+/** A column of the database in use is missing or has another type. */
+export class OldColumnError extends MissingColumnError {
+  override name = 'OldColumnError';
 }
 
 /** The phone's secure storage failed. */

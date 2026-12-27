@@ -1,6 +1,6 @@
 /**
  * The task Android runs now and then with the app not on screen (LLD §5.4): publish, which drains
- * first, then backup. The sync joins it with Notion (TODO(T-50)).
+ * first, sync, publish again, then backup. The backup comes last and has what is left of the run; the steps before it have limits.
  */
 import { BackgroundTaskResult } from 'expo-background-task';
 
@@ -8,6 +8,8 @@ import type { Logger } from '../ports/logger';
 import type { Backup } from '../services/backup';
 import { errorCode } from '../services/errorCode';
 import type { Publisher } from '../services/publisher';
+import type { SyncService } from '../services/sync/syncService';
+import { quietSync } from './syncRequests';
 import { PUBLISH_WAIT_MS, withinLimit } from './withinLimit';
 
 export const BACKGROUND_TASK = 'BacklogBackground';
@@ -15,10 +17,14 @@ export const BACKGROUND_TASK = 'BacklogBackground';
 /** Under the 10 minutes Android gives a job. */
 export const BACKGROUND_LIMIT_MS = 5 * 60_000;
 
+/** With the two publishes, this leaves the backup most of two minutes of the limit above. */
+export const SYNC_LIMIT_MS = 150_000;
+
 const INTERVAL_MINUTES = 15;
 
 type Open = () => Promise<{
   publisher: Pick<Publisher, 'publish'>;
+  sync: Pick<SyncService, 'syncNow'>;
   backup: Pick<Backup, 'runDaily'>;
   logger: Pick<Logger, 'log'>;
 }>;
@@ -32,20 +38,32 @@ interface Scheduler {
 }
 
 /**
- * Always resolves, within the limit. The publish drains the taps first, and comes before the
- * backup so that a slow folder delays no reminder and no widget.
+ * The first publish brings the phone up to date without waiting for Notion, and is all there is
+ * while Notion is not connected. The second carries what a sync saved before it was given up, and
+ * repeats an update that failed.
+ */
+async function steps({ publisher, sync, backup, logger }: Awaited<ReturnType<Open>>) {
+  const publish = () => withinLimit(publisher.publish(), PUBLISH_WAIT_MS, undefined);
+  await publish();
+  await withinLimit(quietSync(sync, logger, 'background'), SYNC_LIMIT_MS, undefined);
+  await publish();
+  await backup.runDaily();
+}
+
+/**
+ * Always resolves, within the limit. The backup comes last, so that a slow folder delays no
+ * reminder and no widget.
  */
 export async function runBackgroundTask(
   open: Open,
   limitMs = BACKGROUND_LIMIT_MS,
 ): Promise<BackgroundTaskResult> {
   const work = open()
-    .then(async ({ publisher, backup }) => {
-      await withinLimit(publisher.publish(), PUBLISH_WAIT_MS, undefined);
-      await backup.runDaily();
+    .then(async (app) => {
+      await steps(app);
       return BackgroundTaskResult.Success;
     })
-    // `getContainer` has logged the code, and neither call above rejects.
+    // `getContainer` has logged the code, and no step rejects.
     .catch(() => BackgroundTaskResult.Failed);
   return withinLimit(work, limitMs, BackgroundTaskResult.Failed);
 }

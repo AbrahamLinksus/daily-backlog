@@ -139,7 +139,7 @@ it('syncNow with taps that cannot be read keeps the last state', async () => {
     throw new Error('bridge');
   };
 
-  expect(await s.sync.syncNow('open')).toEqual({ kind: 'not_connected' });
+  expect(await s.sync.syncNow('open')).toEqual({ kind: 'read_failed' });
   expect(s.notion.calls).toEqual([]);
 });
 
@@ -220,7 +220,7 @@ it('answerEmpty remove does not count or remove it', async () => {
   s.notion.rows.forEach((row) => (row.inTrash = true));
 
   expect(await s.sync.syncNow('open')).toEqual({ kind: 'ask_empty', count: 1 });
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.tasks()).toMatchObject([{ id: bad.id }]);
 });

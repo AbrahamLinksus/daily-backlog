@@ -4,6 +4,7 @@ import { expect, it, jest } from '@jest/globals';
 const mockTasks = new Map<string, () => (data?: unknown) => Promise<void>>();
 let mockPublished = 0;
 let mockBackups = 0;
+const mockSyncs: string[] = [];
 const mockDefined: string[] = [];
 const mockRegistered: string[] = [];
 
@@ -26,6 +27,8 @@ jest.mock('../../App', () => () => null);
 jest.mock('../../src/app/container', () => ({
   getContainer: async () => ({
     publisher: { publish: async () => void (mockPublished += 1) },
+    changes: { settled: async () => undefined },
+    sync: { syncNow: async (reason: string) => void mockSyncs.push(reason) },
     bridge: { onActionsRecorded: () => () => undefined },
     backup: { runDaily: async () => void (mockBackups += 1) },
     logger: { log: () => undefined },
@@ -47,4 +50,5 @@ it('the entry file defines and registers the background task, and backs up', () 
   expect(mockDefined).toEqual(['BacklogBackground']);
   expect(mockRegistered).toEqual(['BacklogBackground']);
   expect(mockBackups).toBe(1);
+  expect(mockSyncs).toEqual(['open']);
 });

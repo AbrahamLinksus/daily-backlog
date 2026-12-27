@@ -1,7 +1,8 @@
 /** Notion returned none of the tasks the phone knows (LLD §5.3 C, D-87, D-88). */
+import { rangeStart } from '../../domain/backup/format';
 import type { Day } from '../../domain/dates';
 import type { RemoteTask } from '../../domain/sync/mapping';
-import type { OutboxEntry, StoredTask, TaskTx } from '../../ports/store';
+import type { OutboxEntry, StoredTask, TaskTx, TaskView } from '../../ports/store';
 import { leftRange } from './missing';
 import { isRestore } from './rows';
 
@@ -13,7 +14,7 @@ export type Counted = ReadonlyMap<string, string>;
  * (D-87), without done tasks that have left the range anyway and without any whose sync record
  * cannot be read.
  */
-export async function emptyReadTasks(tx: TaskTx, since: Day): Promise<StoredTask[]> {
+export async function emptyReadTasks(tx: TaskView, since: Day): Promise<StoredTask[]> {
   const entries = new Map((await tx.outbox.all()).map((entry) => [entry.taskId, entry]));
   const picked: StoredTask[] = [];
   for (const task of await tx.all()) {
@@ -22,6 +23,23 @@ export async function emptyReadTasks(tx: TaskTx, since: Day): Promise<StoredTask
     if ((await tx.sync.record(task.id)) !== null) picked.push(task);
   }
   return picked;
+}
+
+/**
+ * How many tasks the open question is about, whatever the state says meanwhile (D-88): those of
+ * `counted` that are still there. After a restart there is no `counted`, and the stored number
+ * serves. Null while no question is open.
+ */
+export async function askedCount(
+  view: TaskView,
+  today: Day,
+  counted: Counted | null,
+): Promise<number | null> {
+  const stored = await view.sync.mark('asked_empty');
+  if (stored === null || (await view.getSetting('sync')).kind === 'not_connected') return null;
+  const tasks = await emptyReadTasks(view, rangeStart(today));
+  if (counted) return tasks.filter((task) => counted.has(task.id)).length;
+  return Math.min(stored, tasks.length);
 }
 
 /** The known tasks whose page is not among the rows. */
@@ -95,7 +113,8 @@ export async function judgeRead(
     await setMarks(tx, null);
     return { kind: 'go', merge: true };
   }
-  await setMarks(tx, 1);
+  // The number stays as stored until the state of this read is saved with its own.
+  await setMarks(tx, asked ?? gone.length);
   // Rows without any known page are not taken in: the question is about what is here now.
   return { kind: 'ask', counted: await countTasks(tx, gone), merge: !empty };
 }

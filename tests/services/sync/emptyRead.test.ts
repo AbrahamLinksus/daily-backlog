@@ -57,7 +57,7 @@ it('answerEmpty remove takes them from the phone, with their unsent edits', asyn
 
   const published = s.native.published.length;
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(s.native.published.length).toBeGreaterThan(published);
   expect(await s.titles()).toEqual(['Never sent']);
@@ -69,7 +69,7 @@ it('answerEmpty keep leaves them, and only Sync now asks again', async () => {
   const { s, tasks } = await emptied('One');
   await s.sync.syncNow('open');
 
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
 
   expect(await s.state()).toMatchObject({ kind: 'ok' });
   for (const reason of ['open', 'background'] as const) {
@@ -83,7 +83,7 @@ it('answerEmpty keep leaves them, and only Sync now asks again', async () => {
 it('syncNow asks again once Notion had rows in between', async () => {
   const { s } = await emptied('One');
   await s.sync.syncNow('open');
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   s.notion.rows.forEach((row) => (row.inTrash = false));
   await s.sync.syncNow('manual');
   s.notion.rows.forEach((row) => (row.inTrash = true));
@@ -95,7 +95,7 @@ it('answerEmpty without a question changes nothing', async () => {
   const s = await setup();
   await s.pulled({ title: 'One' });
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
 });
@@ -123,7 +123,7 @@ it('answerEmpty remove leaves the restored task queued', async () => {
   await s.edit(tasks[0]?.id ?? '', {}, { full: true });
   await s.sync.syncNow('open');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['Restored']);
   expect(await s.queued()).toMatchObject([{ full: true }]);
@@ -134,7 +134,7 @@ it('answerEmpty keep leaves both', async () => {
   await s.edit(tasks[0]?.id ?? '', {}, { full: true });
   await s.sync.syncNow('open');
 
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   await s.sync.syncNow('background');
 
   expect(await s.titles()).toEqual(['Ordinary', 'Restored']);

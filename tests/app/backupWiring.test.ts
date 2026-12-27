@@ -5,6 +5,8 @@ const fake = () => jest.requireActual<typeof import('./fakeDevice')>('./fakeDevi
 jest.mock('expo', () => fake().expoModule);
 jest.mock('expo-file-system', () => fake().fileSystemModule);
 jest.mock('expo-sqlite', () => fake().sqliteModule);
+jest.mock('expo/fetch', () => fake().fetchModule);
+jest.mock('expo-secure-store', () => fake().secureStoreModule);
 jest.mock('expo-background-task', () => ({
   BackgroundTaskResult: { Success: 1, Failed: 2 },
 }));

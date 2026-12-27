@@ -21,7 +21,8 @@ it('runDrainTask applies and acknowledges a tap with no screen', async () => {
   await s.seed();
   s.native.pending = [action()];
 
-  await runDrainTask(async () => ({ publisher: s.publisher }));
+  const changes = { settled: async () => undefined };
+  await runDrainTask(async () => ({ publisher: s.publisher, changes }));
 
   expect(await s.saved()).toMatchObject({ done: true });
   expect(s.native.pending).toEqual([]);
@@ -31,7 +32,10 @@ it.each([
   ['the store never opens', () => new Promise<never>(() => undefined)],
   [
     'a native call never answers',
-    async () => ({ publisher: { publish: () => new Promise<void>(() => undefined) } }),
+    async () => ({
+      publisher: { publish: () => new Promise<void>(() => undefined) },
+      changes: { settled: async () => undefined },
+    }),
   ],
 ])('when %s, the task ends at 20 s', async (_name, open) => {
   jest.useFakeTimers();

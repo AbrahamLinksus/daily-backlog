@@ -37,6 +37,8 @@ export const syncText = {
   synced: (at: number, now: number) => `Synced ${agoText(at, now)}`,
   offline: (changes: number) =>
     changes === 0 ? `Offline. ${NOTHING_WAITING}` : `Offline. ${waiting(changes)}.`,
+  /** While the changes waiting are not counted yet. */
+  offlineUncounted: 'Offline.',
   /** Online, with changes not sent yet. */
   waiting: (changes: number) =>
     `Saved on this phone. ${changes === 0 ? NOTHING_WAITING : `${waiting(changes)} to be sent.`}`,
@@ -58,6 +60,8 @@ export const emptyNotionText = {
     `Notion returned no tasks. Remove the ${count === 1 ? 'task' : count} on this phone?`,
   keep: 'Keep',
   remove: 'Remove',
+  /** After Remove, when Notion could not be read again: the question stays. */
+  notRemoved: 'Nothing was removed. Try again.',
 };
 
 /** The Connect Notion sheet (LLD §5.5). */
@@ -66,6 +70,8 @@ export const connectText = {
   keyField: 'Notion access key',
   keyHint: 'Copy the key from Notion and paste it here.',
   connect: 'Connect',
+  /** The way to the sheet once connected: a new key, or another database. */
+  changeConnection: 'Change connection',
   connecting: 'Connecting',
   pickDatabase: 'Pick your Backlog database',
   connected: (count: number) => `Connected, ${countOf(count, 'task')}`,
@@ -75,10 +81,21 @@ export const connectText = {
   noAccess:
     "The app can't open that database. In Notion, check that it exists and the key can use it. Then try again.",
   missingColumn: (name: string) => `${missingColumn(name)}, then try again.`,
+  oldMissingColumn: (name: string) =>
+    `In your old database: ${missingColumn(name)}, then try again.`,
   offline: 'No internet. Connect to the internet, then try again.',
   busy: 'Notion is busy. Wait a minute, then try again.',
   failed: "That didn't work. Try again.",
 };
+
+const OLD_GONE =
+  'It may be deleted, or the app may no longer be allowed to see it. All the tasks on this phone, done ones too, are kept and sent to the new database. Nothing is deleted in Notion, so a task can end up in both databases.';
+
+function droppedDeletions(count: number): string {
+  if (count === 0) return '';
+  const dropped = count === 1 ? 'deletion not sent yet is' : 'deletions not sent yet are';
+  return ` ${count} ${dropped} dropped.`;
+}
 
 /** Choosing a database other than the one in use (LLD §5.5). */
 export const changeDatabaseText = {
@@ -94,8 +111,12 @@ export const changeDatabaseText = {
       ? NOTHING_WAITING
       : `${waiting(changes)} for your old database. Pick that one first so ${changes === 1 ? 'it' : 'they'} can be sent, then change the database.`,
   title: 'Use a different database?',
-  body: 'The tasks on this phone will be replaced with the ones in that database. Nothing is deleted in Notion.',
-  confirm: 'Replace',
+  body: "The tasks from your old database leave this phone. Tasks that are only on this phone are sent to the new one. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion.",
+  confirm: 'Switch',
+  /** Asked when the database in use cannot be opened (D-92). Nothing changes before the yes. */
+  oldGoneTitle: "Can't open your old database",
+  oldGoneBody: (deletions: number) => `${OLD_GONE}${droppedDeletions(deletions)}`,
+  oldGoneConfirm: 'Keep and send',
 };
 
 const DISCONNECT_STAYS = 'Your tasks stay on this phone and in Notion, but stop syncing.';
@@ -114,4 +135,23 @@ export const disconnectText = {
   body: (unsent: number) => `${DISCONNECT_STAYS}${unsentAtDisconnect(unsent)} ${KEY_FORGOTTEN}`,
   confirm: 'Disconnect',
   done: 'Disconnected. Your tasks are still on this phone.',
+};
+
+/** What only the Connect Notion sheet needs beside the words above. */
+export const connectScreenText = {
+  loading: 'Loading',
+  changeKey: 'Change key',
+  /** Two or more databases with one name look the same. */
+  sameName: (name: string) =>
+    `More than one database is called “${name}”. If you can't tell them apart, rename one in Notion, then connect again.`,
+  nth: (name: string, place: number, count: number) => `${name} (${place} of ${count})`,
+  oldRefused:
+    "Notion won't let the app in with the saved key, so your old database can't be read. Tap Change key and paste one that can open it, or tap Disconnect, then connect again.",
+  oldBack: 'Your old database can be opened again. Pick the database once more.',
+  keyCannotSee: (name: string) =>
+    `This key can't see “${name}”, so it isn't saved yet. In Notion, let the key use it, then tap Change key.`,
+  unsentRefused: (changes: number) =>
+    `Notion won't let the app in with the saved key, so ${countOf(changes, 'change')} can't be sent. Pick your old database to save the new key, or tap Disconnect.`,
+  disconnectRefused: (changes: number) =>
+    `${DISCONNECT_STAYS} ${countOf(changes, 'change')} not sent yet won't reach Notion, which refuses the saved key. To send ${changes === 1 ? 'it' : 'them'} first, tap Cancel, then Change key. ${KEY_FORGOTTEN}`,
 };

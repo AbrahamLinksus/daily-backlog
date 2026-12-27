@@ -1,6 +1,7 @@
 /** The row in `meta` that stops two syncs overlapping, also across instances (LLD §5.4). */
 import type { SyncState } from '../../domain/settings';
 import type { ClockPort } from '../../ports/clock';
+import type { Logger } from '../../ports/logger';
 import type { TaskStore, TaskTx } from '../../ports/store';
 
 /**
@@ -60,9 +61,33 @@ export class SyncLease {
     return this.store.mutate(async (tx) => {
       if ((await tx.sync.mark('lease')) !== this.until) return tx.getSetting('sync');
       await work?.(tx);
+      // The number of an open question outlives the state, which a failed sync replaces.
+      if (state.kind === 'ask_empty' && (await tx.sync.mark('asked_empty')) !== null) {
+        await tx.sync.setMark('asked_empty', state.count);
+      }
       await tx.setSetting('sync', state);
       await tx.sync.setMark('lease', null);
       return state;
     });
+  }
+}
+
+/** One more try when a held lease runs out: the process that held it may have been ended. */
+export class LeaseWait {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** `lease`: what this sync got; null while another holds it. */
+  async follow(
+    lease: SyncLease | null,
+    d: { store: TaskStore; clock: ClockPort; logger: Pick<Logger, 'log'> },
+    again: () => void,
+  ): Promise<void> {
+    if (lease) return clearTimeout(this.timer);
+    const until = await d.store.view((view) => view.sync.mark('lease'));
+    const wait = until === null ? 0 : until - d.clock.now().ms;
+    if (wait <= 0 || wait > LEASE_MS) return;
+    d.logger.log('sync.lease_held');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(again, wait + 1);
   }
 }

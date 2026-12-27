@@ -132,7 +132,7 @@ it('Remove keeps a restored task that was sent while the question was open', asy
   s.notion.empty = true;
   await s.sync.syncNow('open');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['Restored']);
 });

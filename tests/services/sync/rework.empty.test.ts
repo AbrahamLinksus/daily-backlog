@@ -27,7 +27,7 @@ async function asked(...titles: string[]) {
 
 async function kept() {
   const made = await asked('One', 'Two');
-  await made.s.sync.answerEmpty(false);
+  await made.s.sync.answerEmpty(false, await made.s.asked());
   made.s.later(2 * MINUTE);
   return made;
 }
@@ -92,7 +92,7 @@ it('can be answered after another state replaced it', async () => {
   s.notion.fail('offline');
   await s.sync.syncNow('open');
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual([]);
 });
@@ -132,14 +132,14 @@ it('Remove takes the counted tasks and takes in what Notion has instead', async 
   s.notion.seed({ title: 'By chat' });
   expect(await s.sync.syncNow('open')).toMatchObject({ kind: 'ask_empty' });
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['By chat']);
 });
 
 it('after Remove the sync removes and sends as before', async () => {
   const { s } = await asked('One', 'Two');
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
   await addTask(s, { title: 'New' });
 
   await s.sync.syncNow('change');
@@ -163,7 +163,7 @@ it('after Remove the next change is sent without another read', async () => {
   const { s } = await emptied('One', 'Two');
   s.notion.seed({ title: 'By chat' });
   await s.sync.syncNow('open');
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
   const [left] = await s.tasks();
   await s.edit(left?.id ?? '', { title: 'Edited' });
 

@@ -58,7 +58,7 @@ export interface SyncRecord {
 
 /**
  * The sync's own numbers in `meta`.
- * `asked_empty`: the question about an empty Notion is open. `kept_empty`: it was answered with
+ * `asked_empty`: the question about an empty Notion is open, about that many tasks. `kept_empty`: it was answered with
  * Keep (D-88). At most one of the two is set.
  */
 export type SyncMark = 'lease' | 'asked_empty' | 'kept_empty';
@@ -96,7 +96,17 @@ export interface TaskTx {
   setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void>;
 }
 
+/** What can be read together, without a change that subscribers would be told of. */
+export interface TaskView {
+  all(): Promise<StoredTask[]>;
+  getSetting<K extends keyof Settings>(k: K): Promise<Settings[K]>;
+  outbox: Pick<OutboxTx, 'all'>;
+  sync: Pick<SyncTx, 'record' | 'mark'>;
+}
+
 export interface TaskStore {
+  /** One transaction that only reads: no subscriber is told and the store's number stays. */
+  view<T>(work: (view: TaskView) => Promise<T>): Promise<T>;
   all(): Promise<Task[]>;
   storeSeq(): Promise<number>;
   /** Reading a setting is not a change: `store_seq` stays and nobody is notified. */

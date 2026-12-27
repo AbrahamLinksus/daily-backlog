@@ -45,7 +45,7 @@ function inBoth(name: string, run: (app: App) => Promise<void>) {
 inBoth('Keep, a restored page live, Sync now: asks about the rest', async (app) => {
   const { s, tasks } = await asked('One', 'Two', 'Three');
   await restoreOne(s, tasks[0]?.id ?? '');
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   s.later(2 * MINUTE);
 
   expect(await app(s).syncNow('manual')).toEqual({ kind: 'ask_empty', count: 2 });
@@ -55,7 +55,7 @@ inBoth('Keep, a restored page live, Sync now: asks about the rest', async (app) 
 
 inBoth('Keep with one task, a new one sent, Sync now: asks about the kept one', async (app) => {
   const { s } = await asked('One');
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   await addTask(s, { title: 'New' });
   await s.sync.syncNow('change');
   s.later(2 * MINUTE);
@@ -67,7 +67,7 @@ inBoth('Keep with one task, a new one sent, Sync now: asks about the kept one', 
 
 inBoth('Keep, everything restored to new pages, emptied again, Sync now: asks', async (app) => {
   const { s, tasks } = await asked('One', 'Two');
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   s.notion.rows.clear();
   s.later(2 * MINUTE);
   for (const task of tasks) await s.edit(task.id, {}, { full: true });
@@ -103,7 +103,7 @@ afterIncomplete(3, ['One', 'Three', 'Two']);
 /** Keep, a new task sent, Sync now: the question is open for the one gone task. */
 async function askedAgainWithOtherRows() {
   const { s } = await asked('One');
-  await s.sync.answerEmpty(false);
+  await s.sync.answerEmpty(false, await s.asked());
   await addTask(s, { title: 'New' });
   await s.sync.syncNow('change');
   expect(await s.sync.syncNow('manual')).toEqual({ kind: 'ask_empty', count: 1 });
@@ -113,7 +113,7 @@ async function askedAgainWithOtherRows() {
 it('Remove takes the one gone task although other rows are there', async () => {
   const s = await askedAgainWithOtherRows();
 
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['New']);
 });
@@ -122,10 +122,10 @@ it('Remove after a restart asks once more before it takes it', async () => {
   const s = await askedAgainWithOtherRows();
   const restarted = new SyncService(s.deps);
 
-  await restarted.answerEmpty(true);
+  await restarted.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['New', 'One']);
-  await restarted.answerEmpty(true);
+  await restarted.answerEmpty(true, await s.asked());
   expect(await s.titles()).toEqual(['New']);
 });
 
@@ -160,7 +160,7 @@ it('m12 counts only what is still gone, and Remove takes that', async () => {
   if (first) first.inTrash = false;
 
   expect(await s.sync.syncNow('open')).toEqual({ kind: 'ask_empty', count: 2 });
-  await s.sync.answerEmpty(true);
+  await s.sync.answerEmpty(true, await s.asked());
 
   expect(await s.titles()).toEqual(['One']);
 });

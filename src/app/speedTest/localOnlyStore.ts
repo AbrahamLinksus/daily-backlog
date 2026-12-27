@@ -5,7 +5,15 @@
  */
 import type { Settings } from '../../domain/settings';
 import type { Task } from '../../domain/task';
-import type { OutboxOp, OutboxTx, StoredTask, SyncTx, TaskStore, TaskTx } from '../../ports/store';
+import type {
+  OutboxOp,
+  OutboxTx,
+  StoredTask,
+  SyncTx,
+  TaskStore,
+  TaskTx,
+  TaskView,
+} from '../../ports/store';
 import { isMadeUp } from './madeUpTasks';
 
 class LocalOnlyTx implements TaskTx {
@@ -69,6 +77,10 @@ export class LocalOnlyStore implements TaskStore {
 
   subscribe(listener: () => void): () => void {
     return this.store.subscribe(listener);
+  }
+
+  view<T>(work: (view: TaskView) => Promise<T>): Promise<T> {
+    return this.store.view(work);
   }
 
   mutate<T>(work: (tx: TaskTx) => Promise<T>): Promise<T> {

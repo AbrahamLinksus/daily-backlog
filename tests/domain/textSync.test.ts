@@ -67,6 +67,7 @@ describe('counts', () => {
     expect(emptyNotionText.question(16)).toBe(
       'Notion returned no tasks. Remove the 16 on this phone?',
     );
+    expect(emptyNotionText.notRemoved).toBe('Nothing was removed. Try again.');
   });
 
   it('a refused database change says how many changes wait', () => {
@@ -85,8 +86,9 @@ it('the no-access, busy, read failure and change database words read exactly', (
     "Couldn't get the latest from Notion. Your tasks are saved on this phone. Tap Sync now to try again.",
   );
   expect(changeDatabaseText.body).toBe(
-    'The tasks on this phone will be replaced with the ones in that database. Nothing is deleted in Notion.',
+    "The tasks from your old database leave this phone. Tasks that are only on this phone are sent to the new one. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion.",
   );
+  expect(changeDatabaseText.confirm).toBe('Switch');
 });
 
 it.each([
@@ -123,4 +125,9 @@ it('no count of zero reads "0 changes waiting"', () => {
   expect(syncText.waiting(0)).toBe('Saved on this phone. Nothing is waiting to be sent.');
   expect(changeDatabaseText.unsent(0)).toBe('Nothing is waiting to be sent.');
   expect(changeDatabaseText.unsentDisconnected(0)).toBe('Nothing is waiting to be sent.');
+});
+
+it('the Notion row has its words for a connected app and an uncounted queue', () => {
+  expect(connectText.changeConnection).toBe('Change connection');
+  expect(syncText.offlineUncounted).toBe('Offline.');
 });

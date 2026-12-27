@@ -48,6 +48,9 @@ export const restoreText = {
   listChangedAway: `Restore: ${listChanged}`,
   done: 'Restored from the backup',
   needsInternet: 'Connect to the internet to restore.',
+  notRead: "Couldn't get the latest from Notion, so nothing was restored. Try again.",
+  syncRunning:
+    "Couldn't sync with Notion just now, perhaps because a sync is already running. Nothing was restored. Try again in a few minutes.",
   notABackup: "This isn't a backup from this app. Nothing was changed.",
   safetyCopyFailed:
     "A copy of your current tasks couldn't be saved, so nothing was restored. Try again.",

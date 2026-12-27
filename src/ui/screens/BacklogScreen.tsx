@@ -9,8 +9,8 @@ import { useEnter } from '../hooks/useEnter';
 import { useLayout } from '../hooks/useLayout';
 import { useNow } from '../hooks/useNow';
 import { useSetting } from '../hooks/useSetting';
-import { BacklogHeader } from './backlog/BacklogHeader';
 import { BacklogRow } from './backlog/BacklogRow';
+import { BacklogTop } from './backlog/BacklogTop';
 import { EmptyBacklog } from './backlog/EmptyBacklog';
 import { rowWords } from './backlog/rowWords';
 import { useBacklogList } from './backlog/useBacklogList';
@@ -54,7 +54,7 @@ export function BacklogScreen() {
         initialNumToRender={8}
         keyExtractor={keyOf}
         ListEmptyComponent={<EmptyBacklog gutter={gutter} onAdd={actions.add} />}
-        ListHeaderComponent={<BacklogHeader count={count} gutter={gutter} />}
+        ListHeaderComponent={<BacklogTop count={count} gutter={gutter} />}
         renderItem={renderRow}
         testID="backlog-list"
         windowSize={7}

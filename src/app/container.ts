@@ -1,4 +1,5 @@
 /** The one composition root (docs/CONVENTIONS.md section 2). Adapters are created only here. */
+import { fetch } from 'expo/fetch';
 import { AppState } from 'react-native';
 
 import { FileLogger } from '../adapters/files/fileLogger';
@@ -14,6 +15,8 @@ import { ExpoReminderSystem } from '../adapters/native/reminderSystem';
 import { ExpoSoundTools } from '../adapters/native/soundTools';
 import { ExpoSystemDialogs } from '../adapters/native/systemDialogs';
 import { ExpoWidgetHost } from '../adapters/native/widgetHost';
+import { NotionClient } from '../adapters/notion/notionClient';
+import { SecureKeyVault } from '../adapters/secure/secureKeyVault';
 import { openExpoSqlDriver } from '../adapters/sqlite/openExpoSqlDriver';
 import { SqlitePackStore } from '../adapters/sqlite/sqlitePackStore';
 import { SqliteTaskStore } from '../adapters/sqlite/sqliteTaskStore';
@@ -30,8 +33,10 @@ import { PackReader } from '../services/packReader';
 import { Publisher } from '../services/publisher';
 import { ReminderSetup } from '../services/reminders';
 import type { RestoreDeps } from '../services/restore';
+import { SyncBeforeRestore } from '../services/sync/restoreSync';
+import { SyncService, type SyncDeps } from '../services/sync/syncService';
 import { TaskActions } from '../services/taskActions';
-import { noNotionYet } from './noNotion';
+import { ChangeSync } from './syncRequests';
 
 /** What a test build does with the store before anything reads it. */
 export type StorePreparation = (
@@ -63,7 +68,7 @@ type Stores = Awaited<ReturnType<typeof openStores>>;
 /** Backup, and the pickers: they share one guard. */
 function files(
   native: NativeModuleApi,
-  d: Pick<RestoreDeps, 'store' | 'clock' | 'logger' | 'drain' | 'publisher'>,
+  d: Pick<RestoreDeps, 'store' | 'clock' | 'logger' | 'drain' | 'publisher' | 'sync' | 'sender'>,
 ) {
   const guard = new PickerGuard();
   AppState.addEventListener('change', (state) => guard.appStateChanged(state));
@@ -72,8 +77,6 @@ function files(
     folder: new GuardedFolderAccess(native, guard),
     picked: new ExpoPickedFiles(guard),
     copies: new ExpoSafetyCopies(),
-    sync: noNotionYet.restore,
-    sender: noNotionYet.sender,
   });
   return { backup, pickers: new ExpoPackPickers(guard) };
 }
@@ -106,26 +109,41 @@ function phoneOf(
   };
 }
 
+/**
+ * The one sync of the process, the sync a restore starts with, and the one asked for after a
+ * change. No request goes out, and no key is read, until the owner connects.
+ */
+function syncOf(d: Omit<SyncDeps, 'notion' | 'notionFor' | 'vault'>) {
+  const { store, clock, logger } = d;
+  const vault = new SecureKeyVault();
+  const notion = new NotionClient({ fetch, clock, vault });
+  const notionFor = (key: string) =>
+    new NotionClient({ fetch, clock, vault: { get: async () => key } });
+  const sync = new SyncService({ ...d, notion, notionFor, vault });
+  const restore = new SyncBeforeRestore({ store, notion, sync, clock });
+  return { sync, restore, changes: new ChangeSync(sync, logger) };
+}
+
+function publisherOf(d: Omit<ConstructorParameters<typeof Publisher>[0], 'connected'>) {
+  // Sent as true also without Notion: false would put "Open the app to finish setup" on the
+  // widget in place of the tasks (SPEC F-10). Waiting for the owner's decision.
+  return new Publisher({ ...d, connected: () => true });
+}
+
 function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, logger: Logger) {
   const { store, reader } = stores;
   const bridge = new ExpoNativeBridge(native);
   const ids = new ExpoIds();
-  const drain = new ActionDrain({ store, bridge, logger, clock });
-  const publisher = new Publisher({
-    store,
-    drain,
-    bridge,
-    clock,
-    logger,
-    packs: reader,
-    // TODO(T-50): with Notion: s.dataSourceId !== null.
-    connected: noNotionYet.connected,
-  });
+  // A tap that changed a task is sent like any other change. `changes` is made below.
+  const onChanged = (): void => changes.afterChange();
+  const drain = new ActionDrain({ store, bridge, logger, clock, onChanged });
+  const publisher = publisherOf({ store, drain, bridge, clock, logger, packs: reader });
+  const { sync, restore, changes } = syncOf({ store, clock, logger, ids, drain, publisher });
   const actions = new TaskActions({
     store,
     drain,
     publisher,
-    sync: noNotionYet.sender,
+    sync: changes,
     clock,
     ids,
   });
@@ -137,8 +155,10 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
     drain,
     publisher,
     actions,
+    sync,
+    changes,
     characters,
-    ...files(native, { store, clock, logger, drain, publisher }),
+    ...files(native, { store, clock, logger, drain, publisher, sync: restore, sender: changes }),
     logger,
     ...phoneOf(native, { store, drain, publisher, clock }),
   };

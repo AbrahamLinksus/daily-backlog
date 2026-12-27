@@ -127,6 +127,7 @@ describe.each(DRIVERS)('fillEmptyStore on %s, asked too early', (_name, open) =>
         subscribe: store.subscribe.bind(store),
         mutate: store.mutate.bind(store),
         storeSeq: async () => 0,
+        view: store.view.bind(store),
       };
 
       expect(await fillEmptyStore(unchanged, few)).toBe(0);

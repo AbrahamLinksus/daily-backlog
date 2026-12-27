@@ -39,6 +39,8 @@ export class ActionDrain {
       bridge: NativeBridge;
       logger: Logger;
       clock: ClockPort;
+      /** Told after a drain that changed a task, so that the change is sent. */
+      onChanged?: () => void;
     },
   ) {}
 
@@ -55,6 +57,7 @@ export class ActionDrain {
       const { kind, from, taskId, at } = action;
       this.d.logger.log('action', { kind, from, taskId, tappedAt: at, outcome });
     }
+    if (changed) this.d.onChanged?.();
     return { applied, changed, seq, ids: actions.map((a) => a.id) };
   }
 
