@@ -14,6 +14,12 @@ const reply = (name: string) => async (arg?: string) => {
   return JSON.stringify({ version: 1, ...answers[name] });
 };
 const native: NativeModuleApi = {
+  checkFolder: async () => '',
+  listFolder: async () => '',
+  createFile: async () => '',
+  readFile: async () => '',
+  writeFile: async () => undefined,
+  deleteFile: async () => undefined,
   readActions: reply('read'),
   publish: reply('publish'),
   scheduleTest: async (json) => void sent.push(json),

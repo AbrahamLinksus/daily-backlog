@@ -3,5 +3,5 @@
 -keep class app.dailybacklog.nativekit.** { *; }
 
 # A closed folder picker is told apart by its code, which is made from this class name
-# (src/adapters/files/folderAccess.ts).
+# (src/adapters/files/pickCancelled.ts).
 -keepnames class expo.modules.filesystem.PickerCancelledException

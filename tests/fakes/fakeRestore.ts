@@ -23,8 +23,8 @@ export class FakePicked implements PickedFiles {
 export class FakeCopies implements SafetyCopies {
   readonly inner = new FakeFolder();
 
-  files(): Promise<FolderFile[]> {
-    return this.inner.files();
+  async files(): Promise<FolderFile[]> {
+    return (await this.inner.files()).files;
   }
 
   create(name: string): Promise<FolderFile> {

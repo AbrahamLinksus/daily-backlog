@@ -28,9 +28,7 @@ it.each([
 });
 
 it('a folder that is refused has its sentence', () => {
-  expect(backupText.cannotSaveThere).toBe(
-    "The app can't save there. Choose a folder in the phone's storage.",
-  );
+  expect(backupText.cannotSaveThere).toBe("The app can't save there. Choose another folder.");
 });
 
 it('the restore row says that tasks and settings are put back', () => {
