@@ -1061,13 +1061,13 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: frontend-coder
 - Depends on: T-77
 - Context: SPEC US-18, F-9 · LLD §9.2, §10.1, §10.4, §10.5 · files: src/ui/sheets/{SettingsSheet,RestoreSheet}.tsx, src/ui/sheets/{settings,restore}/*, tests/ui/sheets/{SettingsSheet,RestoreSheet}.test.tsx, .results/T-79/*, docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Settings shows the folder, the last backup and any failure
-  - [ ] Restore shows the file's date and count, then every title that would be removed, with Restore and Cancel
-  - [ ] A wrong file shows "This isn't a backup from this app. Nothing was changed."
+  - [x] Settings shows the folder, the last backup and any failure
+  - [x] Restore shows the file's date and count, then every title that would be removed, with Restore and Cancel
+  - [x] A wrong file shows "This isn't a backup from this app. Nothing was changed."
   - [ ] To draw: the owner approved the drawings of the rows and the Restore screen
-- Result: —
+- Result: ✅ reviewed twice, 0 critical, 0 major, 2 minor open; Jest 2507; tested with stand-ins only; OPEN: the owner sees the drawings and new words at the end (D-68), real folders, a restore and TalkBack on a device · approved under D-34 · 475e684
 
 ### T-80 · Wide layouts and accessibility
 - Owner: frontend-coder
