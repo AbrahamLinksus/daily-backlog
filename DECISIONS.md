@@ -87,6 +87,8 @@
 | D-83 | 2026-12-26 | A still WebP in a pack file is kept byte for byte if it is whole, at most 1000 px and 4 MiB, and holds only picture chunks; saving a pack never overwrites a file, it adds "(2)" | Compress each picture again at every import; replace the file | The same pack stays the same after saving and importing; no file of the owner is lost | T-73 |
 | D-84 | 2026-12-26 | A second tap on Play stops the sound: the native `stop()` answers whether one was still playing (§13.1) | Start again at each tap; store the length | LLD 8.7 already says a second tap stops it | T-78 |
 | D-85 | 2026-12-27 | LLD 5.3 A, B and D: an unsent `full` change (a restore) is never removed by a read, is compared on all 12 columns, and a create always carries Source "App" first | Leave the sync design as it was | A restored task whose page is still in the Notion trash would be lost | T-76, T-47, T-48 |
+| D-86 | 2026-12-27 | `base_json` holds Notion's row plus the day and time the phone showed for it (`Agreed`, src/domain/sync/mapping.ts). Answered by the owner | Notion's row only | A task keeps its day and time when the owner travels; stored on the phone only, no migration | T-47, T-48 |
+| D-87 | 2026-12-27 | Restored tasks are always kept and sent to Notion. When Notion returns no rows, tasks with an unsent `full` change don't count for the question, are not removed by Remove, and are sent. A restored task whose page moved to another database gets a new page in Backlog, as after a 404. Answered by the owner | Remove deletes them; a moved page stays `failed` | A restore matters most when Notion is empty | T-47, T-48 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

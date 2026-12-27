@@ -614,6 +614,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] When Notion returns nothing, the app asks first and changes nothing
   - [ ] Two syncs never overlap
   - [ ] A task with an unsent `full` change (a restore) is not removed by a read (trash, two 404s, another data source), and is not settled while any of the 12 columns differs
+  - [ ] D-87: when Notion returns nothing, tasks with an unsent `full` change are left out of the question and out of Remove
 - Result: —
 
 ### T-48 · Send to Notion
@@ -627,6 +628,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] An edit made during sending is kept and sent next
   - [ ] Every row of the table in §5.3 D has a test
   - [ ] A `full` change is sent with all 12 columns and `in_trash: false` (a new page after 404). A restored create with source "Chat" or empty that times out after Notion saved it makes no second page and ends with that source
+  - [ ] D-87: a `full` change whose page moved to another database makes a new page in Backlog, once, also when the create times out
 - Result: —
 
 ### T-49 · Connect, change and disconnect
