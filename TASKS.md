@@ -981,7 +981,7 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Acceptance criteria:
   - [ ] A saved pack file can be imported again with the same pictures, mirrors and sounds
   - [x] Play uses notification volume, stops on request and reports a silent phone
-- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 3 minor open; Kotlin 428, Jest 2032; tested with stand-ins for Android folder, WebP codec and player; OPEN: save to a real folder and import again on the emulator, sound on the phone · approved under D-34 · b0c0c8d
+- Result: ✅ reviewed twice, 0 critical, 1 major fixed, 3 minor open; Kotlin 428, Jest 2032; tested with stand-ins for Android folder, WebP codec and player; emulator 27 Dec: saved to a real folder and imported again; OPEN: sound on the phone · approved under D-34 · b0c0c8d
 
 ### T-74 · Pack editing service
 - Owner: backend-coder
@@ -1036,11 +1036,11 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-74, T-76
 - Context: LLD §0.3, §5.4 (Background), §10.2 step 1 · files: src/app/*, app.config.ts, tests/app/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The daily backup runs when the app opens and in the background
-  - [ ] `versionCode` is raised, and checks pass
-- Result: —
+  - [x] The daily backup runs when the app opens and in the background
+  - [x] `versionCode` is raised, and checks pass
+- Result: ✅ reviewed twice, 0 critical, 2 major fixed, 3 minor open; Jest 2462; tested with stand-ins only; OPEN on a device: the background run, one picker at a double tap · approved under D-34 · 58b4e42
 
 ### T-78 · Pack editor with sounds
 - Owner: frontend-coder
@@ -1053,7 +1053,7 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
   - [x] A 14-second file shows "That sound is too long. Choose one of 10 seconds or less." and the old sound stays
   - [x] A cut-off or solid-background picture gives a choice to keep it or choose another
   - [ ] To draw: the owner approved the drawing of the sound controls
-- Result: ✅ reviewed twice, 0 critical, 5 major fixed, 4 minor open; Jest 2293, Kotlin 437; tested with stand-ins only; OPEN: the owner sees the drawing at the end (D-68), real pickers, sound and TalkBack on a device · approved under D-34 · 4a19001
+- Result: ✅ reviewed twice, 0 critical, 5 major fixed, 4 minor open; Jest 2293, Kotlin 437; tested with stand-ins only; OPEN: the owner sees the drawing at the end (D-68), TalkBack on a device; emulator 27 Dec: pickers, sounds, save, import and delete work, three faults go to T-93 · approved under D-34 · 4a19001
 
 ### T-79 · Backup rows and Restore screen
 - Owner: frontend-coder

@@ -86,6 +86,7 @@
 | D-82 | 2026-12-26 | Saving a pack with no picture and no sound is refused: "Add a picture or sound first" | Save an empty file | Import refuses an empty pack file, so it could never be used | T-72, T-74 |
 | D-83 | 2026-12-26 | A still WebP in a pack file is kept byte for byte if it is whole, at most 1000 px and 4 MiB, and holds only picture chunks; saving a pack never overwrites a file, it adds "(2)" | Compress each picture again at every import; replace the file | The same pack stays the same after saving and importing; no file of the owner is lost | T-73 |
 | D-84 | 2026-12-26 | A second tap on Play stops the sound: the native `stop()` answers whether one was still playing (§13.1) | Start again at each tap; store the length | LLD 8.7 already says a second tap stops it | T-78 |
+| D-85 | 2026-12-27 | LLD 5.3 A, B and D: an unsent `full` change (a restore) is never removed by a read, is compared on all 12 columns, and a create always carries Source "App" first | Leave the sync design as it was | A restored task whose page is still in the Notion trash would be lost | T-76, T-47, T-48 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

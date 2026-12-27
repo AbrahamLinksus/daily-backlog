@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Background run (T-77): Android starts it only with a network; opening the app covers the rest. noNotion.ts is the one stand-in for the sync and must go with T-50. LLD 10.1 still lacks the picker guard details (release after 1.5 s, folder check outside the guard).
 - Backup folders (T-92): Android 11+ gives a folder inside Downloads, not Downloads itself; Google Drive may be missing from the folder picker (check on the Galaxy). LLD is in line up to T-78 except 13.1 `stop(): Promise<boolean>` and the lines listed in .results/T-92/review-reviewer.md.
 - Restore (T-76): T-77 wires ExpoPickedFiles, ExpoSafetyCopies and a sync stand-in that must go once Notion can be connected. LLD 5.3 A, B and D need the three lines for `full` changes before T-47 (.results/T-76, also in T-47 and T-48).
 - Pack editor (T-78): a save that hangs blocks Save until a restart; a native time limit would be a task of its own. LLD 13.1 needs `stop(): Promise<boolean>`.
