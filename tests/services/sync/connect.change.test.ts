@@ -2,9 +2,9 @@
 import { expect, it, jest } from '@jest/globals';
 
 import {
-  MissingColumnError,
   NoAccessError,
   NotionOfflineError,
+  OldDatabaseGoneError,
   UnsentChangesError,
 } from '../../../src/domain/errors';
 import { dayOf } from '../../../src/domain/dates';
@@ -127,7 +127,8 @@ it('an old database that is gone loses nothing, and puns and source go along', a
   await s.pulled({ title: 'Private', source: 'Chat', plainLabels: true, doneLabel: 'Pun' });
   lose(s);
 
-  await change(s);
+  await expect(change(s)).rejects.toThrow(OldDatabaseGoneError);
+  await s.sync.choose(OTHER, { keepAll: true });
 
   const [row] = [...s.notion.rows.values()].filter((one) => one.dataSourceId === OTHER.id);
   expect(row?.task.fields).toMatchObject({ source: 'Chat', plainLabels: true, doneLabel: 'Pun' });
@@ -254,17 +255,4 @@ it('a send that was on its way to the old database refuses the change', async ()
 
   expect(refused).toBeInstanceOf(UnsentChangesError);
   expect(rowsIn(s, BACKLOG.id)).toEqual(['Edited']);
-});
-
-it('an old database with a renamed column does not hold the change back', async () => {
-  const { s } = await connected('One');
-  const read = s.notion.queryRange.bind(s.notion);
-  s.notion.queryRange = async (ds, ...rest) => {
-    if (ds === BACKLOG.id) throw new MissingColumnError('Day');
-    return read(ds, ...rest);
-  };
-
-  await change(s);
-
-  expect(rowsIn(s, OTHER.id)).toEqual(['One']);
 });

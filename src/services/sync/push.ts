@@ -7,7 +7,7 @@ import {
 } from '../../domain/errors';
 import { rangeStart } from '../../domain/backup/format';
 import type { SyncState } from '../../domain/settings';
-import { COLUMNS, type RemoteTask } from '../../domain/sync/mapping';
+import { wrongColumn, type RemoteTask } from '../../domain/sync/mapping';
 import type { OutboxEntry, TaskTx } from '../../ports/store';
 import { errorCode } from '../errorCode';
 import { emptyReadTasks, toSend } from './emptyRead';
@@ -223,8 +223,8 @@ export class Push {
   private async checkColumns({ dataSourceId, lease }: PushRequest): Promise<void> {
     await lease.renew();
     const schema = await this.d.notion.getSchema(dataSourceId);
-    const wrong = Object.values(COLUMNS).find(({ name, type }) => schema[name] !== type);
-    if (wrong) throw new MissingColumnError(wrong.name);
+    const wrong = wrongColumn(schema);
+    if (wrong) throw new MissingColumnError(wrong);
   }
 
   private context({ dataSourceId }: PushRequest): JobContext {

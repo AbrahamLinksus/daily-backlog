@@ -49,6 +49,11 @@ export const COLUMNS: Readonly<Record<Column, ColumnSpec>> = {
   pickLabel: { name: 'Pick label', type: 'rich_text', sent: 'never' },
 };
 
+/** The name of the first column that is missing or has another type. */
+export function wrongColumn(schema: Readonly<Record<string, string>>): string | undefined {
+  return Object.values(COLUMNS).find(({ name, type }) => schema[name] !== type)?.name;
+}
+
 /** The task's values that come from Notion. */
 export type NotionValues = Pick<
   Task,

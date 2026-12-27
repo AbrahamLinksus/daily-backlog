@@ -75,10 +75,21 @@ export const connectText = {
   noAccess:
     "The app can't open that database. In Notion, check that it exists and the key can use it. Then try again.",
   missingColumn: (name: string) => `${missingColumn(name)}, then try again.`,
+  oldMissingColumn: (name: string) =>
+    `In your old database: ${missingColumn(name)}, then try again.`,
   offline: 'No internet. Connect to the internet, then try again.',
   busy: 'Notion is busy. Wait a minute, then try again.',
   failed: "That didn't work. Try again.",
 };
+
+const OLD_GONE =
+  'It may be deleted, or the app may no longer be allowed to see it. All the tasks on this phone, done ones too, are kept and sent to the new database. Nothing is deleted in Notion, so a task can end up in both databases.';
+
+function droppedDeletions(count: number): string {
+  if (count === 0) return '';
+  const dropped = count === 1 ? 'deletion not sent yet is' : 'deletions not sent yet are';
+  return ` ${count} ${dropped} dropped.`;
+}
 
 /** Choosing a database other than the one in use (LLD §5.5). */
 export const changeDatabaseText = {
@@ -96,6 +107,10 @@ export const changeDatabaseText = {
   title: 'Use a different database?',
   body: 'The tasks on this phone will be replaced with the ones in that database. Nothing is deleted in Notion.',
   confirm: 'Replace',
+  /** Asked when the database in use cannot be opened (D-92). Nothing changes before the yes. */
+  oldGoneTitle: "Can't open your old database",
+  oldGoneBody: (deletions: number) => `${OLD_GONE}${droppedDeletions(deletions)}`,
+  oldGoneConfirm: 'Keep and send',
 };
 
 const DISCONNECT_STAYS = 'Your tasks stay on this phone and in Notion, but stop syncing.';

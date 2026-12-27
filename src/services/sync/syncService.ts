@@ -50,6 +50,13 @@ async function takeLease(d: SyncDeps): Promise<SyncLease | null> {
   }
 }
 
+/** For work after the connection is saved: a failure is logged and does not undo it. */
+const logFailure =
+  (d: SyncDeps) =>
+  (error: unknown): void => {
+    d.logger.log('sync.failed', { code: errorCode(error) });
+  };
+
 export class SyncService {
   private readonly pull: Pull;
   private readonly push: Push;
@@ -70,13 +77,20 @@ export class SyncService {
     return this.connection.connect(key);
   }
 
-  /** Saves the connection and syncs. The count is the tasks on the phone then. */
-  async choose(ds: DataSource): Promise<{ count: number }> {
-    if (await this.connection.choose(ds)) this.asked.counted = null;
-    // The connection is saved: a first sync that fails does not undo it.
-    await this.syncNow('open').catch((error: unknown) => {
-      this.d.logger.log('sync.failed', { code: errorCode(error) });
-    });
+  /**
+   * Saves the connection and syncs. The count is the tasks on the phone then. Throws
+   * `OldDatabaseGoneError` when the database in use is gone: after the owner's yes, call it again
+   * with `keepAll`.
+   */
+  async choose(ds: DataSource, answer: { keepAll?: boolean } = {}): Promise<{ count: number }> {
+    const changed = await this.connection.choose(ds, answer);
+    const failed = logFailure(this.d);
+    if (changed) {
+      this.asked.counted = null;
+      // At once, so that the widget and the reminders drop the removed tasks before the sync.
+      await this.d.publisher.publish().catch(failed);
+    }
+    await this.syncNow('open').catch(failed);
     return { count: (await this.d.store.all()).length };
   }
 
