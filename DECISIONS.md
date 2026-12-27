@@ -92,6 +92,7 @@
 | D-88 | 2026-12-27 | When Notion comes back empty, the app removes no task until the owner has answered, and after Keep not until Sync now. The phone stores that the question is open or was answered with Keep; a failed sync doesn't erase it. While it is set there are no missing-task checks. Answered by the owner | Only hold back while the read is empty | Once restored tasks are sent, Notion is no longer empty, and the ordinary checks would remove the rest without asking | T-48 |
 | D-89 | 2026-12-27 | New nullable column `outbox.sent_title` (migration 3): the title last sent for a create that isn't confirmed yet. Answered by the owner | Keep it in memory only | After a restart, a rename would make a second page and a deleted task would return | T-48 |
 | D-90 | 2026-12-27 | From 1.5 times text size on, a row on Today uses its full width and drops the clear right fifth. Answered by the owner | Keep the fifth free at every size | Long words were cut apart on narrow phones | T-80 |
+| D-91 | 2026-12-27 | The app asks before removing only when none of the known tasks is found in Notion (F-8 stays as it is). The rare gap stays: Notion emptied in the middle of a sync, between its read and a create, can lead to a removal without the question. Decided by the owner | Also ask when more than one task and at least half are missing | The owner prefers the rule as it is | T-48, T-50 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

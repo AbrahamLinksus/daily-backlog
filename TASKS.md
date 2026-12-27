@@ -621,19 +621,19 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-47
 - Context: SPEC US-15, F-8 · LLD §4.1 (`SyncRequester`), §5.3 D, §5.4 · files: src/services/sync/{syncService,push}.ts, tests/services/sync/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Offline changes are sent later in the order they began
-  - [ ] A create that timed out after Notion saved it does not make a second row
-  - [ ] An edit made during sending is kept and sent next
-  - [ ] Every row of the table in §5.3 D has a test
-  - [ ] A `full` change is sent with all 12 columns and `in_trash: false` (a new page after 404). A restored create with source "Chat" or empty that times out after Notion saved it makes no second page and ends with that source
-  - [ ] D-87: a `full` change whose page moved to another database makes a new page in Backlog, once, also when the create times out
-  - [ ] `SyncState` `read_failed` (LLD 5.1) is set after a failed or incomplete read, and never replaces `ask_empty`
-  - [ ] The lease outlives the longest single send (4 tries plus waits, about 129 s against 120 s today)
-  - [ ] D-88: nothing is removed while the empty-Notion question is open, nor after Keep until Sync now, also after a restart and a failed sync
-  - [ ] D-89: a rename or delete during an unconfirmed create makes no second page and brings no task back, also after a restart
-- Result: —
+  - [x] Offline changes are sent later in the order they began
+  - [x] A create that timed out after Notion saved it does not make a second row
+  - [x] An edit made during sending is kept and sent next
+  - [x] Every row of the table in §5.3 D has a test
+  - [x] A `full` change is sent with all 12 columns and `in_trash: false` (a new page after 404). A restored create with source "Chat" or empty that times out after Notion saved it makes no second page and ends with that source
+  - [x] D-87: a `full` change whose page moved to another database makes a new page in Backlog, once, also when the create times out
+  - [x] `SyncState` `read_failed` (LLD 5.1) is set after a failed or incomplete read, and never replaces `ask_empty`
+  - [x] The lease outlives the longest single send (4 tries plus waits, about 129 s against 120 s today)
+  - [x] D-88: nothing is removed while the empty-Notion question is open, nor after Keep until Sync now, also after a restart and a failed sync (except the rare gap of D-91)
+  - [x] D-89: a rename or delete during an unconfirmed create makes no second page and brings no task back, also after a restart
+- Result: ✅ reviewed three times: 8 majors fixed; Jest 2827; tested with FakeNotion only, not wired yet; one rare gap accepted by the owner (D-91); OPEN: the real Notion (T-55) · approved under D-34 · 86c352a
 
 ### T-49 · Connect, change and disconnect
 - Owner: backend-coder
@@ -645,6 +645,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] A database with a missing or wrong column is refused, naming the column
   - [ ] Tasks made before connecting are sent once after it
   - [ ] Disconnect removes the key and keeps the tasks
+  - [ ] Connecting another database clears both marks of the empty-Notion question (from T-48)
 - Result: —
 
 ### T-50 · Background sync and wiring for M3
@@ -658,6 +659,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] `versionCode` is raised
   - [ ] `connected` in the widget snapshot follows the real connection (M1 always sends `true`, marked `TODO(T-50)`)
   - [ ] After each sync, also in the background, the new reminder plan reaches Kotlin (from T-58 and T-59). An update that failed with the app closed is repeated in the background run (D-62)
+  - [ ] `beforeRestore` is wired before `noNotion.ts` goes (from T-48)
 - Result: —
 
 ### T-51 · Connect Notion screen
@@ -681,6 +683,7 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] Settings shows the state, the last sync, Sync now and the way to Connect Notion
   - [ ] When Notion returns no tasks, Keep and Remove appear, and nothing goes before a choice
   - [ ] A chat task is marked "Added from chat" while it is in Backlog
+  - [ ] The question stays visible while offline, although `offline` replaces `ask_empty` in SyncState (from T-48)
 - Result: —
 
 ### T-53 · Claude skill: tie rule and final check
