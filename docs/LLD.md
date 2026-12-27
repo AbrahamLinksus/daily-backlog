@@ -260,7 +260,7 @@ interface TaskTx {
   setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void>;
 }
 interface SyncRecord { base: Agreed | null; remoteEditedAt: number | null; missingSince: number | null }
-type SyncMark = 'lease' | 'kept_empty';                    // rows in meta, §3.3
+type SyncMark = 'lease' | 'asked_empty' | 'kept_empty';    // rows in meta, §3.3
 interface SyncTx {
   record(taskId: string): Promise<SyncRecord | null>;      // null: cannot be read (§5.5); all members null: no row
   setRecord(taskId: string, record: SyncRecord): Promise<void>;
@@ -282,11 +282,16 @@ interface Settings {
 ### §3.3 Data / schema owned
 File `backlog.db`, opened only by TypeScript. `PRAGMA journal_mode=WAL`; every connection, including the one opened for an exclusive transaction, sets `busy_timeout=5000`, `synchronous=FULL` and `foreign_keys=ON`. FULL means that a power cut cannot lose a saved tap (D-38). `PRAGMA user_version` drives numbered migrations; all pending ones run in one transaction.
 
-**As built:** migration 1 makes `tasks` (without `local_rev`, `base_json`, `remote_edited_at` and `missing_since`), its two indexes, `applied_actions`, `settings` and `meta`. Migration 2 adds those four columns, `outbox` with its index, `packs`, `pack_pictures`, `pack_sounds` and `included_seen`.
+**As built:** migration 1 makes `tasks` (without `local_rev`, `base_json`, `remote_edited_at` and `missing_since`), its two indexes, `applied_actions`, `settings` and `meta`. Migration 2 adds those four columns, `outbox` with its index, `packs`, `pack_pictures`, `pack_sounds` and `included_seen`. Migration 3 adds the nullable column `outbox.sent_title` (D-89).
+
+**`outbox.sent_title`** is the title a create was sent with. It is set in the transaction that marks the create `sending`, and stays through later edits, a delete and a restart, so that the page can still be found (§5.3 D). It is cleared when the create is confirmed, certainly not saved, or not found, and goes with the row. It is never logged and never in a backup file.
 
 **`base_json`** holds an `Agreed` (`src/domain/sync/mapping.ts`) as JSON: Notion's row as last agreed (`fields`), plus the `day` and `time` the phone had for it then (D-86). It stays on the phone. No migration is needed: the column is text, and nothing wrote to it before T-47.
 
-**Marks of the sync in `meta`:** `sync_lease` is the time the lease ends (§5.4). `sync_kept_empty` is 1 after Keep (§5.3 C). A mark that is not set has no row, so they need no migration either.
+**Marks of the sync in `meta`:** `sync_lease` is the time the lease ends (§5.4). Two belong to the question about an empty Notion (§5.3 C, D-88), and at most one of them is set: `sync_asked_empty` is 1 while the question is open, `sync_kept_empty` is 1 after Keep. A mark that is not set has no row, so they need no migration either.
+
+**`outbox.next_try_at`** is when the change last got no answer. It only puts the change after the others (§5.3 D); nothing waits for it.
+
 ```mermaid
 erDiagram
   tasks ||--o| outbox : "has unsent change"
@@ -327,8 +332,9 @@ erDiagram
     text state "ready, sending, uncertain, failed"
     int sent_at
     int attempts
-    int next_try_at
+    int next_try_at "when it last got no answer, else null"
     text error
+    text sent_title "of a create not yet confirmed"
   }
   applied_actions {
     text id PK
@@ -340,7 +346,7 @@ erDiagram
   }
   meta {
     text key PK
-    int value "store_seq, sync_lease, sync_kept_empty"
+    int value "store_seq, sync_lease, sync_asked_empty, sync_kept_empty"
   }
   packs {
     text id PK
@@ -504,9 +510,9 @@ The drain runs, as part of a publish, at app start, on returning to the app, on 
 
 ## §5 Notion sync
 - **Responsibility:** make the local store and the Notion database agree without losing tasks.
-- **Path(s):** `src/services/sync/` (`syncService`, `pull`, `rows`, `missing`, `emptyRead`, `lease`; later `push`, `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
+- **Path(s):** `src/services/sync/` (`syncService`, `pull`, `rows`, `missing`, `emptyRead`, `push`, `pushJobs`, `pushResults`, `states`, `lease`; later `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
 - **Depends on:** §1, §3, §4 `Publisher` and `ActionDrain`
-- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, both files of `src/domain/sync/`, and the reading half of `src/services/sync/`: `syncNow` and `answerEmpty` (T-47). Sending (T-48) and `connect`, `choose` and `disconnect` (T-49) are not built; until T-48, `syncNow('change')` does nothing. The container creates neither the service nor a Notion client, so the app does not sync yet. `src/app/noNotion.ts` stands in: it sends nothing and gives a restore no tasks. T-50 wires the real parts and deletes it
+- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, both files of `src/domain/sync/`, and in `src/services/sync/` `syncNow` and `answerEmpty`, with reading (T-47) and sending (T-48). `connect`, `choose` and `disconnect` (T-49) are not built. The container creates neither the service nor a Notion client, so the app does not sync yet. `src/app/noNotion.ts` stands in: it sends nothing and gives a restore no tasks. T-50 wires the real parts and deletes it
 
 ### §5.1 Interfaces / signatures
 ```ts
@@ -527,7 +533,7 @@ type SyncState =
   | { kind: 'not_connected' } | { kind: 'ok'; at: number } | { kind: 'offline'; since: number }
   | { kind: 'no_access' } | { kind: 'missing_column'; name: string }
   | { kind: 'busy'; until: number } | { kind: 'ask_empty'; count: number }
-  | { kind: 'read_failed' };                                              // designed, not built; see below
+  | { kind: 'read_failed' };                                              // see below
 class SyncService {
   syncNow(reason: 'open' | 'manual' | 'background' | 'change'): Promise<SyncState>;
   answerEmpty(remove: boolean): Promise<void>;                            // read the state again afterwards (§5.3 C)
@@ -540,12 +546,11 @@ interface LocalSide { fields: RemoteFields | null; changedAt: number | null; ful
 type Decision = 'nothing' | 'settle' | 'take_remote' | 'send_local';
 ```
 
-**`read_failed`: online, but the read failed or was incomplete. Designed, not built.** The words are `syncText.readFailed`.
-- **Set** by a sync that reads (`open`, `manual`, `background`), when the query of the range fails after its retries, is refused without a wrong column, or gives an odd answer (`NotionUnavailableError`, `NotionRequestError`, `NotionDataError`), and when it comes back with `complete: false`. The rows of an incomplete read are still merged.
-- **Not set** for a failure with a state of its own (`offline`, `busy`, `no_access`, `missing_column`), nor for one that is not Notion's (`KeyVaultError`, `StoreBusyError`, a lost lease, a failed drain): those keep the state before. While the empty-Notion question is open, `ask_empty` stays, because the send part goes by it (§5.3 C).
-- **Cleared** by the next sync that reads: `ok` or `ask_empty` after a complete read, or the state of another failure. Sending alone never sets or clears it. `disconnect` gives `not_connected`.
-- It is stored like the other states, so it also needs its line in `SYNC_MEMBERS` (`src/adapters/sqlite/settingsCodec.ts`).
-- **As built until then:** both cases keep the state before and are only logged (`sync.failed`, `sync.incomplete`).
+**`read_failed`: online, but the read failed or was incomplete** (`states.ts`). The words are `syncText.readFailed`; no screen shows them yet.
+- **Set** by a sync that reads (`open`, `manual`, `background`, and `change` when it reads, §5.4), when the query of the range fails after its retries, is refused without a wrong column, or gives an odd answer (`NotionUnavailableError`, `NotionRequestError`, `NotionDataError`), and when it comes back with `complete: false`. The rows of an incomplete read are merged, unless they look empty (§5.3 C: none of the known pages is among them); they then come with the next complete read. The send part still runs after it, as Notion was reached.
+- **Not set** for a failure with a state of its own (`offline`, `busy`, `no_access`, `missing_column`), nor for one that is not Notion's (`KeyVaultError`, `StoreBusyError`, a lost lease, a failed drain): those keep the state before. The state `ask_empty` is not replaced by `read_failed` either.
+- **Cleared** by the next sync that reads: `ok` or `ask_empty` after a complete read, or the state of another failure. Sending never sets it, and replaces it only by the state of a failure of its own. `disconnect` gives `not_connected`.
+- It is stored like the other states (`SYNC_MEMBERS` in `src/adapters/sqlite/settingsCodec.ts`). Both cases are also logged (`sync.failed`, `sync.incomplete`).
 
 ### §5.2 Contracts
 Host `https://api.notion.com`, header `Notion-Version: 2026-12-01`, 15 s timeout.
@@ -595,13 +600,18 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 
 `last_edited_time` is only exact to the minute, so both times are cut to the minute. The phone's time is first corrected by `NotionApi.skewMs()` (Notion's `Date` header minus the phone's clock, from the latest response). The later minute wins for the whole task. **Same minute: the phone wins** (D-13), because its change is a direct tap that exists nowhere else yet. The five columns the app never sends always follow Notion, so approving puns in chat is never undone by a tick on the phone.
 
+**The app's own request also stamps the page**, and that stamp must not beat a change made on the phone meanwhile:
+- **After an answer:** the time of a waiting restore or delete is raised to the middle of the minute Notion stamped (`afterStamp` in `rows.ts`). An ordinary edit needs no such step, as the columns it sent are agreed as Notion answered them (§5.4).
+- **After a failed update**, unless Notion refused it: an edit made meanwhile gets the time of the failure.
+- **After an update cut off by a restart** (its row is still `sending`): an edit made since `sent_at` wins over a stamp up to 4 minutes, one lease, after `sent_at`.
+
 **A restored task (§10.4)** has an unsent change marked `full`. A `full` change is compared on all 12 columns before it is settled, and the five columns above are sent, not taken from Notion. `base` is not used for it, as it can be from before the restore.
 
 **Rows the phone does not know** become new tasks, with two exceptions:
 - **A blank title:** the row is still being typed. It is left out until it has a title; only the number of such rows is logged.
-- **Possibly the app's own create:** Source "App", the title of a task whose create is `sending` or `uncertain`, and created since `sent_at` minus 1 minute. It is left for `findCreated` to link (D), as adding it here would make a second task.
+- **Possibly the app's own create:** Source "App", the `sent_title` of a create that is `sending` or `uncertain`, also when its task was renamed or deleted since, and created since `sent_at` minus 1 minute. It is left for `findCreated` to link (D), as adding it here would make a second task.
 
-**B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, each linked local task that is missing goes through the steps below.
+**B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, each linked local task that is missing goes through the steps below. While the question of C is open, and after Keep until Sync now, none of this runs (D-88).
 
 A task with an unsent change marked `full` (a restore, §10.4) is skipped here: it is not removed for `in_trash`, 404 or another data source. The send part writes it, with `in_trash: false`, or as a new page after a 404 or a move to another data source (D). A `full` change that has since become a `trash` is sent as a trash.
 
@@ -618,40 +628,53 @@ A task with an unsent change marked `full` (a restore, §10.4) is skipped here: 
 | 401, 403 | Key problem | Stop, state `no_access`, delete nothing |
 | 429, 5xx, offline | Unknown | Leave it for the next sync. 429 and offline also end the checks; the answers before them still count |
 
-At most 20 such checks per sync, those with a first 404 before the others. After 60 s of checking no further page is asked about. The rest wait and are not removed. An incomplete read (cursor error, 10,000 limit) skips this step.
+At most 20 such checks per sync, those with a first 404 before the others. Pages whose last check failed come after all others, the longest ago first, so that one that always times out does not use up every sync; that list is in memory only. After 60 s of checking no further page is asked about. The rest wait and are not removed. An incomplete read (cursor error, 10,000 limit) skips this step.
 
-**C. Notion returns no rows at all** while the phone has linked tasks: no task on the phone is changed, the state becomes `ask_empty`, and the app asks "Notion returned no tasks. Remove the 16 on this phone?" with Keep / Remove. A row with a blank title counts as a row.
+**The send part never removes a task from the phone.** It reads the page before each update and trash (§5.4):
 
-- **Not counted:** tasks with an unsent `full` change (D-87), done tasks that have left the 30 days (B, step 1), and tasks whose sync record cannot be read (§5.5). If only such tasks exist, nothing is asked.
-- **Sending while the question is open:** the send part still runs, but only for `full` changes that are not a `trash` (D-87). All other changes wait. `toSend` in `emptyRead.ts` picks them.
-- **Keep** leaves the tasks and sets `sync_kept_empty`. The question then returns only after Sync now. The mark is cleared when Notion has rows again or the question is asked again.
-- **Remove reads Notion again** first, under the lease:
+| Page | Ordinary update | `full` update | Trash |
+|---|---|---|---|
+| 404, or another data source | Stays queued for the read | New page (D) | The change is dropped |
+| In the trash | Stays queued for the read | Sent, with `in_trash: false` | The change is dropped |
+
+A 404 counts here only after the database itself was read (`getSchema`), because one that is no longer shared answers 404 for every page. That gives `no_access`, and nothing is dropped, created or unlinked. In the read part the query just before is that proof.
+
+**C. Notion comes back empty** (`emptyRead.ts`, D-88). "Empty" is a complete read with no row at all while the phone knows at least one page, or with none of the two or more pages it knows, whatever other rows there are. One known page missing among other rows is an ordinary deletion (B). A row with a blank title counts as a row. The state becomes `ask_empty`, no task on the phone is changed, and the app asks "Notion returned no tasks. Remove the 16 on this phone?" with Keep / Remove.
+
+- **Not counted:** tasks with an unsent `full` change (D-87), done tasks that have left the 30 days (B, step 1), and tasks whose sync record cannot be read (§5.5). If only such tasks exist, nothing is asked, and an open question ends.
+- **Open** is the mark `sync_asked_empty` (§3.3), not the state. It stays over failed syncs and restarts, until Keep, Remove, or a complete read in which no known page is missing. While open it counts the tasks still missing. Once a known page is back, the rows are merged again, still without B.
+- **Sending while the question is open:** only `full` changes that are not a `trash` go (D-87). All other changes wait. `toSend` in `emptyRead.ts` picks them.
+- **Before a page is made:** a new page in an emptied Notion would hide that it was emptied. So a `change` with a create or a restore in the queue reads first (§5.4). A `failed` create or restore does not count as queued. If that read fails or is incomplete, no create or restore is sent while the phone has tasks the question would count. Nor is an earlier create of such a task looked for (D), as linking it would make a known page; the create of a deleted task is still looked for. A task restored while its page is read is judged again before anything is sent. A read that always fails so holds new tasks back; the state shows `read_failed`.
+- **OPEN, for the owner to decide before T-50: Notion emptied during a sync,** after its read and before a create or restore is sent. The new or restored page is then a known page at the next complete read, so Notion does not look empty, and B removes the other tasks from the phone without asking. The time for it is the rest of that sync: up to 60 s of page checks (B), then the sends before it.
+- **Keep** leaves the tasks, sets `sync_kept_empty` and clears `sync_asked_empty`. Waiting changes go with the next sync. Rows are merged, and B does not run until a complete read by Sync now. If any known task is still missing then, the question comes again with that count; only when none is missing does Keep end. So after Keep, Sync now removes no task by itself. A task deleted in Notion meanwhile is counted with the others.
+- **An edit or a tick of a kept task** is not sent while its page is in the trash; it stays queued. A kept task that is ticked done therefore stays in the range and keeps bringing the question at Sync now, until Remove or a delete on the phone.
+- **Remove reads Notion again** first, under the lease, and judges by the pages the question counted:
 
 | Second read | What happens |
 |---|---|
-| Complete, still empty | Removes, in one transaction, only the tasks the question counted that are unchanged since (same task, same unsent change), with their unsent changes |
-| Rows are back | Removes nothing, merges the rows without the checks of B, and the question ends |
+| Complete, every counted page still missing | Removes, in one transaction, only the tasks the question counted that are unchanged since (same task, same unsent change), with their unsent changes. Merges the rows unless they look empty against the tasks still on the phone (then the next read asks), and the question ends |
+| Some counted page is back | Removes nothing, merges the rows under the same condition, without the checks of B, and the question ends |
 | Fails or is incomplete | Removes nothing, the question stays |
 
-- What the question counted is held in memory. Later `open` and `background` reads keep the first list; Sync now makes a new one. After a restart, a Remove before any new read removes nothing and asks again with a new count.
-- `answerEmpty` does nothing if the state is no longer `ask_empty` or another sync holds the lease, so the screen reads the state again afterwards.
-
-**Open, the owner decides:** whether nothing may be removed until the question is answered, and after Keep until Sync now; as built, B runs again as soon as Notion returns any row, such as a restored task just sent.
+- What the question counted is held in memory. Later reads keep the first list without the tasks found again (or take the new one if none is left), also when another state such as `offline` came in between; Sync now makes a new one. After a restart, a Remove before any new read removes nothing: if any known page is still missing, it asks again with a new count.
+- `answerEmpty` does nothing if the question is not open or another sync holds the lease, so the screen reads the state again afterwards. It works also when another state has replaced `ask_empty`.
 
 **D. Failures**
 | Answer | What happens |
 |---|---|
 | 429, 529 | Wait exactly `Retry-After` seconds (30 if absent), at most three times and 60 s in all for one request. Beyond that, or after `cancelWaits()`: stop, state `busy`, no request before then, and show the time |
 | 409, 500, 502, 503, 504, timeout on reads and updates | Retry after 1, 2 and 4 s plus up to 30% random, then leave it queued |
-| Timeout, 5xx or crash during **create** | Outbox becomes `uncertain`. Never resent blindly: `findCreated` looks for the title with Source "App", created since `sent_at` minus 1 minute, and not linked to another task. Found: link it. Not found: create again |
-| 400 | Read the schema. A missing or wrongly typed column: state `missing_column`, pause. Otherwise mark that row `failed`, continue, show "1 change couldn't be sent" |
+| Timeout, 5xx, offline or an answer that cannot be read, also for a missing column, during **create** | Outbox becomes `uncertain`; after a crash it is still `sending`. Never resent blindly: `findCreated` looks for `sent_title` with Source "App", created since `sent_at` minus 1 minute, and not linked to another task. Found: link it, and send what changed since, or trash it if the task was deleted. Not found: create again, but only once `sent_at` is a minute ago, as a search may lag. **VERIFY (T-55):** that lag |
+| 400 | Read the schema. A missing or wrongly typed column: state `missing_column`, pause. Otherwise mark that row `failed`, or `ready` if it was edited meanwhile, and continue. Nothing shows "1 change couldn't be sent" yet |
 | 401, 403, or 404 on the data source | `no_access`: "Notion won't let the app in. Check the key in Settings." |
+
+Busy, offline, `no_access` and `missing_column` stop the send part. Any other failure leaves that one change queued and goes on with the next, but after two changes in a row without an answer (timeout, 5xx) the rest wait for the next sync. A change that gets no answer is sent after the others from then on, the longest unanswered first (`outbox.next_try_at`), until it gets one. A change held back without a request counts neither as answered nor as unanswered. While the state is `missing_column`, the columns are read before anything is sent, because a create could be saved and its answer not be read.
 
 A create always sends Source "App", so `findCreated` can find it. A `full` task with another source gets it in an update right after, and its row is cleared only then. `toFullFields` gives the task's own source, so the sender puts "App" over it for a create.
 
 **A `full` change whose page is gone or moved.** If the read before the update (§5.4) answers 404 or another data source, the task gets a new page in Backlog (D-87). The moved page is left as it is.
 
-So that a create that times out does not make a second page, one transaction before the request turns the outbox row into a `create` without the old page id, in state `sending` with a new `sent_at`. The task's `notion_page_id` is cleared with it, because an edit made meanwhile takes the page id from there first (`mergeEdit` in `src/adapters/sqlite/outboxMerge.ts`) and would turn the row back into an update of the old page. After a timeout the row is `uncertain` like any other create, and `findCreated` looks before anything is sent again.
+So that a create that times out does not make a second page, one transaction before the request turns the outbox row into a `create` without the old page id, in state `sending` with a new `sent_at`. The task's `notion_page_id` is cleared with it, because an edit made meanwhile takes the page id from there first (`mergeEdit` in `src/adapters/sqlite/outboxMerge.ts`) and would turn the row back into an update of the old page. After a timeout the row is `uncertain` like any other create, and `findCreated` looks before anything is sent again. A create that is `sending` or `uncertain` also keeps no page id through a restore that brings an old one back, also when the task was deleted in between: `enqueue` clears the task's `notion_page_id` again.
 
 One request at a time, at least 350 ms apart. A failed row is tried again after its task is edited or on Sync now.
 
@@ -667,17 +690,19 @@ sequenceDiagram
   S->>N: query all pages of the range
   S->>D: one transaction: reconcile every row
   S->>N: check missing rows (B)
-  loop outbox by seq
-    S->>D: state = sending, remember rev
+  loop outbox by seq, unanswered ones last
+    S->>N: update or trash: read the page
+    S->>D: rule A, state = sending, remember rev
     S->>N: create, update or trash
     S->>D: new base; clear the row only if rev is unchanged
   end
   S->>D: state ok, release the lease
   S->>S: publish (§4)
 ```
-- `change` runs only the send part, 1 s after the last tap. Before each update it reads that page and applies rule A. A full read follows if the last one is over 60 s old.
-- **Lease:** a row in `meta` with an expiry of 2 minutes stops two syncs overlapping (`lease.ts`). Every write checks it and renews it in the same transaction; a sync that lost it writes nothing more. It is not renewed during a request, so the sender must renew it before each send (T-48). A second request made during a sync runs once after it. If another instance holds the lease, nothing is read and the state stays; the publish still runs.
-- An update sends only columns that differ from base. A `full` one sends all 12.
+- `change`, to be asked for 1 s after the last tap (T-50), sends first. A full read follows unless the state is `ok` and at most 60 s old. With a create or a restore in the queue that is not `failed`, it reads first and then sends, like the other reasons (§5.3 C).
+- **In every sync** the page is read before each update and trash. Before an update, rule A is applied to it, so a newer edit in Notion wins also here.
+- **Lease:** a row in `meta` with an expiry of 4 minutes stops two syncs overlapping (`lease.ts`). Every write checks it and renews it in the same transaction; a sync that lost it writes nothing more. It is not renewed during a request, so the sender writes just before each one it sends. The longest single request, with its retries and waits, takes about 176 s. A second request made during a sync runs once after it. If another instance holds the lease, nothing is read and the state stays; the publish still runs.
+- An update sends only columns that differ from base; if none does, the change is cleared without a request. The agreed row then takes only the sent columns from the answer and keeps the others, so an edit made in Notion just before is still seen by the next read. A `full` one sends all 12.
 - After a restore, `base_json`, `missing_since` and an outbox state of `sending` or `uncertain` can still be from before it. The sync must not rely on them for a `full` change, and sets all of them afresh once it is sent. One exception: a `create` that is `sending` or `uncertain` always goes through `findCreated` first (§5.3 D), also a `full` one.
 - **Background, as built (`src/app/background.ts`):** `expo-background-task`, task `BacklogBackground`, `minimumInterval: 15`. It publishes, which drains first, then runs the backup (§10.2). With the sync (T-50): drain, sync, publish, backup. A run is given up after 5 minutes.
 - The library runs it only while the phone has a network connection, and not while the app is on screen. Neither can be changed.
@@ -687,8 +712,12 @@ sequenceDiagram
 - Before connecting, tasks work locally and wait in the outbox as `create`; they are sent after `choose`.
 - `choose` checks all 12 columns and types before saving anything. A different database than before is allowed only with an empty outbox, asks first, and replaces the local copy.
 - `disconnect` deletes the key and keeps the tasks. The question before it says that tasks stay on the phone and in Notion, and how many unsent changes will not reach Notion (D-77).
-- The words are in `src/domain/textSync.ts` (D-77). `syncText.readFailed` belongs to the state `read_failed` (§5.1), which is not built yet.
-- **A sync record that cannot be read** (`base_json`, `remote_edited_at` or `missing_since`): `SyncTx.record` gives null. The sync does not write over, remove or count that task, and logs `sync.record_unreadable` with its id. Its unsent change stays queued, and the sender must skip it (T-48). The other tasks sync as usual.
+- The words are in `src/domain/textSync.ts` (D-77). `syncText.readFailed` belongs to the state `read_failed` (§5.1).
+- **A sync record that cannot be read** (`base_json`, `remote_edited_at` or `missing_since`): `SyncTx.record` gives null, and the sync logs `sync.record_unreadable` with the task's id. It never removes or counts that task. The other tasks sync as usual.
+  - **Written anew** when its page is among the rows and nothing of the phone's can be lost: nothing is unsent (Notion's row is taken), or the unsent change says the same as the row (settled).
+  - **Otherwise left as it is.** An unsent change stays queued and the sender skips it, except a restore, which needs no record and is sent.
+  - **Known limit:** when Notion's row is taken this way, the remembered day and time (D-86) are gone. If the phone's time zone has changed since, a timed task moves to the present zone's clock time, possibly to another day, and its snooze ends. It is still the same moment.
+  - **A version that adds a column to `COLUMNS`** makes every stored record unreadable at once. It must convert the old records first.
 - The key goes only into the `Authorization` header. Error objects carry status, Notion's error code and path, never headers or bodies.
 
 ## §6 Reminders
@@ -982,7 +1011,7 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 - **Leaving a sheet (T-88):** Close, back and a tap beside the sheet are the action `leave`. A sheet tells the reducer that it holds unsaved input (`useUnsaved`) or that a save is running (`useSaving`). With unsaved input, `leave` sets `asking` and the discard question (§9.5) stands in the sheet's place; `leave` again means Keep writing. While a save runs, `leave` does nothing, for 10 s at most. `close` is for after a save and never asks.
 - `sheets/Question.tsx` draws every question with two answers: the safe one first, outlined; the one that loses something in the `danger` colour. Delete and Discard both use it (D-69).
 - Links from §0.5 arrive through React Native `Linking` and become `go` or `open`.
-- Toasts: one at a time, 2.6 s or longer if the phone asks for more reading time, announced to screen readers. On a page they stand above the tab bar. Over a sheet they stand at the top, clear of its bottom button, and let taps through to what is under them, such as Close.
+- Toasts: one at a time, 2.6 s or longer if the phone asks for more reading time, announced to screen readers. On a page they stand above the tab bar. Over a sheet they stand at the top, clear of its bottom button, and let taps through to the sheet's own controls under them, such as Close. Where only the backdrop is under the message, `sheets/ToastGuard.tsx` takes the tap, so it does not close the sheet (T-80).
 
 ### §9.2 Contracts: screens
 | Screen or sheet | File | Source of look | Milestone |
@@ -1072,7 +1101,7 @@ Rotation or resizing measures again and keeps `y`.
 - `components/Notice` is the red failure line; a screen reader says it when it appears.
 - Ticks are `role="checkbox"` with checked state, at least 48 dp area. Vibration 12 ms.
 - At 200% text size rows grow; nothing has a fixed text height except the small header, whose texts are one line and capped at 1.3×. The full line stays readable in the scrolled content.
-- Below 350 dp: three day columns and stacked button pairs.
+- Below 350 dp: three day columns and stacked button pairs. The pun buttons in `TaskRow` are the exception: they stay two to a line there and stack only from `LARGE_TEXT` (1.5 times text size) on.
 
 ## §10 Backup
 - **Responsibility:** write a daily file, and restore one without surprises.

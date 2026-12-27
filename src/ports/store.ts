@@ -27,8 +27,11 @@ export interface OutboxEntry {
   state: OutboxState;
   sentAt: number | null;
   attempts: number;
+  /** When it last got no answer, only to send it after the others. Not a time to wait for. */
   nextTryAt: number | null;
   error: string | null;
+  /** The title of a create that may have arrived (D-89). Never logged, never in a backup. */
+  sentTitle: string | null;
 }
 
 export interface OutboxTx {
@@ -53,8 +56,12 @@ export interface SyncRecord {
   missingSince: number | null;
 }
 
-/** The sync's own numbers in `meta`. */
-export type SyncMark = 'lease' | 'kept_empty';
+/**
+ * The sync's own numbers in `meta`.
+ * `asked_empty`: the question about an empty Notion is open. `kept_empty`: it was answered with
+ * Keep (D-88). At most one of the two is set.
+ */
+export type SyncMark = 'lease' | 'asked_empty' | 'kept_empty';
 
 export interface SyncTx {
   /**

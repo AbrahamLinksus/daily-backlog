@@ -1,4 +1,4 @@
-/** The waits Notion asks for (LLD §5.3 D), kept well inside the sync lease of 2 minutes. */
+/** The waits Notion asks for (LLD §5.3 D), kept well inside the sync lease of 4 minutes. */
 import { NotionBusyError } from '../../domain/errors';
 import type { ClockPort } from '../../ports/clock';
 

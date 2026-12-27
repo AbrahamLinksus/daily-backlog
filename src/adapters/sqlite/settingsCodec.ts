@@ -36,6 +36,7 @@ const SYNC_MEMBERS: Record<SyncState['kind'], [string, 'number' | 'string'] | nu
   missing_column: ['name', 'string'],
   busy: ['until', 'number'],
   ask_empty: ['count', 'number'],
+  read_failed: null,
 };
 
 function isSync(value: unknown): boolean {

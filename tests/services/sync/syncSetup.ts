@@ -1,7 +1,10 @@
 /** `SyncService` on the real store, with `FakeNotion`. */
+import { jest } from '@jest/globals';
+
 import { clockOf, dayOf } from '../../../src/domain/dates';
 import type { RemoteFields } from '../../../src/domain/sync/mapping';
 import type { OutboxOp, StoredTask } from '../../../src/ports/store';
+import { Push } from '../../../src/services/sync/push';
 import { SyncService, type SyncDeps } from '../../../src/services/sync/syncService';
 import { FAKE_SOURCE, FakeNotion } from '../../fakes/FakeNotion';
 import { servicesFixture } from '../setup';
@@ -60,9 +63,11 @@ function notionSide(notion: FakeNotion) {
   };
 }
 
-export function syncFixture() {
+/** `sends: false` leaves the sending half out, so that a test of the reading sees what it decided. */
+export function syncFixture({ sends = true } = {}) {
   const services = servicesFixture();
   return async () => {
+    if (!sends) jest.spyOn(Push.prototype, 'run').mockResolvedValue(undefined);
     const s = await services();
     const notion = new FakeNotion();
     s.clock.value = { ms: notion.nowMs, day: dayOf(2026, 12, 24), time: clockOf(13, 0) };

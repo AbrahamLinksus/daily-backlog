@@ -27,6 +27,7 @@ export function toEntry(row: Row): OutboxEntry {
     attempts: int(row, 'attempts'),
     nextTryAt: optional(row, 'next_try_at', int),
     error: optional(row, 'error', text),
+    sentTitle: optional(row, 'sent_title', text),
   };
 }
 
@@ -42,6 +43,7 @@ const toColumns = (e: QueuedEntry): Record<string, SqlValue> => ({
   attempts: e.attempts,
   next_try_at: e.nextTryAt,
   error: e.error,
+  sent_title: e.sentTitle,
 });
 
 /** Adds the task's row, or writes over it in place so that it keeps its `seq`. */

@@ -58,7 +58,7 @@ test('a renamed column is named, never read as empty', async () => {
   notion.renameColumn('Notes', 'Details');
 
   await expect(read(notion)).rejects.toMatchObject({ column: 'Notes' });
-  await expect(notion.updatePage(pageId, {})).rejects.toMatchObject({ status: 400 });
+  await expect(notion.updatePage(pageId, { notes: '' })).rejects.toMatchObject({ status: 400 });
   await expect(notion.createPage(FAKE_SOURCE, {})).rejects.toMatchObject({ column: 'Notes' });
   expect(await notion.getPage(pageId)).toMatchObject({ row: null });
   expect(await notion.getSchema(FAKE_SOURCE)).toHaveProperty('Details');

@@ -24,6 +24,7 @@ const fresh = (taskId: string) => ({
   attempts: 0,
   nextTryAt: null,
   error: null,
+  sentTitle: null,
 });
 
 /** A create that is being sent, or may have arrived, is not one of these. */
@@ -33,9 +34,17 @@ const neverSent = (old: OutboxEntry): boolean =>
 /** A failed change is tried again after an edit; any other keeps how far its sending got. */
 function carried(old: OutboxEntry) {
   if (old.state === 'failed') return fresh(old.taskId);
-  const { taskId, state, sentAt, attempts, nextTryAt, error } = old;
-  return { taskId, state, sentAt, attempts, nextTryAt, error };
+  const { taskId, state, sentAt, attempts, nextTryAt, error, sentTitle } = old;
+  return { taskId, state, sentAt, attempts, nextTryAt, error, sentTitle };
 }
+
+/**
+ * A create that may have arrived stays without a page until it is looked for (LLD §5.4), also when
+ * it was deleted meanwhile and a restore brings the old page id back: otherwise a second new page
+ * is made.
+ */
+const unconfirmedCreate = (old: OutboxEntry | null): boolean =>
+  old !== null && old.pageId === null && (old.state === 'sending' || old.state === 'uncertain');
 
 /** Notion has no page to trash, and none can be on its way. */
 const nothingToTrash = (old: OutboxEntry | null, pageId: string | null): boolean =>
@@ -52,7 +61,7 @@ export function mergeEdit(
   task: EditedTask,
   edit: Edit,
 ): QueuedEntry | null {
-  const pageId = task.pageId ?? old?.pageId ?? null;
+  const pageId = unconfirmedCreate(old) ? null : (task.pageId ?? old?.pageId ?? null);
   if (edit.op === 'trash' && nothingToTrash(old, pageId)) return null;
   const before = old ? { ...carried(old), rev: old.rev, full: old.full } : null;
   const { rev, full, ...progress } = before ?? { ...fresh(edit.taskId), rev: 0, full: false };

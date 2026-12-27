@@ -1,6 +1,6 @@
-/** Notion returned no rows at all (LLD §5.3 C, D-87). */
+/** Notion returned none of the tasks the phone knows (LLD §5.3 C, D-87, D-88). */
 import type { Day } from '../../domain/dates';
-import type { SyncState } from '../../domain/settings';
+import type { RemoteTask } from '../../domain/sync/mapping';
 import type { OutboxEntry, StoredTask, TaskTx } from '../../ports/store';
 import { leftRange } from './missing';
 import { isRestore } from './rows';
@@ -24,15 +24,36 @@ export async function emptyReadTasks(tx: TaskTx, since: Day): Promise<StoredTask
   return picked;
 }
 
+/** The known tasks whose page is not among the rows. */
+export function missingFrom(known: StoredTask[], rows: RemoteTask[]): StoredTask[] {
+  const seen = new Set(rows.map((row) => row.pageId));
+  return known.filter((task) => !seen.has(task.notionPageId ?? ''));
+}
+
+/**
+ * No row at all, or none of two or more known pages, whatever new pages there are. One known task
+ * missing among other rows is an ordinary deletion (SPEC F-8).
+ */
+export function looksEmpty(known: StoredTask[], rows: RemoteTask[]): boolean {
+  const none = known.length > 0 && missingFrom(known, rows).length === known.length;
+  return none && (rows.length === 0 || known.length > 1);
+}
+
 const asItIs = async (tx: TaskTx, task: StoredTask): Promise<string> =>
   JSON.stringify([task, (await tx.outbox.get(task.id))?.rev ?? null]);
 
-export async function countTasks(tx: TaskTx, since: Day): Promise<Counted> {
+export async function countTasks(tx: TaskTx, tasks: StoredTask[]): Promise<Counted> {
   const counted = new Map<string, string>();
-  for (const task of await emptyReadTasks(tx, since)) {
+  for (const task of tasks) {
     counted.set(task.id, await asItIs(tx, task));
   }
   return counted;
+}
+
+/** The first count, without what is back since; if nothing of it is left, the count of now. */
+export function stillMissing(first: Counted, now: Counted): Counted {
+  const left = new Map([...first].filter(([id]) => now.has(id)));
+  return left.size > 0 ? left : now;
 }
 
 /** Only what the question counted and nothing has touched since: not edited, ticked or sent. */
@@ -44,11 +65,44 @@ export async function removeCounted(tx: TaskTx, counted: Counted, since: Day): P
   }
 }
 
+/** `ask`: the question is open. `kept`: Keep holds. `go`: the missing tasks may be looked at. */
+export type Judged =
+  { kind: 'ask'; counted: Counted; merge: boolean } | { kind: 'kept' | 'go'; merge: true };
+
+async function setMarks(tx: TaskTx, asked: number | null): Promise<void> {
+  await tx.sync.setMark('asked_empty', asked);
+  await tx.sync.setMark('kept_empty', null);
+}
+
+/**
+ * What a complete read means for the question. Once asked it stays until it is answered, and Keep
+ * holds until Sync now (D-88); a failed sync or a restart changes neither. While either holds, any
+ * task still missing brings the question (again): after Keep, Sync now removes nothing by itself.
+ */
+export async function judgeRead(
+  tx: TaskTx,
+  rows: RemoteTask[],
+  { since, manual }: { since: Day; manual: boolean },
+): Promise<Judged> {
+  const asked = await tx.sync.mark('asked_empty');
+  const kept = await tx.sync.mark('kept_empty');
+  if (kept !== null && !manual) return { kind: 'kept', merge: true };
+  const known = await emptyReadTasks(tx, since);
+  const gone = missingFrom(known, rows);
+  const empty = looksEmpty(known, rows);
+  const held = asked !== null || kept !== null;
+  if (gone.length === 0 || (!held && !empty)) {
+    await setMarks(tx, null);
+    return { kind: 'go', merge: true };
+  }
+  await setMarks(tx, 1);
+  // Rows without any known page are not taken in: the question is about what is here now.
+  return { kind: 'ask', counted: await countTasks(tx, gone), merge: !empty };
+}
+
 /**
  * What the sender may send. While the question is open the phone's changes wait, except restored
  * tasks, which the question leaves out and which are sent (D-87).
  */
-export const toSend = (entries: OutboxEntry[], state: SyncState): OutboxEntry[] =>
-  state.kind === 'ask_empty'
-    ? entries.filter((entry) => isRestore(entry) && entry.op !== 'trash')
-    : entries;
+export const toSend = (entries: OutboxEntry[], asked: boolean): OutboxEntry[] =>
+  asked ? entries.filter((entry) => isRestore(entry) && entry.op !== 'trash') : entries;

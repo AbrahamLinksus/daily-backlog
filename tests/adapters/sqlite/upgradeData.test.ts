@@ -54,8 +54,8 @@ const breakingAfter = (driver: SqlDriver, allowed: number): SqlDriver => ({
     }),
 });
 
-/** Every statement of migration 2, then the version number. */
-const STEPS = [...(MIGRATIONS[1] ?? []), 'PRAGMA user_version = 2'];
+/** Every statement after version 1, then the version number. */
+const STEPS = [...MIGRATIONS.slice(1).flat(), `PRAGMA user_version = ${MIGRATIONS.length}`];
 
 const KILLED = `
   const { DatabaseSync } = require('node:sqlite');
@@ -136,7 +136,7 @@ describe.each(DRIVERS)('upgrade interrupted on %s', (_name, open) => {
 
     expect(await snapshot(driver)).toEqual(before);
     await migrate(driver);
-    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
   });
 
   it.each([1, Math.ceil(STEPS.length / 2), STEPS.length])(
@@ -151,7 +151,7 @@ describe.each(DRIVERS)('upgrade interrupted on %s', (_name, open) => {
       expect(child.stdout).toBe('ran');
       expect(await snapshot(await box().driver())).toEqual(before);
       await box().store();
-      expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+      expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
     },
   );
 });
@@ -165,7 +165,7 @@ describe.each(DRIVERS)('opening on %s', (_name, open) => {
     const [first, second] = await Promise.all([box().store(), box().store()]);
 
     expect([(await first.all()).length, await second.storeSeq()]).toEqual([2, 41]);
-    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
   });
 
   it('a database newer than the app keeps its version, extra data and rows', async () => {
@@ -173,7 +173,7 @@ describe.each(DRIVERS)('opening on %s', (_name, open) => {
     const driver = await box().driver();
     await driver.write((tx) => tx.run('ALTER TABLE tasks ADD COLUMN later TEXT'));
     await driver.write((tx) => tx.run("UPDATE tasks SET later = 'kept'"));
-    await driver.write((tx) => tx.run('PRAGMA user_version = 3'));
+    await driver.write((tx) => tx.run('PRAGMA user_version = 4'));
 
     const store = await box().store();
     await store.mutate((tx) => tx.put(task({ title: 'Edited by the older app' })));
@@ -181,6 +181,6 @@ describe.each(DRIVERS)('opening on %s', (_name, open) => {
     expect(await driver.read('SELECT title, later FROM tasks')).toEqual([
       { title: 'Edited by the older app', later: 'kept' },
     ]);
-    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
+    expect(await driver.read('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
   });
 });

@@ -33,6 +33,9 @@ export class SqliteOutboxTx implements OutboxTx {
     const next = mergeEdit(await this.get(edit.taskId), task, edit);
     if (!next) return this.remove(edit.taskId);
     await this.tx.run('UPDATE tasks SET local_rev = ? WHERE id = ?', [next.rev, edit.taskId]);
+    if (next.op === 'create' && task.pageId !== null) {
+      await this.tx.run('UPDATE tasks SET notion_page_id = NULL WHERE id = ?', [edit.taskId]);
+    }
     const { sql, args } = upsertEntry(next);
     await this.tx.run(sql, args);
   }

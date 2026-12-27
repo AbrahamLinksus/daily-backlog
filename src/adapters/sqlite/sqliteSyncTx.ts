@@ -7,6 +7,7 @@ import { toSyncRecord, toSyncColumns } from './syncRow';
 
 const KEYS: Readonly<Record<SyncMark, string>> = {
   lease: 'sync_lease',
+  asked_empty: 'sync_asked_empty',
   kept_empty: 'sync_kept_empty',
 };
 

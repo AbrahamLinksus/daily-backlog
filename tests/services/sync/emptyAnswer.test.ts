@@ -12,7 +12,7 @@ import { action } from '../../fakes/fakeNative';
 import { FAKE_SOURCE } from '../../fakes/FakeNotion';
 import { MINUTE, syncFixture, type Synced } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 /** Two tasks whose pages are in the trash, and the question on the screen. */
 async function asked() {
@@ -48,10 +48,10 @@ it('toSend while the question is open gives only the restored tasks (D-87)', asy
   await s.edit(two.id, { notes: 'unsent' });
   const queued = await s.queued();
 
-  expect(toSend(queued, await s.state()).map((e) => e.taskId)).toEqual([one.id]);
-  expect(toSend(queued, { kind: 'ok', at: 1 })).toEqual(queued);
+  expect(toSend(queued, true).map((e) => e.taskId)).toEqual([one.id]);
+  expect(toSend(queued, false)).toEqual(queued);
   await s.edit(one.id, {}, { op: 'trash' });
-  expect(toSend(await s.queued(), await s.state())).toEqual([]);
+  expect(toSend(await s.queued(), true)).toEqual([]);
 });
 
 it('answerEmpty remove after a restored task was sent removes nothing', async () => {
@@ -73,7 +73,8 @@ it('answerEmpty remove keeps a new task sent meanwhile and its unsent edit', asy
 
   await s.sync.answerEmpty(true);
 
-  expect(await s.titles()).toEqual(['New', 'One', 'Two']);
+  // A page of the app's own does not count: Notion still has none of the two asked about.
+  expect(await s.titles()).toEqual(['New']);
   expect(await s.queued()).toHaveLength(1);
 });
 

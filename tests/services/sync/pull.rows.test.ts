@@ -3,7 +3,7 @@ import { expect, it } from '@jest/globals';
 
 import { MINUTE, syncFixture } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 // A row the phone does not have.
 it('syncNow a new row adds the task and reports ok', async () => {

@@ -5,7 +5,7 @@ import { KeyVaultError, NotionOfflineError, StoreBusyError } from '../../../src/
 import { action } from '../../fakes/fakeNative';
 import { MINUTE, syncFixture } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 // A restored task (a full change).
 it.each([
@@ -81,8 +81,11 @@ it('syncNow without a database does not ask Notion', async () => {
   expect(s.notion.calls).toEqual([]);
 });
 
-it('syncNow for a change leaves the reading to a full sync', async () => {
+it('syncNow for a change within a minute of a read does not read', async () => {
   const s = await setup();
+  await s.sync.syncNow('open');
+  s.notion.calls.length = 0;
+  s.later(MINUTE);
 
   await s.sync.syncNow('change');
 
@@ -142,15 +145,14 @@ it('syncNow when Notion is busy says until when', async () => {
 });
 
 it.each(['server_error', 'bad_answer', 'bad_request', 'timeout'] as const)(
-  'syncNow with %s keeps the last state and logs it',
+  'syncNow with %s says that reading failed and logs it',
   async (failure) => {
     const s = await setup();
     await s.pulled({ title: 'Call Sam' });
-    const before = await s.state();
     s.later(MINUTE);
     s.notion.fail(failure);
 
-    expect(await s.sync.syncNow('open')).toEqual(before);
+    expect(await s.sync.syncNow('open')).toEqual({ kind: 'read_failed' });
     expect(s.logger.lines.map((line) => line.event)).toContain('sync.failed');
   },
 );

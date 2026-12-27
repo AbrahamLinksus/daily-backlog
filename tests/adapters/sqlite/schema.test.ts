@@ -22,7 +22,7 @@ const COLUMNS: Record<string, string> = {
   outbox:
     'seq:INTEGER*1 task_id:TEXT! page_id:TEXT op:TEXT! rev:INTEGER! full:INTEGER! ' +
     'changed_at:INTEGER! state:TEXT! sent_at:INTEGER attempts:INTEGER! next_try_at:INTEGER ' +
-    'error:TEXT',
+    'error:TEXT sent_title:TEXT',
   applied_actions: 'id:TEXT*1 at:INTEGER!',
   settings: 'key:TEXT*1 value_json:TEXT!',
   meta: 'key:TEXT*1 value:INTEGER!',

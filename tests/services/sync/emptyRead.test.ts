@@ -4,7 +4,7 @@ import { expect, it } from '@jest/globals';
 import { dayOf } from '../../../src/domain/dates';
 import { MINUTE, syncFixture } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 async function emptied(...titles: string[]) {
   const s = await setup();
@@ -85,7 +85,7 @@ it('syncNow asks again once Notion had rows in between', async () => {
   await s.sync.syncNow('open');
   await s.sync.answerEmpty(false);
   s.notion.rows.forEach((row) => (row.inTrash = false));
-  await s.sync.syncNow('open');
+  await s.sync.syncNow('manual');
   s.notion.rows.forEach((row) => (row.inTrash = true));
 
   expect(await s.sync.syncNow('open')).toEqual({ kind: 'ask_empty', count: 1 });

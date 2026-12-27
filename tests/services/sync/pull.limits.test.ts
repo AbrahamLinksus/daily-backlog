@@ -3,7 +3,7 @@ import { expect, it } from '@jest/globals';
 
 import { MINUTE, syncFixture, type Synced } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 it('syncNow corrects the phone clock by Notion skew before it compares', async () => {
   const s = await setup();
@@ -108,16 +108,15 @@ it('syncNow gives a page that answers again its place back', async () => {
   expect(asked).toEqual(['Back', 'Back', 'Back', 'Later']);
 });
 
-it('syncNow after an incomplete read keeps the last state and logs it', async () => {
+it('syncNow after an incomplete read says that reading failed and logs it', async () => {
   const s = await setup();
   await s.pulled({ title: 'Call Sam' });
-  const before = await s.state();
   s.later(MINUTE);
   s.notion.incomplete = true;
 
-  expect(await s.sync.syncNow('manual')).toEqual(before);
+  expect(await s.sync.syncNow('manual')).toEqual({ kind: 'read_failed' });
 
-  expect(await s.state()).toEqual(before);
+  expect(await s.state()).toEqual({ kind: 'read_failed' });
   expect(s.logger.lines).toContainEqual(
     expect.objectContaining({ event: 'sync.incomplete', data: { count: 1 } }),
   );

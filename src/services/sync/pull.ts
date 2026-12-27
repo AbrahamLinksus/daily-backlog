@@ -7,7 +7,15 @@ import type { Logger } from '../../ports/logger';
 import type { IdPort } from '../../ports/native';
 import type { NotionApi } from '../../ports/notion';
 import type { TaskTx } from '../../ports/store';
-import { countTasks, removeCounted, type Counted } from './emptyRead';
+import {
+  countTasks,
+  emptyReadTasks,
+  judgeRead,
+  looksEmpty,
+  missingFrom,
+  removeCounted,
+  type Counted,
+} from './emptyRead';
 import type { SyncLease } from './lease';
 import { applyAnswer, askPages, missingTasks, type Checked, type ReadRange } from './missing';
 import { applyRows } from './rows';
@@ -30,7 +38,7 @@ interface Read {
 
 export interface PullRequest {
   dataSourceId: string;
-  /** Sync now: the question about an empty Notion is asked again after Keep. */
+  /** Sync now: Keep ends, and an open question counts anew. */
   manual: boolean;
   lease: SyncLease;
 }
@@ -51,8 +59,9 @@ export class Pull {
   }
 
   /**
-   * Remove was answered. Notion is read again: only if it still has no rows does anything go, and
-   * only of what the question counted. Null: that is not known any more, so it is asked again.
+   * Remove was answered. Notion is read again: only if it still lacks every counted page does
+   * anything go, and only of what the question counted. Null: that is not known any more, so what
+   * is missing now is asked about.
    */
   async confirmEmpty(
     { dataSourceId, lease }: Omit<PullRequest, 'manual'>,
@@ -62,14 +71,15 @@ export class Pull {
     const read = await this.query(dataSourceId, since);
     if (!read.complete) return { kind: 'incomplete' };
     return lease.write(async (tx): Promise<Pulled> => {
-      if (read.rows.length > 0) {
-        await this.rows(tx, read, since, false);
-      } else if (counted) {
-        await removeCounted(tx, counted, since);
-      } else {
-        const now = await countTasks(tx, since);
-        if (now.size > 0) return { kind: 'ask_empty', counted: now };
+      const all = await emptyReadTasks(tx, since);
+      const asked = counted ? all.filter((task) => counted.has(task.id)) : all;
+      const gone = missingFrom(asked, read.rows);
+      if (!counted && gone.length > 0) {
+        return { kind: 'ask_empty', counted: await countTasks(tx, gone) };
       }
+      if (counted && gone.length === asked.length) await removeCounted(tx, counted, since);
+      await tx.sync.setMark('asked_empty', null);
+      await this.mergeUnlessEmpty(tx, read.rows, since);
       return { kind: 'read' };
     });
   }
@@ -82,20 +92,23 @@ export class Pull {
 
   /** Null when the missing tasks are to be looked at: only after a complete read. */
   private async rows(tx: TaskTx, read: Read, since: Day, manual: boolean): Promise<Pulled | null> {
-    if (read.rows.length > 0) await tx.sync.setMark('kept_empty', null);
-    else if (read.complete) {
-      const counted = await countTasks(tx, since);
-      if (counted.size > 0) return this.emptied(tx, counted, manual);
+    if (!read.complete) {
+      await this.mergeUnlessEmpty(tx, read.rows, since);
+      return { kind: 'incomplete' };
     }
-    await applyRows(tx, read.rows, this.context());
-    return read.complete ? null : { kind: 'incomplete' };
+    const judged = await judgeRead(tx, read.rows, { since, manual });
+    if (judged.merge) await applyRows(tx, read.rows, this.context());
+    if (judged.kind === 'ask') return { kind: 'ask_empty', counted: judged.counted };
+    return judged.kind === 'kept' ? { kind: 'read' } : null;
   }
 
-  /** Nothing is changed. After Keep only Sync now asks again. */
-  private async emptied(tx: TaskTx, counted: Counted, manual: boolean): Promise<Pulled> {
-    if (!manual && (await tx.sync.mark('kept_empty')) !== null) return { kind: 'read' };
-    await tx.sync.setMark('kept_empty', null);
-    return { kind: 'ask_empty', counted };
+  /**
+   * For rows that are not judged: with none of the known pages among them they are left for the
+   * next complete read, or they would hide that Notion was emptied (D-88).
+   */
+  private async mergeUnlessEmpty(tx: TaskTx, rows: RemoteTask[], since: Day): Promise<void> {
+    if (looksEmpty(await emptyReadTasks(tx, since), rows)) return;
+    await applyRows(tx, rows, this.context());
   }
 
   private async missing(dataSourceId: string, since: Day, rows: RemoteTask[], lease: SyncLease) {

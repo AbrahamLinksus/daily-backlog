@@ -5,7 +5,7 @@ import { dayOf } from '../../../src/domain/dates';
 import type { RemotePage } from '../../../src/ports/notion';
 import { MINUTE, syncFixture, type Synced } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 /** Two tasks, so that hiding one never leaves Notion empty. */
 async function two() {

@@ -56,6 +56,8 @@ export class FakeNotion implements NotionApi {
   cutToMinute = true;
   /** Queries return no rows. */
   empty = false;
+  /** The database is not shared with the key: its pages answer 404, the database gives no access. */
+  unshared = false;
   /** Queries say they could not read everything. */
   incomplete = false;
   readonly rows = new Map<string, Row>();
@@ -149,7 +151,7 @@ export class FakeNotion implements NotionApi {
   async getPage(id: string): Promise<RemotePage | 'not_found'> {
     this.begin('getPage');
     const row = this.rows.get(id);
-    if (!row || this.hidden.has(id)) return 'not_found';
+    if (!row || this.hidden.has(id) || this.unshared) return 'not_found';
     const readable = row.dataSourceId === FAKE_SOURCE && this.wrongColumn() === undefined;
     return {
       row: readable ? { ...row.task } : null,
@@ -161,8 +163,13 @@ export class FakeNotion implements NotionApi {
   async createPage(ds: string, f: Partial<RemoteFields>): Promise<RemoteTask> {
     this.begin('createPage');
     this.checkSource(ds);
-    this.checkColumns();
+    // As the real client: a create that names a missing column is refused. One that lacks only
+    // columns it did not send is saved, and the answer then cannot be read. VERIFY (T-55).
+    const wrong = this.wrongColumns();
+    const refused = wrong.find((column) => column.key in f);
+    if (refused) throw new MissingColumnError(refused.name);
     const task = this.seed(f, ds);
+    if (wrong[0]) throw new MissingColumnError(wrong[0].name);
     if (this.lostCreates > 0) {
       this.lostCreates -= 1;
       throw new NotionUnavailableError('/fake', 503, 'service_unavailable');
@@ -172,13 +179,15 @@ export class FakeNotion implements NotionApi {
 
   async updatePage(id: string, f: Partial<RemoteFields>, inTrash?: boolean): Promise<RemoteTask> {
     this.begin('updatePage');
-    if (this.wrongColumn()) throw FAILURES.bad_request();
+    const wrong = this.wrongColumns();
+    if (wrong.some((column) => column.key in f)) throw FAILURES.bad_request();
     const row = this.rows.get(id);
-    if (!row || this.hidden.has(id)) {
+    if (!row || this.hidden.has(id) || this.unshared) {
       throw new NotionRequestError('/fake', 404, 'object_not_found');
     }
     row.task = { ...row.task, editedMs: this.stamp(), fields: { ...row.task.fields, ...f } };
     row.inTrash = inTrash ?? row.inTrash;
+    if (wrong[0]) throw new MissingColumnError(wrong[0].name);
     return { ...row.task };
   }
 
@@ -201,11 +210,17 @@ export class FakeNotion implements NotionApi {
   }
 
   private checkSource(ds: string): void {
-    if (ds !== FAKE_SOURCE) throw FAILURES.no_access();
+    if (ds !== FAKE_SOURCE || this.unshared) throw FAILURES.no_access();
   }
 
   private wrongColumn() {
-    return Object.values(COLUMNS).find(({ name, type }) => this.columns[name] !== type);
+    return this.wrongColumns()[0];
+  }
+
+  private wrongColumns() {
+    return Object.entries(COLUMNS)
+      .map(([key, spec]) => ({ key, ...spec }))
+      .filter(({ name, type }) => this.columns[name] !== type);
   }
 
   private checkColumns(): void {

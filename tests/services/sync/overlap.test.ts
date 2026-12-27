@@ -4,7 +4,7 @@ import { expect, it } from '@jest/globals';
 import { SyncService } from '../../../src/services/sync/syncService';
 import { MINUTE, syncFixture, type Synced } from './syncSetup';
 
-const setup = syncFixture();
+const setup = syncFixture({ sends: false });
 
 /** Holds every read until it is let go, and counts how many run at once. */
 function gated(s: Synced) {
@@ -70,7 +70,7 @@ it('a sync whose lease another took over writes nothing more', async () => {
   const gate = gated(s);
   const slow = s.sync.syncNow('open');
   await gate.reading(1);
-  s.later(3 * MINUTE);
+  s.later(5 * MINUTE);
   const other = new SyncService(s.deps).syncNow('open');
   await gate.reading(2);
 

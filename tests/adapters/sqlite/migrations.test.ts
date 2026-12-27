@@ -26,7 +26,7 @@ describe.each(DRIVERS)('migrate on %s', (_name, open) => {
     await migrate(driver);
 
     expect([await version(driver), await store.all(), await store.storeSeq()]).toEqual([
-      2,
+      3,
       [task()],
       1,
     ]);

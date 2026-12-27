@@ -8,7 +8,9 @@ export type SyncState =
   | { kind: 'no_access' }
   | { kind: 'missing_column'; name: string }
   | { kind: 'busy'; until: number }
-  | { kind: 'ask_empty'; count: number };
+  | { kind: 'ask_empty'; count: number }
+  /** Online, but the latest tasks could not be read, or not all of them. */
+  | { kind: 'read_failed' };
 
 export interface Settings {
   morning: Clock24;

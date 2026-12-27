@@ -33,7 +33,8 @@ const TABLES: Record<string, string> = {
     'id notion_page_id title day time deadline done done_on notes source plain_labels label_done ' +
     'label_snooze label_tomorrow label_pick created_at changed_at snoozed_until local_rev ' +
     'base_json remote_edited_at missing_since',
-  outbox: 'seq task_id page_id op rev full changed_at state sent_at attempts next_try_at error',
+  outbox:
+    'seq task_id page_id op rev full changed_at state sent_at attempts next_try_at error sent_title',
   applied_actions: 'id at',
   settings: 'key value_json',
   meta: 'key value',

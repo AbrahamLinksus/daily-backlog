@@ -75,6 +75,8 @@ export const MIGRATIONS: readonly (readonly string[])[] = [
     )`,
     'CREATE TABLE included_seen (asset_name TEXT PRIMARY KEY)',
   ],
+  // The title a create was sent with, until it is confirmed or dropped (D-89).
+  ['ALTER TABLE outbox ADD COLUMN sent_title TEXT'],
 ];
 
 /** All pending steps run in one transaction: a failure changes nothing (LLD §3.5). */

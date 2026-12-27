@@ -3,7 +3,11 @@ import type { SyncState } from '../../domain/settings';
 import type { ClockPort } from '../../ports/clock';
 import type { TaskStore, TaskTx } from '../../ports/store';
 
-const LEASE_MS = 120_000;
+/**
+ * Over the longest single request by more than a minute. That is about 176 s: 7 tries of 15 s (3
+ * answered 429 and 4 retried), 9 s between retries, 60 s asked by Notion and the gaps.
+ */
+export const LEASE_MS = 240_000;
 
 /** The lease ran out and another sync took it: this one writes and asks nothing more. */
 export class LeaseLostError extends Error {
@@ -41,6 +45,11 @@ export class SyncLease {
     });
     this.until = next;
     return result;
+  }
+
+  /** Before each request, so that none can outlast the lease. */
+  renew(): Promise<void> {
+    return this.write(async () => {});
   }
 
   /**

@@ -1,31 +1,24 @@
-/**
- * What a restore leaves to send for a task that went to Notion's trash. The sender is not built:
- * `send` below stands in for it, with the rule it has to keep for a full row (LLD §5.2, §10.4).
- */
+/** What a restore leaves to send for a task that went to Notion's trash, and how it is sent. */
 import { expect, it } from '@jest/globals';
 
-import { wallClock } from '../../../src/domain/dates';
-import { toFullFields } from '../../../src/domain/sync/mapping';
-import type { OutboxEntry } from '../../../src/ports/store';
+import { SyncLease } from '../../../src/services/sync/lease';
+import { Push } from '../../../src/services/sync/push';
 import { task } from '../../adapters/sqlite/fixtures';
 import { FAKE_SOURCE, FakeNotion } from '../../fakes/FakeNotion';
+import { FakeIds } from '../../fakes/fakes';
 import { fileText, id, restoreFixture } from '../restoreSetup';
 
 const setup = restoreFixture();
 type Services = Awaited<ReturnType<typeof setup>>;
 
+/** The real sender, as a sync that has just read runs it. */
 async function send(s: Services, notion: FakeNotion) {
-  const entries: OutboxEntry[] = await s.store.mutate((tx) => tx.outbox.all());
-  for (const entry of entries) {
-    const held = await s.store.mutate((tx) => tx.get(entry.taskId));
-    if (!held) await notion.updatePage(entry.pageId ?? '', {}, true);
-    else {
-      const fields = toFullFields(held, null, wallClock);
-      if (entry.pageId === null) await notion.createPage(FAKE_SOURCE, fields);
-      else await notion.updatePage(entry.pageId, fields, false);
-    }
-    await s.store.mutate((tx) => tx.outbox.remove(entry.taskId));
-  }
+  const lease = await SyncLease.take(s.store, s.clock);
+  if (!lease) throw new Error('no lease');
+  const state = { kind: 'ok', at: 0 } as const;
+  const push = new Push({ notion, clock: s.clock, logger: s.logger, ids: new FakeIds() });
+  await push.run({ dataSourceId: FAKE_SOURCE, lease, state, manual: false, read: true });
+  await lease.end(state);
 }
 
 async function onNotion() {

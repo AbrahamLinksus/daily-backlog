@@ -54,6 +54,7 @@ describe.each(DRIVERS)('outbox order on %s', (_name, open) => {
         attempts: 0,
         nextTryAt: null,
         error: null,
+        sentTitle: null,
       },
     ]);
   });
