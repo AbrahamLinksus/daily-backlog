@@ -1,5 +1,6 @@
 /** Choosing a state's picture. A poor one waits for Keep it, and the old one stays until then. */
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
+import type { HostInstance } from 'react-native';
 
 import { PackFullError, PictureRejectedError } from '../../../domain/errors';
 import { saveFailedText } from '../../../domain/text';
@@ -7,6 +8,7 @@ import { packText } from '../../../domain/textPacks';
 import type { CharacterState } from '../../../domain/task';
 import { DOUBLE_TAP_MS } from '../../components/useOnce';
 import { useServices, type Services } from '../../services';
+import { useFocusBack } from './useFocusBack';
 import { useJob, usePick } from './useJob';
 
 type PictureReport = Awaited<ReturnType<Services['characters']['checkPicture']>>;
@@ -19,7 +21,12 @@ function pictureProblem(error: unknown): string {
 }
 
 /** The check and the save of a chosen file, as one job. */
-function usePictureJobs(packId: string, state: CharacterState, reload: () => Promise<void>) {
+function usePictureJobs(
+  packId: string,
+  state: CharacterState,
+  reload: () => Promise<void>,
+  asking: () => void,
+) {
   const { characters } = useServices();
   const job = useJob();
   const [poor, setPoor] = useState<PoorPicture | null>(null);
@@ -33,8 +40,10 @@ function usePictureJobs(packId: string, state: CharacterState, reload: () => Pro
     return run(async () => {
       const report = await characters.checkPicture(uri);
       if (mine !== turn.current) return;
-      if (report.cutOff || !report.seeThrough) setPoor({ uri, report });
-      else await set(uri);
+      if (report.cutOff || !report.seeThrough) {
+        asking();
+        setPoor({ uri, report });
+      } else await set(uri);
     });
   };
   const keepAs = (uri: string) => {
@@ -75,10 +84,12 @@ export function usePictureChoice(
   packId: string,
   state: CharacterState,
   reload: () => Promise<void>,
+  name: RefObject<HostInstance | null>,
 ) {
   const { pickers } = useServices();
   const pick = usePick();
-  const { poor, setPoor, check, keepAs } = usePictureJobs(packId, state, reload);
+  const focus = useFocusBack(name);
+  const { poor, setPoor, check, keepAs } = usePictureJobs(packId, state, reload, focus.stay);
   const { answering, answer } = useAnswer(poor, setPoor);
   const open = () => pick(() => pickers.pickPicture(), packText.badPicture);
 
@@ -86,11 +97,13 @@ export function usePictureChoice(
   const choose = async () => {
     const uri = await open();
     if (!uri) return;
+    if (poor) focus.back();
     setPoor(null);
     await check(uri);
   };
   const keep = () =>
     answer(async ({ uri }) => {
+      focus.back();
       await keepAs(uri);
       return true;
     });
@@ -98,6 +111,7 @@ export function usePictureChoice(
   const another = () =>
     answer(async () => {
       const uri = await open();
+      if (uri !== undefined) focus.back();
       if (uri) await check(uri);
       return uri !== undefined;
     });

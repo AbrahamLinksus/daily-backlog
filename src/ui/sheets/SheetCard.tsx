@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 import { durations, timing } from '../theme/motion';
 import { colors, radii } from '../theme/tokens';
+import { SheetReveal } from './SheetContext';
+import { useReveal } from './useReveal';
 
 const RISE = 60;
 /** From this width the card stands in the middle, rounded all round. */
@@ -33,6 +35,7 @@ export function SheetCard({ hidden, still = false, children }: Props) {
   const insets = useSafeAreaInsets();
   const rise = useRise();
   const floating = width >= FLOATING_FROM;
+  const { reveal, watch } = useReveal(insets.bottom);
   return (
     <Animated.View
       accessibilityViewIsModal={!hidden}
@@ -42,10 +45,12 @@ export function SheetCard({ hidden, still = false, children }: Props) {
       testID="sheet-card"
     >
       <ScrollView
+        {...watch}
         contentContainerStyle={[styles.content, { paddingBottom: 24 + insets.bottom }]}
         keyboardShouldPersistTaps="handled"
+        testID="sheet-scroll"
       >
-        {children}
+        <SheetReveal.Provider value={reveal}>{children}</SheetReveal.Provider>
       </ScrollView>
     </Animated.View>
   );

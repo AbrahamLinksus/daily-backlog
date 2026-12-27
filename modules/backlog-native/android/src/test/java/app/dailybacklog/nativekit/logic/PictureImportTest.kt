@@ -60,11 +60,55 @@ class PictureImportTest {
     }
 
     @Test
-    fun aSolidBackgroundIsReported() {
+    fun aSolidBackgroundIsReportedAndNothingIsSaidToBeCutOff() {
         val solid = pictures.inspect(file(shape(solid = Box(0, 0, 20, 20))))
 
-        assertEquals(PictureReport(cutOff = true, seeThrough = false, animated = false), solid)
+        // Without a see-through background the character cannot be told from it.
+        assertEquals(PictureReport(cutOff = false, seeThrough = false, animated = false), solid)
         assertEquals(true, pictures.inspect(file(shape())).seeThrough)
+    }
+
+    /** A decoder that reads the first frame, or the start, of anything, as Android does a GIF. */
+    private val lenient =
+        object : PictureCodec {
+            override fun bounds(file: File) = PictureSize(20, 20)
+
+            override fun decode(
+                file: File,
+                sample: Int,
+            ) = MadeUpCodec().decode(this@PictureImportTest.file(shape()), sample)
+        }
+
+    private fun assertCutShort(bytes: ByteArray) {
+        val pictures = PictureImport(File(root, "files"), lenient)
+        assertThrows(PictureRejectedException::class.java) { pictures.inspect(file(bytes)) }
+        assertThrows(PictureRejectedException::class.java) {
+            pictures.save(file(bytes), PACK_FOLDER, "started")
+        }
+        assertEquals(emptyList<String>(), stored())
+    }
+
+    @Test
+    fun aGifCutOffInALaterFrameIsRefused() {
+        val gif = twoFrameGif()
+
+        // In the second frame's data, in its header, and in the first frame's data.
+        listOf(3, 12, 18).forEach { assertCutShort(gif.copyOf(gif.size - it)) }
+    }
+
+    @Test
+    fun aGifThatEndsAfterAWholeBlockIsTaken() {
+        val gif = twoFrameGif()
+        val pictures = PictureImport(File(root, "files"), lenient)
+
+        assertEquals(true, pictures.inspect(file(gif.copyOf(gif.size - 1))).animated)
+    }
+
+    @Test
+    fun aWebpShorterThanItSaysIsRefused() {
+        val whole = webp(flags = 0x02)
+
+        assertCutShort(whole.copyOf(whole.size - 9))
     }
 
     @Test

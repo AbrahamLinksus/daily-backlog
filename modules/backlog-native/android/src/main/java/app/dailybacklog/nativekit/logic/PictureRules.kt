@@ -1,7 +1,5 @@
 package app.dailybacklog.nativekit.logic
 
-import java.io.DataInputStream
-import java.io.EOFException
 import java.io.File
 import java.io.InputStream
 
@@ -40,11 +38,24 @@ data class Box(
     val height: Int,
 )
 
-/** [box] holds every pixel of the character; null for an empty picture. */
+/**
+ * [box] holds every pixel of the character; null for an empty picture. Without a see-through
+ * background the character cannot be told from it, so nothing is then said to be [cutOff].
+ */
 data class AlphaScan(
     val box: Box?,
     val cutOff: Boolean,
     val seeThrough: Boolean,
+)
+
+/**
+ * [animated]: a GIF with a second frame, or a WebP that says it is. [cutShort]: a file that ends
+ * early where the decoder would not notice, as only the first frame of a GIF or an animated WebP
+ * is decoded. A still picture of another kind is left to the decoder.
+ */
+data class PictureLayout(
+    val animated: Boolean = false,
+    val cutShort: Boolean = false,
 )
 
 object PictureRules {
@@ -118,66 +129,38 @@ object PictureRules {
         if (right < 0) return AlphaScan(null, cutOff = false, seeThrough = seeThrough)
         val box = Box(left, top, right - left + 1, bottom - top + 1)
         // The bottom does not count: a character stands on it.
-        val cutOff = top == 0 || left == 0 || right == raster.width - 1
+        val cutOff = seeThrough && (top == 0 || left == 0 || right == raster.width - 1)
         return AlphaScan(box, cutOff, seeThrough)
     }
 
-    /** A GIF with a second frame, or a WebP that says it is animated. */
-    fun isAnimated(
+    /** Reads the file's own structure, in one pass. */
+    fun layoutOf(
         file: File,
         kind: PictureKind,
-    ): Boolean =
+    ): PictureLayout =
         file.inputStream().buffered().use {
             when (kind) {
-                PictureKind.GIF -> hasTwoFrames(DataInputStream(it))
-                PictureKind.WEBP -> isAnimatedWebp(it)
-                else -> false
+                PictureKind.GIF -> gifLayout(it)
+                PictureKind.WEBP -> webpLayout(it, file.length())
+                else -> PictureLayout()
             }
         }
 
-    private fun isAnimatedWebp(input: InputStream): Boolean {
+    private fun gifLayout(input: InputStream): PictureLayout {
+        val gif = GifBlocks.read(input)
+        return PictureLayout(animated = gif.frames > 1, cutShort = gif.cutShort)
+    }
+
+    /** A WebP says at its start whether it is animated, and how long it is. */
+    private fun webpLayout(
+        input: InputStream,
+        length: Long,
+    ): PictureLayout {
         val head = ByteArray(21)
-        if (input.read(head) < head.size) return false
-        return String(head, 12, 4, Charsets.ISO_8859_1) == "VP8X" && head[20].toInt() and 0x02 != 0
+        if (input.read(head) < head.size) return PictureLayout()
+        val animated =
+            String(head, 12, 4, Charsets.ISO_8859_1) == "VP8X" && head[20].toInt() and 0x02 != 0
+        val stated = 8 + (7 downTo 4).fold(0L) { sum, i -> sum * 256 + (head[i].toInt() and 0xFF) }
+        return PictureLayout(animated, cutShort = animated && length < stated)
     }
-
-    private fun hasTwoFrames(input: DataInputStream): Boolean {
-        var frames = 0
-        try {
-            skip(input, 10)
-            val flags = input.readUnsignedByte()
-            skip(input, 2 + colourTable(flags))
-            while (frames < 2) {
-                when (input.readUnsignedByte()) {
-                    0x21 -> skip(input, 1).also { skipBlocks(input) }
-                    0x2C -> {
-                        skip(input, 8)
-                        skip(input, colourTable(input.readUnsignedByte()) + 1)
-                        skipBlocks(input)
-                        frames++
-                    }
-                    else -> return false
-                }
-            }
-        } catch (_: EOFException) {
-            return false
-        }
-        return true
-    }
-
-    private fun colourTable(flags: Int): Int =
-        if (flags and 0x80 == 0) 0 else 3 * (2 shl (flags and 0x07))
-
-    private fun skipBlocks(input: DataInputStream) {
-        var length = input.readUnsignedByte()
-        while (length > 0) {
-            skip(input, length)
-            length = input.readUnsignedByte()
-        }
-    }
-
-    private fun skip(
-        input: DataInputStream,
-        count: Int,
-    ) = repeat(count) { input.readByte() }
 }

@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { HostInstance } from 'react-native';
 
 /** True for the sheet on top, the only one shown. */
 export const SheetOnTop = createContext(true);
@@ -14,3 +15,6 @@ export const SheetSaving = createContext<(saving: boolean) => void>(() => undefi
  * save a sheet uses `nav.close`, which never asks.
  */
 export const SheetLeave = createContext<(() => void) | null>(null);
+
+/** Scrolls the sheet until `target` is in view. Outside a sheet's card nothing scrolls. */
+export const SheetReveal = createContext<(target: HostInstance) => void>(() => undefined);

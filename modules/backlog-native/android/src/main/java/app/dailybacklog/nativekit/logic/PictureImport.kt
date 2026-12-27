@@ -163,8 +163,10 @@ class PictureImport(
     private fun check(source: File): Checked {
         val kind = PictureRules.kindOf(source) ?: throw PictureRejectedException("not a picture")
         val size = codec.bounds(source) ?: throw PictureRejectedException("not a picture")
-        val animated = PictureRules.isAnimated(source, kind)
+        val layout = PictureRules.layoutOf(source, kind)
+        val animated = layout.animated
         if (!PictureRules.isAllowed(size, animated)) throw PictureRejectedException("too large")
+        if (layout.cutShort) throw PictureRejectedException("damaged picture")
         return Checked(kind, size, animated)
     }
 

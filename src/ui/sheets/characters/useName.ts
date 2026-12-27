@@ -18,6 +18,10 @@ export function useName(pack: PackSummary, reload: () => Promise<void>) {
 
   /** The name last sent, until the list has been read with it. */
   const sent = useRef<string | null>(null);
+  /** Which send is the latest: an overtaken one must not put its name back. */
+  const turn = useRef(0);
+  /** The box was last left empty: a failure must not bring a name back into it. */
+  const cleared = useRef(false);
 
   const change = (text: string) => {
     waiting.current = text;
@@ -31,8 +35,10 @@ export function useName(pack: PackSummary, reload: () => Promise<void>) {
     if (typed === null) return;
     // Shown until the list is read again, unless something new is typed meanwhile.
     const settle = () => setDraft((now) => (now === typed ? null : now));
+    cleared.current = !name;
     if (!name || name === (sent.current ?? pack.name)) return settle();
     sent.current = name;
+    const mine = (turn.current += 1);
     let lost = false;
     void job({
       call: () =>
@@ -42,9 +48,10 @@ export function useName(pack: PackSummary, reload: () => Promise<void>) {
         }),
       after: async () => {
         if (!lost) await reload();
-        if (sent.current === name) sent.current = null;
+        if (mine !== turn.current) return;
+        sent.current = null;
         // A name that was not saved stays typed, to be tried again.
-        if (lost) waiting.current ??= typed;
+        if (lost && !cleared.current) waiting.current ??= typed;
         else settle();
       },
     });
