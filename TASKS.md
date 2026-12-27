@@ -1160,6 +1160,17 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 
 ## After M6 · Handover
 
+### T-95 · The owner's answers of 28 Dec (CR-1)
+- Owner: debugger
+- Depends on: T-94
+- Context: SPEC US-18, F-8, F-9, F-10 · LLD §5.3 C, §7, §9, §10.4 · files: src/ui/today/*, src/ui/sheets/restore/*, src/ui/hooks/*, src/domain/{textBackup,textSync}.ts, src/domain/backup/restorePlan.ts, docs/*
+- Status: Done
+- Acceptance criteria:
+  - [x] A restore changes nothing before the tap on Restore, also with nothing to remove
+  - [x] Today shows a line that opens Backlog while the empty-Notion question is open
+  - [x] SPEC, LLD and guides say the same, and the widget rule is recorded
+- Result: ✅ reviewed, 1 major fixed; Jest 3226; restore question, Cancel, Restore and the Today line seen on the emulator (28 Dec, made-up Notion); TalkBack not tried · approved by the owner on 28 Dec · 6f0a8a3
+
 ### T-85 · README and handover guide
 - Owner: docs
 - Depends on: T-83
