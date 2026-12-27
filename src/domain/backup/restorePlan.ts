@@ -98,12 +98,6 @@ export function sameRemovals(shown: RestorePlan, now: RestorePlan): boolean {
   return list(shown) === list(now);
 }
 
-/**
- * Whether the screen asks before restoring. Open with the owner: whether it should also ask when
- * nothing would be removed. This is the one place to change.
- */
-export const needsAsking = (plan: RestorePlan): boolean => plan.remove.length > 0;
-
 export const withoutPastSnooze =
   (nowMs: number) =>
   <T extends Task>(t: T): T =>

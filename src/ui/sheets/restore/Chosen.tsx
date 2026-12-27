@@ -1,4 +1,4 @@
-/** The chosen file: its date and count, what would be removed, and Restore and Cancel. */
+/** The chosen file: its date and count, what a restore would do, and Restore and Cancel. */
 import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View, type HostInstance } from 'react-native';
 
@@ -70,16 +70,20 @@ export function Chosen({ state, confirm }: Props) {
   const still = useStill(state);
   const summary = useSummaryFocus(state);
   const { day, count } = state.opened;
-  const asking = state.k === 'ask' || (state.k === 'restoring' && state.asked);
   return (
     <>
       <Text accessible ref={summary} style={styles.summary}>
         {restoreText.fileSummary(day, count)}
       </Text>
-      {/* After a restore the list is no longer what "will" happen. */}
-      {state.k === 'done' ? null : <Removals state={state} />}
+      {/* After a restore these are no longer what "will" happen. */}
+      {state.k === 'done' ? null : (
+        <>
+          <Text style={styles.words}>{restoreText.goesBack}</Text>
+          <Removals state={state} />
+        </>
+      )}
       <Status state={state} />
-      {asking ? (
+      {state.k === 'done' ? null : (
         <Answers
           busy={state.k === 'restoring'}
           risky={{
@@ -90,7 +94,7 @@ export function Chosen({ state, confirm }: Props) {
           safe={{ label: commonText.cancel, testID: 'restore-cancel', onPress: nav.close }}
           testID="restore-answers"
         />
-      ) : null}
+      )}
     </>
   );
 }

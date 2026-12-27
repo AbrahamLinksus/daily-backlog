@@ -433,7 +433,7 @@ class ActionDrain {
 class Publisher {
   constructor(d: { store: TaskStore; drain: ActionDrain; bridge: NativeBridge; clock: ClockPort;
     logger: Pick<Logger, 'log'>; packs: Pick<PackReader, 'tryLoad' | 'soundFor' | 'stillFor'>;   // stillFor: M4, §7.1
-    connected: (s: Settings) => boolean });
+    connected: (s: Settings) => boolean });                  // the container passes one that is always true (D-93)
   publish(opts?: { quietPast?: boolean }): Promise<void>;    // never rejects
   publishChecked(opts?: { quietPast?: boolean }): Promise<boolean>;   // whether Kotlin accepted it
   upToDate(): boolean;                                       // M4, D-62: false while the phone's reminders are behind
@@ -499,7 +499,7 @@ sequenceDiagram
 - A listener that throws does not stop the others or the publish.
 - The headless task always ends within 20 s, below the 30 s of `DrainService`. Work not done by then is repeated at the next trigger.
 - A drain that changed a task asks for a sync (`onChanged`). The headless task publishes, then stays for that sync, within its 20 s.
-- `connected` stays true for now, also without Notion: false would put "Open the app to finish setup" on the widget in place of the tasks. The owner is deciding.
+- **`connected` in the widget snapshot is always true, also without Notion (D-93):** the widget keeps showing the tasks and the character. False would put "Open the app to finish setup" in their place. Kotlin keeps that text as a fallback for a snapshot that says false (§7.2).
 
 The drain runs, as part of a publish, at app start, on returning to the app, on the `actionsRecorded` event, in the headless task and in the background task (§5.4). Every mutation in the app drains first too.
 
@@ -654,6 +654,7 @@ A 404 counts here only after the database itself was read (`getSchema`), because
 - **Not counted:** tasks with an unsent `full` change (D-87), done tasks that have left the 30 days (B, step 1), and tasks whose sync record cannot be read (§5.5). If only such tasks exist, nothing is asked, and an open question ends.
 - **Open** is the mark `sync_asked_empty` (§3.3), not the state. It stays over failed syncs and restarts, until Keep, Remove, or a complete read in which no known page is missing. While open it counts the tasks still missing. Once a known page is back, the rows are merged again, still without B.
 - **Sending while the question is open:** only `full` changes that are not a `trash` go (D-87). All other changes wait. `toSend` in `emptyRead.ts` picks them.
+- **Where it is asked:** in Backlog and in Settings, with Keep / Remove. While it is open, Today shows only a small pressable line above the list, "Notion returned no tasks. Answer in Backlog.", which opens Backlog (D-94). It follows the same rule for open: the stored mark first, the state only until the mark is read. It is not there on wide windows (§9.6), where Backlog stands beside Today. The line goes while Keep or Remove is being carried out, and comes back if that fails. A screen reader hears the line once while the question is open, also when the count changes; not under a sheet, and not after the question itself was heard. The line never silences the question: Backlog and Settings still announce it, once for each count.
 - **Before a page is made:** a new page in an emptied Notion would hide that it was emptied. So a `change` with a create or a restore in the queue reads first (§5.4). A `failed` create or restore does not count as queued. If that read fails or is incomplete, no create or restore is sent while the phone has tasks the question would count. Nor is an earlier create of such a task looked for (D), as linking it would make a known page; the create of a deleted task is still looked for. A task restored while its page is read is judged again before anything is sent. A read that always fails so holds new tasks back; the state shows `read_failed`.
 - **Accepted by the owner (D-91): Notion emptied during a sync,** after its read and before a create or restore is sent. The new or restored page is then a known page at the next complete read, so Notion does not look empty, and B removes the other tasks from the phone without asking. The time for it is the rest of that sync: up to 60 s of page checks (B), then the sends before it.
 - **Keep** leaves the tasks, sets `sync_kept_empty` and clears `sync_asked_empty`. Waiting changes go with the next sync. Rows are merged, and B does not run until a complete read by Sync now. If any known task is still missing then, the question comes again with that count; only when none is missing does Keep end. So after Keep, Sync now removes no task by itself. A task deleted in Notion meanwhile is counted with the others. Keep contacts nothing, so it saves no `ok`: the state before stays, with `read_failed` in place of `ask_empty`, and an `open` sync follows before the answer returns.
@@ -826,7 +827,7 @@ class ReminderSetup {
 ```ts
 interface WidgetSnapshot {
   version: 1;
-  connected: boolean;                      // false: "Open the app to finish setup"
+  connected: boolean;                      // always sent as true (D-93, §4.4); false: "Open the app to finish setup"
   hideNames: boolean; gaveUpOn: Day | null;
   art: Record<CharacterState, { file: string | null; crew: string; mirror: boolean }>;
   days: WidgetDay[];                       // today and the next 7
@@ -862,7 +863,7 @@ interface WidgetRow {
 
 ### §7.2 Contracts: what Kotlin computes
 `WidgetModel.build(snapshot, pendingActions, undo, now)` is pure Kotlin:
-1. Take the entry for the phone's date. None, not connected, or a broken snapshot: the setup text.
+1. Take the entry for the phone's date. None, a snapshot whose `connected` is false (the app sends none, D-93), or a broken one: the setup text.
 2. Overlay pending actions in order: `complete` and `reopen` set `done`; `tomorrow` removes the row. Doing this twice changes nothing.
 3. Sort by (`done`, `order`), except rows inside their undo time, which keep their place with a filled tick.
 4. Face: given up if `gaveUpOn` is today and a row is open; else `faces[done]`. If rows were removed so `total` no longer matches, use the last face when all are done, otherwise clamp the index.
@@ -905,7 +906,7 @@ The tick is saved at once, not after 5 seconds, so a killed process never loses 
 - Redraw triggers: publish, every action, the undo alarm, the late alarm, midnight, any reminder firing, app start, restart, app update, clock or zone change, a change of the exact alarm permission, resize.
 - **Late alarm (D-81):** each redraw arms one alarm for the end of the minute in `lateAfter`. It does not wake the phone, so on a sleeping phone the late line comes when the phone next wakes. A reminder fires at the start of its minute, so its own redraw does not show the task as late yet.
 - Known and accepted: after midnight a tick cannot be undone if the new day does not have the task; a clock set back ends the undo time early; a reminder already on screen stays after a widget tick until the next publish.
-- Tap on the walk or a row: `dailybacklog://today`. With nothing planned: `://backlog`. Not connected: `://setup`.
+- Tap on the walk or a row: `dailybacklog://today`. With nothing planned: `://backlog`. `connected` false: `://setup`.
 
 ## §8 Characters
 - **Responsibility:** know every pack and give the right picture for a state, everywhere.
@@ -1035,7 +1036,7 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 ### §9.2 Contracts: screens
 | Screen or sheet | File | Source of look | Milestone |
 |---|---|---|---|
-| Today | `today/TodayScreen` | Prototype, §9.6 | M2 |
+| Today | `today/TodayScreen` | Prototype, §9.6. While the question about an empty Notion is open, a small line above the list opens Backlog; no Keep or Remove here, and no line on wide windows (D-94, §5.3 C) | M2, M6 |
 | Backlog | `screens/BacklogScreen` (FlatList) | Prototype. The question about an empty Notion (§5.3 C) stands under the heading, as in Settings (`components/SyncNotice`) | M2, M3 |
 | Week, with "Later" | `screens/WeekScreen` | Prototype; Later is one more day block titled "Later", its rows showing the date. It holds `laterOf` (§1.1), so tasks more than 6 days ahead, and is not drawn when that is empty (D-58) | M2 |
 | New task, Pick a day, Task, Delete | `sheets/` | Prototype | M2 |
@@ -1043,7 +1044,7 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 | Connect Notion | `sheets/ConnectSheet`, `sheets/connect/` | Hidden key field, database list, then "Connected, N tasks" with Change database, Change key and Disconnect. The key is cleared when Connect is tapped, when the app goes to the background and when the sheet closes. The owner has not seen the drawing yet | M3 |
 | Evening review, Plan | `sheets/` | Prototype. Plan offers the 8 most pressing backlog tasks (D-75) | M4 |
 | Reminder setup | `sheets/ReminderSetupSheet` | Four rows with On or a Turn on pill, then Send a test. The phone is asked on opening and on each return to the app | M4 |
-| Restore | `sheets/RestoreSheet` | File date and count, then the removal list | M6 |
+| Restore | `sheets/RestoreSheet` | Always asks first (D-95): file date and count, what goes back, the removal list or "No tasks will be removed.", then Restore or Cancel (§10.4) | M6 |
 
 ### §9.5 Errors and edge cases
 - Review covers open tasks up to a day: today when opened in the app; the notification's own day when opened from it, so after midnight the new day's tasks are not offered. "Tomorrow" is always named from the phone's date.
@@ -1152,7 +1153,6 @@ class Backup {
 // src/domain/backup/restorePlan.ts
 planRestore(file: BackupFile, current: Task[], older: Task[]): RestorePlan   // storeSeq 0; the service fills it in
 sameRemovals(shown: RestorePlan, now: RestorePlan): boolean                  // same tasks under the same titles
-needsAsking(plan: RestorePlan): boolean                 // whether the screen asks first: tasks would be removed
 
 // src/domain/backup/format.ts
 backupName(day: Day): string                            // 'backlog-2026-12-24.json'
@@ -1207,13 +1207,10 @@ sequenceDiagram
   participant S as Sync
   participant D as backlog.db
   U->>B: pick a file
-  B-->>U: "24 Dec 2026, 16 tasks"
   B->>S: full sync first
   B->>B: plan
-  alt tasks would be removed
-    B-->>U: list every title: "These 2 tasks will be removed"
-    U->>B: Restore or Cancel
-  end
+  B-->>U: always ask: date, count, what goes back, titles to be removed or none
+  U->>B: Restore (Cancel ends it, nothing changed)
   B->>S: full sync again
   B->>B: drain taps, plan again
   alt the removal list is no longer the one shown
@@ -1224,6 +1221,12 @@ sequenceDiagram
   B->>B: publish with quietPast (§4)
   B->>S: normal sync sends it to Notion
 ```
+**The question (D-95)** always comes before a restore, also with nothing to remove. It shows, in this order:
+1. The file's date and count: "24 Dec 2026, 16 tasks".
+2. "Your tasks and settings will go back to how they were in this file."
+3. Every title that would be removed, or "No tasks will be removed."
+4. Restore or Cancel.
+
 **The sync before it:** a lease still held after the sync means nothing was read: Restore says a sync is running.
 
 **How tasks are matched:** by id, then by Notion page, because a new phone has other ids. A matched task keeps the phone's id and creation time. A page that another task on the phone holds is never given to a second one.
@@ -1691,10 +1694,11 @@ D-36 to D-39 and D-41 were made while the owner was away (D-34) and still wait f
 
 | Milestone | Section | Change | Why | Ref |
 |---|---|---|---|---|
+| M6 | §4.1, §4.4, §5.3, §7.1, §7.2, §7.5, §9.2, §10.1, §10.4 | The widget shows tasks and character also without Notion; Today has a line that leads to the empty-Notion question in Backlog; a restore always asks first, and `needsAsking` is gone | The owner's answers of 28 Dec | D-93 to D-95, T-95 |
 | M3 | §5.3, §5.5, §9.2, §10.4 | Keep saves no `ok` and a sync follows; a key nothing uses is deleted; waiting changes are named before the question about another database; a restore says when another sync is running | Small gaps found in the reviews of the sync | T-94 |
 | M3 | §9, §9.2 | The Notion row in Settings, the empty-Notion question in Settings and Backlog, `Services.sync` | As built | T-52 |
 | M3 | §9.2 | The Connect Notion sheet | As built | T-51 |
-| M3 | §0.2, §3.1, §3.3, §4.4, §5.1, §5.3, §5.4, §10.1, §10.5 | The sync is wired and `noNotion.ts` is gone; `TaskStore.view`, `pending`, an answer carries the number shown, limits of a background run, what stops a restore. `connected` stays true for now | An answer must fit the question the owner saw; the owner is deciding on `connected` | T-50 |
+| M3 | §0.2, §3.1, §3.3, §4.4, §5.1, §5.3, §5.4, §10.1, §10.5 | The sync is wired and `noNotion.ts` is gone; `TaskStore.view`, `pending`, an answer carries the number shown, limits of a background run, what stops a restore. `connected` stays true | An answer must fit the question the owner saw; `connected` was decided later (D-93) | T-50 |
 | M3 | §3.1, §5.1, §5.4, §5.5 | `connect`, `choose`, `disconnect`; what a change of database keeps, and what happens when the old one is gone | No task may be lost with the old database | D-92, T-49 |
 | M3 | §3.3, §5.3, §5.4 | Sending as built: `sent_title`, page read before each update, order of unanswered changes; the gap in C is accepted | As built | D-87 to D-89, D-91, T-48 |
 | M6, so far | §3.1, §3.3, §5, §5.3 to §5.5 | Reading from Notion as built: `TaskTx.sync`, two marks in `meta`, rows left out, Remove reads again, 60 s for page checks, unreadable records | As built; Remove must not take what the question did not count | T-47 |

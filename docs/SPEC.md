@@ -35,7 +35,7 @@ There is one user. The PC view of the backlog is Notion itself.
 | US-15 | edit a task, or mark it done or not done | plans change and mistakes happen | Changes show everywhere, reach Notion, and move or cancel the reminder. If a change is saved but the reminders are not updated, the app says so and tries again by itself |
 | US-16 | be asked before a task is deleted | I don't lose one by accident | "Delete this task?" names the task. Cancel changes nothing |
 | US-17 | connect the app to my Notion database once | setup is quick | Paste the access key, pick the database, see "Connected, 16 tasks". A wrong key gives a plain error |
-| US-18 | have a backup file saved every day | a copy exists outside Notion | After picking a folder once, a dated file appears daily and the newest 7 are kept. A file can be restored, and any tasks that would be removed are listed first |
+| US-18 | have a backup file saved every day | a copy exists outside Notion | After picking a folder once, a dated file appears daily and the newest 7 are kept. A file can be restored. The app always asks first, and lists any tasks that would be removed |
 | US-19 | check that reminders work on my phone | I can trust them | A checklist shows each permission with a button to turn it on. Send a test reminder arrives after 10 seconds |
 | US-20 | change the morning and evening times, or turn reminders off | it fits my routine | New times apply from the next occurrence |
 | US-21 | see my progress and the character on my home screen | I don't have to open the app | The widget shows the character for the current state, its place on the path and the done count, and matches the app within 5 seconds of a change made in the app |
@@ -164,11 +164,11 @@ Each task has four labels: done, snooze, tomorrow and pick a day.
   - Key revoked or database not shared: "Notion won't let the app in. Check the key in Settings." Nothing local is deleted.
   - A column was renamed or removed: name the missing column and pause syncing.
   - Notion says it is too busy: wait as long as it asks, then retry.
-  - Notion returns no tasks when the app had some: ask before removing them locally.
+  - Notion returns no tasks when the app had some: ask before removing them locally. The question, with Keep or Remove, stands in Backlog and in Settings. While it is open, Today shows a small line that opens Backlog: "Notion returned no tasks. Answer in Backlog." The line isn't shown from 1200 px, where Backlog stands beside Today.
 
 ### F-9 · Backup and restore (US-18)
 1. Pick a folder once. The app writes a dated file daily and keeps 7.
-2. Restore: pick a file, see its date and task count. If tasks would be removed, such as ones added since the backup, the app lists them and asks. Cancel changes nothing.
+2. Restore: pick a file. The app always asks first, also when no task would be removed. It shows the file's date and task count, and says that tasks and settings go back to how they were in the file. Tasks that would be removed, such as ones added since the backup, are listed. The choices are Restore and Cancel. Cancel changes nothing.
 3. After the owner confirms, the app backs up the current tasks first, then updates Notion to match. Done tasks outside the backup's range (§6, Retention) are never touched.
 - Errors / edge cases: folder missing or full shows "Last backup failed on 24 Dec" in Settings. A wrong file shows "This isn't a backup from this app. Nothing was changed."
 
@@ -191,7 +191,7 @@ One widget that changes layout when resized:
   - Called it a day: the "Given up" character stays where it stopped.
   - Tasks added during the day make the path longer, so the character may move back.
   - Task added by chat: it shows after the next sync, so it can be about 15 minutes late or more.
-  - Notion not connected yet: "Open the app to finish setup".
+  - Notion not connected yet: the widget works the same. It shows the tasks saved on the phone and the character.
 - The full list shows task names to anyone who can see the home screen. Settings has **Hide task names on widget**, which keeps The walk at every size and changes the late line to "One task is still waiting." With it on, no task name appears anywhere on the widget.
 
 ### F-11 · Ranking (US-24, US-25, US-26)
@@ -279,7 +279,7 @@ All are in `docs/design/prototype.html`, except those marked "to draw", which fo
 
 | Screen | Purpose | Key elements | Design |
 |---|---|---|---|
-| Today | What to do now | Character, line, done count, Call it a day, left over block, list, Review the day | Prototype |
+| Today | What to do now | Character, line, done count, Call it a day, left over block, list, Review the day. While the "no tasks" question is open (F-8), a small line that opens Backlog, except from 1200 px | Prototype |
 | Backlog | Tasks without a day | Count, ranked list, due dates, four pun buttons per task | Prototype |
 | Week | Balance the days | 7 days with their tasks, then a "Later" group for tasks further ahead, hidden when empty | Prototype; "Later" group approved as built |
 | New task / Pick a day | Capture and schedule | Title, deadline, 7 days, Later, time, full-day and after-deadline warnings | Prototype |

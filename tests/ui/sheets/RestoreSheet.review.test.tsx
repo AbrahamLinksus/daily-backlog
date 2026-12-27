@@ -33,7 +33,7 @@ async function asking() {
   const services = pickedFileServices(2);
   services.backup.restore = jest.fn(() => new Promise<never>(() => undefined));
   const session = new RestoreSession(services.backup);
-  await session.choose(tell);
+  await session.choose();
   return { services, session };
 }
 
@@ -52,7 +52,7 @@ describe('RestoreSession with a restore under way', () => {
     services.backup.chooseFile = jest.fn(async () => null);
     void session.confirm(tell);
 
-    await session.choose(tell);
+    await session.choose();
 
     expect(services.backup.chooseFile).not.toHaveBeenCalled();
     expect(session.get().k).toBe('restoring');
@@ -68,9 +68,9 @@ describe('RestoreSession with an old read', () => {
       .mockReturnValueOnce(old.promise)
       .mockResolvedValue(planOf(1));
     const session = new RestoreSession(services.backup);
-    void session.choose(tell);
+    void session.choose();
     await wait(0);
-    await session.choose(tell);
+    await session.choose();
 
     old.resolve(planOf(0));
     await wait(0);
@@ -81,13 +81,16 @@ describe('RestoreSession with an old read', () => {
   });
 });
 
-describe('RestoreSheet after a start without asking', () => {
-  it('RestoreSheet shows the list and waits when it comes back changed', async () => {
+describe('RestoreSheet with nothing to remove at first', () => {
+  it('RestoreSheet shows the list and asks again when it comes back changed', async () => {
     const services = pickedFileServices(0);
     services.backup.restore = jest.fn(async () => ({ kind: 'changed' as const, plan: planOf(2) }));
     await open(services);
 
     await press('restore-choose');
+    await settle();
+    expect(services.backup.restore).not.toHaveBeenCalled();
+    await press('restore-confirm');
     await settle();
 
     expect(screen.getByText(restoreText.listChanged)).toBeTruthy();
@@ -138,6 +141,9 @@ describe('RestoreSheet messages after its work', () => {
     await open(services);
 
     await press('restore-choose');
+    await settle();
+    expect(screen.getByText(restoreText.willRemove(0))).toBeTruthy();
+    await press('restore-confirm');
 
     expect(screen.getByText(restoreText.done)).toBeTruthy();
     expect(screen.queryByText(restoreText.willRemove(0))).toBeNull();

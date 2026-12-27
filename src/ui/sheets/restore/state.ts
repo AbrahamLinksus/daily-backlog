@@ -13,6 +13,5 @@ export type RestoreState =
   | { k: 'reading'; slow: boolean }
   /** Waits for a tap on Restore. `note` says why it is asked again. */
   | ({ k: 'ask'; note: string | null; failed: boolean } & Chosen)
-  /** `asked` is false where `needsAsking` said no. */
-  | ({ k: 'restoring'; asked: boolean; slow: boolean } & Chosen)
+  | ({ k: 'restoring'; slow: boolean } & Chosen)
   | ({ k: 'done' } & Chosen);

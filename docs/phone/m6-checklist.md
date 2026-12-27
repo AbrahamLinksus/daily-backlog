@@ -56,25 +56,28 @@ If the row reads **Last backup failed on** and a date, write it down and stop.
 
 ## Part 3 · Restore a backup with a removal list (US-18, F-9)
 
-**Read this first.** A file with nothing to remove is restored at once, as soon as you pick it. There is no list and no **Cancel**. Every change made since the backup is then undone: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too. The app copies your current tasks first (step 9).
+**Read this first.** Every restore asks first. After you pick a file, the sheet shows its date and task count, and the words **Your tasks and settings will go back to how they were in this file.** Then it either lists the tasks that will be removed, under **These N tasks will be removed**, or says **No tasks will be removed.** Nothing changes until you tap **Restore**. **Cancel** changes nothing. A restore undoes every change made since the backup: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too. The app copies your current tasks first (step 9).
 
-So add **Test R1** and **Test R2** (steps 1 and 2) before you pick the file. Then the list is not empty, and **Cancel** is there. Do this part before you change any real task that day. If the list names a task that is not a **Test** task, tap **Cancel**.
+**Version 6 only.** Version 5, which is on the phone now, still restores at once when nothing would be removed. Version 6 (versionCode 6) asks first in every case.
+
+So add **Test R1** and **Test R2** (steps 1 and 2) before you pick the file. Then the list names them, and you can cancel before anything changes. Do this part before you change any real task that day. If the list names a task that is not a **Test** task, tap **Cancel**.
 
 | Step | Do this | You should see | Result |
 |---|---|---|---|
 | 1 | Open **Daily Backlog**. Tap **+**. Type `Test R1`. Tap **Pick a day**, then today. Tap the button that starts with **Add to**. | `Test R1` is added. | |
 | 2 | Do the same for `Test R2`. | `Test R2` is added. | |
 | 3 | Open **Settings**. Find the row **Restore**. Tap its button **Open**. | The Restore screen opens, with the button **Choose file**. | |
-| 4 | Tap **Choose file**. In the picker, choose today's file from Part 2. | The screen shows the date and the number of tasks in the file, such as **28 Dec 2026, 16 tasks**. | |
+| 4 | Tap **Choose file**. In the picker, choose today's file from Part 2. | The sheet shows the date and the number of tasks in the file, such as **28 Dec 2026, 16 tasks**, and the words **Your tasks and settings will go back to how they were in this file.** | |
 | 5 | Read the list under it. | The words read **These 2 tasks will be removed**, with `Test R1` and `Test R2` under it. | |
 | 6 | Tap **Cancel**. Open **Today** or **Backlog**. | Nothing has changed. `Test R1` and `Test R2` are still there. | |
 | 7 | Open **Settings**, then **Restore**, then **Open**, then **Choose file**. Choose the same file. Check the list again. Tap **Restore**. | The words read **Restored from the backup**. | |
 | 8 | Open **Today** or **Backlog**. | `Test R1` and `Test R2` are gone. Your other tasks are as they were in the backup file. Changes you made after the backup are undone. | |
 | 9 | Open the file manager. Go to the backup folder. | A new file with `before-restore` in its name is there. It is the copy of your tasks made before the restore. | |
+| 10 | Open **Settings**, then **Restore**, then **Open**, then **Choose file**. Choose the same file again. Read the sheet. | The sheet reads **No tasks will be removed.**, with the buttons **Restore** and **Cancel**. Tap **Cancel**. Nothing has changed. | |
 
 If step 5 does not list `Test R1` and `Test R2`, the file was made after they were added. Write that down. Then do the test again on another day, with the same order of steps.
 
-If the restore happened at once, with no list, write down the time and what you changed since the backup. The developer makes it a new task.
+If a restore changed your tasks before you tapped **Restore**, or did not ask first, write down the time and what you changed since the backup. The developer makes it a new task.
 
 If step 7 says **Connect to the internet to restore.**, connect to the internet, and do step 7 again.
 
@@ -87,7 +90,7 @@ Skip this part if the app is not connected to Notion.
 | Step | Do this | You should see | Result |
 |---|---|---|---|
 | 1 | Open **Settings**. Under **Notion**, tap **Sync now**. Wait. | The Notion row shows **Synced**. | |
-| 2 | Repeat Part 3, steps 1 to 8. The two **Test** tasks are added again, then removed again. | The app restores as in Part 3. | |
+| 2 | Repeat Part 3, steps 1 to 8. The two **Test** tasks are added again. In step 7, read the sheet and tap **Restore**. The two **Test** tasks are then removed again. | The app restores only after you tap **Restore**, as in Part 3. | |
 | 3 | Open Notion. Open the **Backlog** database. | `Test R1` and `Test R2` are not in the list. Their pages are in Notion's trash. The other tasks are in the list. (Notion may name the trash a little differently.) | |
 | 4 | Look at a real task of yours in Notion. | It is unchanged, or it matches the backup file. | |
 
@@ -170,7 +173,7 @@ After the seventh evening, read SPEC section 12, the list called **Definition of
 - [ ] Part 0: this version is installed, and your tasks are still there
 - [ ] Part 1: a folder inside **Downloads** is chosen, and the row **Backup** shows **Saving to**
 - [ ] Part 2: today's backup file is in that folder
-- [ ] Part 3: the removal list named only the **Test** tasks, Cancel changed nothing, and the restore worked
+- [ ] Part 3: the removal list named only the **Test** tasks, Cancel changed nothing, the restore worked, and a file with nothing to remove showed **No tasks will be removed.** and was cancelled
 - [ ] Part 4: only if Notion is connected: the Notion pages of the **Test** tasks are in its trash
 - [ ] Part 5: the second pack was made, saved, imported and switched to in one tap
 - [ ] Part 6: the sound for the state played with the app closed

@@ -35,6 +35,12 @@ it('the restore row says that tasks and settings are put back', () => {
   expect(restoreText.note).toBe('Put your tasks and settings back as they were in a backup file');
 });
 
+it('the question says that tasks and settings go back', () => {
+  expect(restoreText.goesBack).toBe(
+    'Your tasks and settings will go back to how they were in this file.',
+  );
+});
+
 it('the messages the documents word are kept word for word', () => {
   expect(restoreText.notABackup).toBe("This isn't a backup from this app. Nothing was changed.");
   expect(restoreText.needsInternet).toBe('Connect to the internet to restore.');

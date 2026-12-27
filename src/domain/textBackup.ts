@@ -37,6 +37,8 @@ export const restoreText = {
   /** The file picked: '24 Dec 2026, 16 tasks'. */
   fileSummary: (day: Day, count: number) =>
     `${shortDate(day)} ${day.slice(0, 4)}, ${countOf(count)}`,
+  /** Said whenever it asks, with or without tasks to remove (D-95). */
+  goesBack: 'Your tasks and settings will go back to how they were in this file.',
   /** Above the titles that would be removed. */
   willRemove: (count: number) => {
     if (count === 0) return 'No tasks will be removed.';

@@ -2,7 +2,6 @@ import { expect, it } from '@jest/globals';
 
 import { buildBackup } from '../../../src/domain/backup/format';
 import {
-  needsAsking,
   planRestore,
   sameRemovals,
   withoutPastSnoozes,
@@ -136,11 +135,6 @@ it('does not hold after a task joined, left or was renamed', () => {
   expect(sameRemovals(removing(a, b), removing(a))).toBe(false);
   expect(sameRemovals(removing(a), removing(b))).toBe(false);
   expect(sameRemovals(removing(a), removing({ ...a, title: 'Other' }))).toBe(false);
-});
-
-it('is asked for when a task would be removed', () => {
-  expect(needsAsking(removing(task()))).toBe(true);
-  expect(needsAsking(removing())).toBe(false);
 });
 
 it('drops the snoozes that are past', () => {

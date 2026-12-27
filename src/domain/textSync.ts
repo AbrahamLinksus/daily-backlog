@@ -62,6 +62,8 @@ export const emptyNotionText = {
   remove: 'Remove',
   /** After Remove, when Notion could not be read again: the question stays. */
   notRemoved: 'Nothing was removed. Try again.',
+  /** The line on Today while the question is open; it answers nothing itself (D-94). */
+  onToday: 'Notion returned no tasks. Answer in Backlog.',
 };
 
 /** The Connect Notion sheet (LLD §5.5). */

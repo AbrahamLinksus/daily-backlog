@@ -50,7 +50,8 @@ export function spokenFor(state: RestoreState): string | null {
       return restoreText.done;
     case 'ask': {
       const { day, count } = state.opened;
-      const list = `${restoreText.fileSummary(day, count)}. ${restoreText.willRemove(state.plan.remove.length)}`;
+      const file = `${restoreText.fileSummary(day, count)}. ${restoreText.goesBack}`;
+      const list = `${file} ${restoreText.willRemove(state.plan.remove.length)}`;
       return state.note === null ? list : `${state.note} ${list}`;
     }
   }

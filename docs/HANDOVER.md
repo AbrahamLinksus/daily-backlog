@@ -152,11 +152,11 @@ The four `BACKLOG_` names go in the user-level Gradle file, not in the project. 
 ### 6.4 Restore a backup
 
 1. Read `docs/phone/m6-checklist.md`, Part 3, first.
-2. **Know this before you pick a file.** A file with nothing to remove is restored at once, as soon as you pick it. There is no list and no **Cancel**. Every change made since that backup is undone: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too.
+2. **Know this before you tap Restore.** Every change made since that backup is undone: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too.
 3. Open **Settings**. Tap **Open** on the row **Restore**.
-4. Tap **Choose file**. Pick the backup file you want. Its name is `backlog-<date>.json`.
-5. If the sheet shows a list under **These N tasks will be removed**, nothing has changed yet. Tap **Cancel** if the list is not what you want. Tap **Restore** only if the list is right.
-6. If the sheet shows **No tasks will be removed.** or no list, the restore has already happened. It undid the changes since the backup, as step 2 says.
+4. Tap **Choose file**. Pick the backup file you want. Its name is `backlog-<date>.json`. The sheet shows its date and task count, and the words **Your tasks and settings will go back to how they were in this file.**
+5. Read the list under **These N tasks will be removed**, or the words **No tasks will be removed.** Nothing has changed yet. Tap **Cancel** if you do not want the restore. Tap **Restore** only when you are sure. **Cancel** changes nothing.
+6. Version 5 (versionCode 5) restores at once when no tasks would be removed. Version 6 (versionCode 6) asks first in every case. This section is for version 6.
 7. The app copies your current tasks first, into a `before-restore` file in the backup folder. Use that file to undo a restore you did not want.
 8. If Notion is connected, the restore also changes Notion. Tasks removed by the restore go to Notion's trash.
 9. A restore needs the internet when Notion is connected. Without it the sheet says **Connect to the internet to restore.** and nothing changes.

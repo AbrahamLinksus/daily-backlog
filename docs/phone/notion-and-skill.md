@@ -125,7 +125,7 @@ The skill is in your Claude account. It has your database ID in it already. Only
 | "Notion is busy. Your changes are saved on this phone. Trying again after" and a time | Wait. Nothing to do. |
 | "N changes couldn't be sent. Tap Sync now to try again." | Tap **Sync now**. |
 | "Offline." and "N changes waiting" | Connect to the internet. The changes are sent later, in order. |
-| "Notion returned no tasks. Remove the N tasks on this phone?" with **Keep** and **Remove** | Tap **Keep** if you did not empty Backlog on purpose. Tap **Remove** only if you know those tasks were deleted on purpose. Nothing is removed until you choose. |
+| "Notion returned no tasks. Remove the N tasks on this phone?" with **Keep** and **Remove** | Tap **Keep** if you did not empty Backlog on purpose. Tap **Remove** only if you know those tasks were deleted on purpose. Nothing is removed until you choose. While this question is open, **Today** shows a small line, **Notion returned no tasks. Answer in Backlog.** Tap it to open **Backlog**. |
 
 **Questions the app asks:**
 

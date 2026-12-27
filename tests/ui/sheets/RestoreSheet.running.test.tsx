@@ -105,5 +105,8 @@ describe('RestoreSheet closed before the end', () => {
     await wait(0);
 
     expect(services.backup.restore).not.toHaveBeenCalled();
+    await open(services);
+    expect(screen.getByRole('button', { name: 'Choose file' })).toBeTruthy();
+    expect(screen.queryByTestId('restore-confirm')).toBeNull();
   });
 });

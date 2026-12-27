@@ -17,7 +17,10 @@ export interface Jobs {
 export class SyncJobs {
   private state: Jobs = { syncing: false, answering: null };
   private readonly watchers = new Set<() => void>();
+  /** The question last read aloud, while one is open. */
   private said: string | null = null;
+  /** Whether a line that leads to the open question was read aloud. */
+  private pointed = false;
 
   constructor(private readonly sync: Services['sync']) {}
 
@@ -78,6 +81,17 @@ export class SyncJobs {
       AccessibilityInfo.announceForAccessibility(message);
     }
     this.said = message;
+    if (message === null) this.pointed = false;
+  }
+
+  /**
+   * Says a line that leads to the question: once while it is open, whatever its count, and not after
+   * the question itself. It never keeps the question from being said.
+   */
+  point(words: string): void {
+    if (this.said !== null || this.pointed) return;
+    this.pointed = true;
+    AccessibilityInfo.announceForAccessibility(words);
   }
 
   private set(change: Partial<Jobs>): void {

@@ -27,21 +27,28 @@ export function useToday() {
   return { now, rows, view, earlier, read, packId: read ? packId : undefined };
 }
 
+/** What stands in the card above the rows: tasks left over, and the line about an empty Notion. */
+interface Above {
+  earlier: number;
+  asked: boolean;
+}
+
 /** What sets the height of the header, and what stands where in the list. */
-const placesOf = (rows: Task[], view: CharacterView, earlier: number): string =>
+const placesOf = (rows: Task[], view: CharacterView, above: Above): string =>
   JSON.stringify([
     view.line,
     view.done === view.total,
     view.state === 'given_up',
-    earlier > 0,
+    above.earlier > 0,
+    above.asked,
     rows.map((t) => t.id),
   ]);
 
-export function useTodayActions(rows: Task[], view: CharacterView, earlier: number) {
+export function useTodayActions(rows: Task[], view: CharacterView, above: Above) {
   const { actions } = useServices();
   const run = useAction();
   const nav = useNav();
-  const guard = useTapGuard(placesOf(rows, view, earlier));
+  const guard = useTapGuard(placesOf(rows, view, above));
   /** The last task ticked here, which may be unticked at once. */
   const ticked = useRef<string | null>(null);
   return {

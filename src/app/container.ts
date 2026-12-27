@@ -126,7 +126,7 @@ function syncOf(d: Omit<SyncDeps, 'notion' | 'notionFor' | 'vault'>) {
 
 function publisherOf(d: Omit<ConstructorParameters<typeof Publisher>[0], 'connected'>) {
   // Sent as true also without Notion: false would put "Open the app to finish setup" on the
-  // widget in place of the tasks (SPEC F-10). Waiting for the owner's decision.
+  // widget in place of the tasks (SPEC F-10). The owner wants the tasks to stay (D-93).
   return new Publisher({ ...d, connected: () => true });
 }
 

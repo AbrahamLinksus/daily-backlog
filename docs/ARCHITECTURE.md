@@ -98,7 +98,7 @@ Files, in order: `src/services/taskActions.ts` → `drain.ts` → `src/adapters/
 - **Both sides changed:** the later minute wins, and in the same minute the phone wins. `src/domain/sync/reconcile.ts` decides (§5.3 A).
 - **A create without an answer** is looked for before it is sent again, so no task is made twice (§5.3 D).
 - **One sync at a time:** a lease of 4 minutes in `backlog.db`, in `src/services/sync/lease.ts`.
-- **An emptied Notion** never empties the phone without a question. One rare gap is known and accepted (D-91, §5.3 C).
+- **An emptied Notion** never empties the phone without a question. It is asked in Backlog and Settings; on narrow windows a line on Today leads to Backlog (D-94). One rare gap is known and accepted (D-91, §5.3 C).
 
 ## 6. Reminders, widget and backup
 
@@ -108,7 +108,7 @@ Files, in order: `src/services/taskActions.ts` → `drain.ts` → `src/adapters/
 
 **Widget.** TypeScript sends finished words and pictures for today and the next 7 days (`src/services/widgetSnapshot.ts`). `WidgetModel` adds taps not applied yet, and `WidgetRenderer` draws.
 
-**Backup.** `Backup.runDaily` in `src/services/backup.ts` writes today's file, reads it back, and keeps the newest 7 whole days. It does nothing until a folder is chosen. A restore syncs first if Notion is connected, saves a safety copy, then writes in one transaction. It asks only when tasks would be removed (§10.4).
+**Backup.** `Backup.runDaily` in `src/services/backup.ts` writes today's file, reads it back, and keeps the newest 7 whole days. It does nothing until a folder is chosen. A restore syncs first if Notion is connected and always asks before it changes anything, also when no task would be removed (D-95, §10.4). After the yes it syncs again, saves a safety copy, then writes in one transaction.
 
 ## 7. When work runs
 
@@ -147,4 +147,4 @@ The app asks for a background run every 15 minutes. Android decides when, and on
 
 - `scripts/check.sh` checks private content, format, lint, types, borders, generated files, tests and Kotlin. Coverage must be 90% for domain and services, 80% overall.
 - The sync is tested with a made-up Notion only. The check with the real one is still to do (T-55). Some behaviour only the owner's phone can show: the lists are in `docs/phone/`.
-- Without Notion the widget still acts as connected. The owner is deciding (§4.4).
+- Without Notion the widget still shows the tasks and the character, as decided by the owner (D-93, §4.4).

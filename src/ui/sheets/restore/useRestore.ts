@@ -28,7 +28,7 @@ export function useRestore() {
   }, [words]);
   return {
     state,
-    choose: () => void session.choose(tell),
+    choose: () => void session.choose(),
     confirm: () => void session.confirm(tell),
   };
 }

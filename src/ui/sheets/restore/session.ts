@@ -2,7 +2,7 @@
  * A restore from the chosen file to its result. It lives beside the sheet and not in it, so that a
  * sheet closed and opened again shows the same restore, and a result is never lost.
  */
-import { needsAsking, type RestorePlan } from '../../../domain/backup/restorePlan';
+import type { RestorePlan } from '../../../domain/backup/restorePlan';
 import { restoreText } from '../../../domain/textBackup';
 import type { ShowToast } from '../../nav/ToastContext';
 import type { Services } from '../../services';
@@ -31,8 +31,8 @@ export class RestoreSession {
     };
   };
 
-  /** `tell` is for a result that comes when no sheet is there to show it. */
-  async choose(tell: ShowToast): Promise<void> {
+  /** From the picker to the question. It never restores: only `confirm` does (D-95). */
+  async choose(): Promise<void> {
     if (this.state.k === 'restoring') return;
     const turn = (this.turn += 1);
     this.set({ k: 'start', picking: true, error: null });
@@ -42,20 +42,21 @@ export class RestoreSession {
       if (uri === null) return this.set(START);
       const chosen = await this.read(uri, turn);
       if (turn !== this.turn) return;
-      if (needsAsking(chosen.plan)) {
-        this.set({ k: 'ask', ...chosen, note: null, failed: false });
-      } else await this.run(chosen, false, tell);
+      this.set({ k: 'ask', ...chosen, note: null, failed: false });
     } catch (error) {
       if (turn !== this.turn) return;
       this.set({ k: 'start', picking: false, error: openSentence(error) });
     }
   }
 
-  /** The tap on Restore. A second one finds nothing to do. */
+  /**
+   * The tap on Restore. A second one finds nothing to do. `tell` is for a result that comes when no
+   * sheet is there to show it.
+   */
   async confirm(tell: ShowToast): Promise<void> {
     if (this.state.k !== 'ask') return;
     const { opened, plan } = this.state;
-    await this.run({ opened, plan }, true, tell);
+    await this.run({ opened, plan }, tell);
   }
 
   private async read(uri: string, turn: number): Promise<Chosen> {
@@ -71,8 +72,8 @@ export class RestoreSession {
     }
   }
 
-  private async run(chosen: Chosen, asked: boolean, tell: ShowToast): Promise<void> {
-    const running = { k: 'restoring' as const, ...chosen, asked };
+  private async run(chosen: Chosen, tell: ShowToast): Promise<void> {
+    const running = { k: 'restoring' as const, ...chosen };
     this.set({ ...running, slow: false });
     const end = startLimit(ANSWER_LIMIT_MS, () => this.set({ ...running, slow: true }));
     const { next, words } = await this.attempt(chosen).finally(end);

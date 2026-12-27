@@ -30,6 +30,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
+const GOES_BACK = 'Your tasks and settings will go back to how they were in this file.';
+
 const restoreButton = () => screen.getByTestId('restore-confirm');
 
 describe('RestoreSheet choosing a file', () => {
@@ -56,7 +58,10 @@ describe('RestoreSheet choosing a file', () => {
     expect(screen.getByRole('button', { name: 'Restore' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     expect(services.backup.restore).not.toHaveBeenCalled();
-    expect(announce).toHaveBeenCalledWith('24 Dec 2026, 16 tasks. These 3 tasks will be removed');
+    expect(screen.getByText(GOES_BACK)).toBeTruthy();
+    expect(announce).toHaveBeenCalledWith(
+      `24 Dec 2026, 16 tasks. ${GOES_BACK} These 3 tasks will be removed`,
+    );
   });
 });
 
@@ -195,19 +200,59 @@ describe('RestoreSheet with no removals or a failure', () => {
   });
 });
 
-describe('RestoreSheet when the restore fails', () => {
-  it('RestoreSheet with nothing to remove restores without asking, as needsAsking says', async () => {
-    const services = pickedFileServices(0);
-    await open(services);
+/** The file is chosen, and its question has stood long enough to take a tap. */
+async function chosenWithNothingToRemove() {
+  const services = pickedFileServices(0);
+  const drawn = await open(services);
+  await press('restore-choose');
+  await settle();
+  return { services, ...drawn };
+}
 
-    await press('restore-choose');
+describe('RestoreSheet with nothing to remove', () => {
+  it('RestoreSheet with nothing to remove asks, and restores nothing by itself', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    const { services } = await chosenWithNothingToRemove();
+
+    await wait(60_000);
+
+    expect(services.backup.restore).not.toHaveBeenCalled();
+    expect(screen.getByText('24 Dec 2026, 16 tasks')).toBeTruthy();
+    expect(screen.getByText(GOES_BACK)).toBeTruthy();
+    expect(screen.getByText('No tasks will be removed.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    expect(announce).toHaveBeenCalledWith(
+      `24 Dec 2026, 16 tasks. ${GOES_BACK} No tasks will be removed.`,
+    );
+  });
+});
+
+describe('RestoreSheet answered with nothing to remove', () => {
+  it('RestoreSheet with nothing to remove restores after the tap on Restore', async () => {
+    const { services } = await chosenWithNothingToRemove();
+
+    await press('restore-confirm');
 
     expect(services.backup.restore).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('24 Dec 2026, 16 tasks')).toBeTruthy();
-
     expect(screen.getByText(restoreText.done)).toBeTruthy();
+    expect(screen.queryByText(GOES_BACK)).toBeNull();
+    expect(screen.queryByTestId('restore-confirm')).toBeNull();
   });
 
+  it('RestoreSheet with nothing to remove restores nothing on Cancel', async () => {
+    const { services, close, unmount } = await chosenWithNothingToRemove();
+
+    await press('restore-cancel');
+    await unmount();
+    await wait(1000);
+
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(services.backup.restore).not.toHaveBeenCalled();
+  });
+});
+
+describe('RestoreSheet when the restore fails', () => {
   it.each([
     ['the copy', new SafetyCopyError(), restoreText.safetyCopyFailed],
     ['internet', new NotionOfflineError('query'), restoreText.needsInternet],
