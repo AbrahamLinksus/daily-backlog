@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Notion (T-43): the owner said yes on 27 Dec and the Backlog database exists. Its ID is only in the owner's own skill copy, never here. The access key is the owner's step (T-55).
 - Background run (T-77): Android starts it only with a network; opening the app covers the rest. noNotion.ts is the one stand-in for the sync and must go with T-50. LLD 10.1 still lacks the picker guard details (release after 1.5 s, folder check outside the guard).
 - Backup folders (T-92): Android 11+ gives a folder inside Downloads, not Downloads itself; Google Drive may be missing from the folder picker (check on the Galaxy). LLD is in line up to T-78 except 13.1 `stop(): Promise<boolean>` and the lines listed in .results/T-92/review-reviewer.md.
 - Restore (T-76): T-77 wires ExpoPickedFiles, ExpoSafetyCopies and a sync stand-in that must go once Notion can be connected. LLD 5.3 A, B and D need the three lines for `full` changes before T-47 (.results/T-76, also in T-47 and T-48).

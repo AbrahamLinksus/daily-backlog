@@ -564,12 +564,12 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: tester (records the result) · **Owner step**
 - Depends on: T-42
 - Context: SPEC §6, F-7 step 4 · LLD §12.5 · files: .results/T-43/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The owner said yes before anything was created in Notion
-  - [ ] The Backlog database has exactly the columns and types in SPEC §6
-  - [ ] Its ID is in no tracked file, log or result
-- Result: —
+  - [x] The owner said yes before anything was created in Notion
+  - [x] The Backlog database has exactly the columns and types in SPEC §6
+  - [x] Its ID is in no tracked file, log or result
+- Result: ✅ the owner said yes on 2026-12-27; no Backlog existed before; 12 columns and types read back and equal to SPEC §6; done ahead of T-42 (D-68)
 
 ### T-44 · Words for M3
 - Owner: backend-coder
