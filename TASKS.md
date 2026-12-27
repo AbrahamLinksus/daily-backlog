@@ -608,14 +608,14 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-44, T-45
 - Context: SPEC US-02, F-8 · LLD §5.1, §5.3 A to C, §5.4 · files: src/services/sync/{syncService,pull}.ts, tests/services/sync/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every row of the table in §5.3 B has a test. An incomplete read never removes a task
-  - [ ] When Notion returns nothing, the app asks first and changes nothing
-  - [ ] Two syncs never overlap
-  - [ ] A task with an unsent `full` change (a restore) is not removed by a read (trash, two 404s, another data source), and is not settled while any of the 12 columns differs
-  - [ ] D-87: when Notion returns nothing, tasks with an unsent `full` change are left out of the question and out of Remove
-- Result: —
+  - [x] Every row of the table in §5.3 B has a test. An incomplete read never removes a task
+  - [x] When Notion returns nothing, the app asks first and changes nothing
+  - [x] Two syncs never overlap
+  - [x] A task with an unsent `full` change (a restore) is not removed by a read (trash, two 404s, another data source), and is not settled while any of the 12 columns differs
+  - [x] D-87: when Notion returns nothing, tasks with an unsent `full` change are left out of the question and out of Remove
+- Result: ✅ reviewed three times, 0 critical, 1 major fixed (Remove after a late answer); Jest 2593; tested with FakeNotion only, not wired yet; OPEN: the real Notion (T-55) · approved under D-34 · 6c94b0d
 
 ### T-48 · Send to Notion
 - Owner: backend-coder
@@ -629,6 +629,8 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] Every row of the table in §5.3 D has a test
   - [ ] A `full` change is sent with all 12 columns and `in_trash: false` (a new page after 404). A restored create with source "Chat" or empty that times out after Notion saved it makes no second page and ends with that source
   - [ ] D-87: a `full` change whose page moved to another database makes a new page in Backlog, once, also when the create times out
+  - [ ] `SyncState` `read_failed` (LLD 5.1) is set after a failed or incomplete read, and never replaces `ask_empty`
+  - [ ] The lease outlives the longest single send (4 tries plus waits, about 129 s against 120 s today)
 - Result: —
 
 ### T-49 · Connect, change and disconnect

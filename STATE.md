@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-48, from T-47: when a `full` update becomes a create, clear `notion_page_id` in the same transaction; a `full` create that is sending or uncertain goes through findCreated; pass `toSend` the state after the read; renew the lease before each send; skip the queued change of a task with an unreadable base_json, except a restored one. LLD 5.3 B/C and 5.5 lag behind T-47 rework 2 (s1 to s4, t1: a healed record can move a timed task if the time zone changed and nothing is unsent). By design a Remove after Sync now or a restart takes tasks edited before that new question.
 - LLD 13.2 must say that "cut off" is only told for a picture with a see-through background (T-93). A GIF cut exactly between two whole frames is accepted: it can't be told from one without an end mark.
 - Backup rows (T-79), small and open: a folder picker believed dead that answers after a newer pick would win (`choices` in folderAccess.ts counts answers, not launches); the folder button comes back after 35 s without a word; "Checking the folder" can't be shown until chooseFolder tells when a folder was picked.
 - Notion (T-43): the owner said yes on 27 Dec and the Backlog database exists. Its ID is only in the owner's own skill copy, never here. The access key is the owner's step (T-55).
