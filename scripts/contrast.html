@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-gDqAWtRsd9fIMUfPH6HPWDHEPBgBb42x65UhXIke+hU='; style-src 'sha256-zNn9dDC1aB4esW05fdVq26p6Zf4GqBu2hSAW1sSFzG0='; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Text contrast over the character</title>
+    <style>
+      body {
+        max-width: 46rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+      }
+      th,
+      td {
+        border-bottom: 1px solid silver;
+        padding: 0.4rem 0.5rem;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Text contrast over the character</h1>
+    <p>
+      Measured: the lowest contrast of white row words over the card at 65% on any visible point of
+      the character, and of orange words on their solid card patch; AA needs 4.5 : 1.
+    </p>
+    <p>
+      <label for="files">Choose the SVG files of The Crew, or one pack file:</label>
+      <input id="files" type="file" accept=".svg,.json" multiple autocomplete="off" />
+    </p>
+    <p id="status" role="status"></p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">State</th>
+          <th scope="col">White words</th>
+          <th scope="col">Orange words</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+    <script>
+      'use strict';
+      // The values of src/ui/theme/tokens.ts; tests/scripts/contrast.test.ts compares them.
+      const COLOURS = {
+        page: '#0A0A0A',
+        card: '#1F1F1F',
+        text: '#FFFFFF',
+        accent: '#D97757',
+        seeThrough: 0.65,
+      };
+      const AA = 4.5;
+      const STATES = [
+        'nothing_done',
+        'started',
+        'over_halfway',
+        'nearly_there',
+        'all_done',
+        'given_up',
+      ];
+      const PACK_PICTURE = /^data:(image\/(?:png|webp|jpeg|gif));base64,/;
+      // A drawing has no pixels of its own, so it is measured this large on its longer side.
+      const SVG_SIDE = 1000;
+
+      const rgbOf = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+      const mix = (top, under, alpha) => top.map((v, i) => alpha * v + (1 - alpha) * under[i]);
+
+      function luminance(rgb) {
+        const [r, g, b] = rgb.map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      /**
+       * The lowest WCAG contrast between the text colour and what lies behind it, over every point
+       * of the picture that is not fully empty: the point over the page colour, then the card over
+       * that with the given alpha. Null if no point is visible. `rgba` is four bytes a point.
+       */
+      function lowestContrast(rgba, text, cardAlpha) {
+        const page = rgbOf(COLOURS.page);
+        const card = rgbOf(COLOURS.card);
+        const ink = luminance(rgbOf(text));
+        let lowest = null;
+        for (let at = 0; at < rgba.length; at += 4) {
+          if (rgba[at + 3] === 0) continue;
+          const point = mix([rgba[at], rgba[at + 1], rgba[at + 2]], page, rgba[at + 3] / 255);
+          const behind = luminance(mix(card, point, cardAlpha));
+          const ratio = (Math.max(ink, behind) + 0.05) / (Math.min(ink, behind) + 0.05);
+          if (lowest === null || ratio < lowest) lowest = ratio;
+        }
+        return lowest;
+      }
+
+      function stateOfFile(name) {
+        const found = /^([a-z_]+?)(?:-back|-front)?\.svg$/i.exec(name);
+        const state = found && found[1].toLowerCase();
+        return STATES.includes(state) ? state : null;
+      }
+
+      /** Rounded down, so that a value just under the limit never reads as the limit. */
+      function shown(ratio) {
+        if (ratio === null) return 'nothing visible';
+        const down = (Math.floor(ratio * 100) / 100).toFixed(2);
+        return `${down} : 1 ${ratio >= AA ? 'pass' : 'fail'}`;
+      }
+
+      const lower = (a, b) => (a === null || (b !== null && b < a) ? b : a);
+
+      /** Both colours over one drawn frame, joined with what was found so far. */
+      function measureFrame(frame, width, height, found) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(frame, 0, 0, width, height);
+        const { data } = context.getImageData(0, 0, width, height);
+        return {
+          white: lower(found.white, lowestContrast(data, COLOURS.text, COLOURS.seeThrough)),
+          orange: lower(found.orange, lowestContrast(data, COLOURS.accent, 1)),
+        };
+      }
+
+      async function measureSvg(file, found) {
+        const image = new Image();
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(await file.text())}`;
+        await image.decode();
+        const scale = SVG_SIDE / Math.max(image.naturalWidth, image.naturalHeight);
+        const width = Math.round(image.naturalWidth * scale);
+        const height = Math.round(image.naturalHeight * scale);
+        return measureFrame(image, width, height, found);
+      }
+
+      /** Every frame of a pack picture, as an animated one may be bright in any of them. */
+      async function measurePackPicture(url, found) {
+        const [head, type] = PACK_PICTURE.exec(url);
+        const data = Uint8Array.from(atob(url.slice(head.length)), (c) => c.charCodeAt(0));
+        const decoder = new ImageDecoder({ data, type });
+        await decoder.tracks.ready;
+        await decoder.completed;
+        let all = found;
+        for (let index = 0; index < decoder.tracks.selectedTrack.frameCount; index += 1) {
+          const { image } = await decoder.decode({ frameIndex: index });
+          all = measureFrame(image, image.displayWidth, image.displayHeight, all);
+          image.close();
+        }
+        decoder.close();
+        return all;
+      }
+
+      /** The pictures of a pack file by state, or null if it is not one. Nothing else is read. */
+      async function packJobs(file) {
+        let pack;
+        try {
+          pack = JSON.parse(await file.text());
+        } catch {
+          return null;
+        }
+        if (pack?.format !== 1 || typeof pack.states !== 'object' || !pack.states) return null;
+        const jobs = new Map();
+        for (const state of STATES) {
+          const url = pack.states[state]?.image;
+          if (url !== undefined) jobs.set(state, [(found) => measurePackPicture(url, found)]);
+        }
+        return jobs;
+      }
+
+      function svgJobs(files) {
+        const jobs = new Map();
+        for (const file of files) {
+          const state = stateOfFile(file.name);
+          if (!state) continue;
+          const job = (found) => measureSvg(file, found);
+          jobs.set(state, [...(jobs.get(state) ?? []), job]);
+        }
+        return jobs;
+      }
+
+      /** The words of one state's two cells. */
+      async function cellsOf(jobs) {
+        if (!jobs) return ['no picture', 'no picture'];
+        try {
+          let found = { white: null, orange: null };
+          for (const job of jobs) found = await job(found);
+          return [shown(found.white), shown(found.orange)];
+        } catch {
+          return ['could not be read', 'could not be read'];
+        }
+      }
+
+      function row(cells) {
+        const line = document.createElement('tr');
+        for (const words of cells) line.insertCell().textContent = words;
+        return line;
+      }
+
+      let latest = 0;
+
+      async function measure(files) {
+        const run = (latest += 1);
+        const say = (words) => {
+          document.getElementById('status').textContent = words;
+        };
+        const table = document.getElementById('results');
+        table.replaceChildren();
+        say('Measuring...');
+        const pack = files.find((file) => /\.json$/i.test(file.name));
+        const jobs = pack ? await packJobs(pack) : svgJobs(files);
+        if (run !== latest) return;
+        if (!jobs) return say('This is not a pack file.');
+        for (const state of STATES) {
+          const cells = await cellsOf(jobs.get(state));
+          if (run !== latest) return;
+          table.append(row([state.replace('_', ' '), ...cells]));
+        }
+        const left = pack ? files.length - 1 : files.filter((f) => !stateOfFile(f.name)).length;
+        say(left ? `Done. Files left out: ${left}.` : 'Done.');
+      }
+
+      if (typeof document !== 'undefined') {
+        const input = document.getElementById('files');
+        input.addEventListener('change', () => {
+          const files = [...input.files];
+          // The control would otherwise go on showing the file's name.
+          input.value = '';
+          if (files.length) measure(files);
+        });
+      }
+    </script>
+  </body>
+</html>
