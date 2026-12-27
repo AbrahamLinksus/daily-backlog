@@ -2,5 +2,5 @@
 Agents: 
 | Step | Agent | Status | Note |
 |---|---|---|---|
-| 1 Build | frontend-coder | ⏳ | from main, before T-49 and T-50 |
-| 3 Review | reviewer | · | |
+| 1 Build | frontend-coder | ✅ | Jest 2921, 19 of 19 rule breaks caught; 12/24 h form open |
+| 3 Review | reviewer | ⏳ | |

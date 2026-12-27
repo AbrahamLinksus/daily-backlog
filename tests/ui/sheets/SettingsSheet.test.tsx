@@ -47,6 +47,7 @@ describe('SettingsSheet', () => {
       'Morning summary time, 8:00 AM',
       'Evening review time, 9:00 PM',
       'Open, Reminder setup',
+      'Connect Notion',
       'Change, Character',
       'Choose folder, Backup',
       'Open, Restore',
@@ -54,7 +55,7 @@ describe('SettingsSheet', () => {
     expect(screen.getByRole('switch', { name: 'Reminders' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Character sounds' })).toBeChecked();
     expect(screen.getByRole('switch', { name: 'Hide task names on widget' })).not.toBeChecked();
-    expect(screen.queryByText(/notion|add widget/i)).toBeNull();
+    expect(screen.queryByText(/sync now|add widget/i)).toBeNull();
   });
 
   it('SettingsSheet names The Crew when the chosen pack is gone', async () => {

@@ -67,6 +67,7 @@ describe('counts', () => {
     expect(emptyNotionText.question(16)).toBe(
       'Notion returned no tasks. Remove the 16 on this phone?',
     );
+    expect(emptyNotionText.notRemoved).toBe('Nothing was removed. Try again.');
   });
 
   it('a refused database change says how many changes wait', () => {
