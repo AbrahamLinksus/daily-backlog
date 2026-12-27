@@ -5,6 +5,7 @@ import type { OutboxOp, StoredTask, TaskTx } from '../../ports/store';
 import type { Row } from './rowFields';
 import { decodeSetting } from './settingsCodec';
 import { SqliteOutboxTx } from './sqliteOutboxTx';
+import { SqliteSyncTx } from './sqliteSyncTx';
 import { toTask, upsertTask } from './taskRow';
 
 export async function readSetting<K extends keyof Settings>(
@@ -33,12 +34,14 @@ export async function writeSetting<K extends keyof Settings>(
 /** The store's operations inside one transaction. */
 export class SqliteTaskTx implements TaskTx {
   readonly outbox: SqliteOutboxTx;
+  readonly sync: SqliteSyncTx;
 
   constructor(
     private readonly tx: SqlTx,
     private readonly clock: ClockPort,
   ) {
     this.outbox = new SqliteOutboxTx(tx);
+    this.sync = new SqliteSyncTx(tx);
   }
 
   async get(id: string): Promise<StoredTask | null> {

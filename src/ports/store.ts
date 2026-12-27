@@ -1,5 +1,6 @@
 /** The local store (LLD §3.1) and its send queue (LLD §3.3, §3.5). */
 import type { Settings } from '../domain/settings';
+import type { Agreed } from '../domain/sync/mapping';
 import type { Task } from '../domain/task';
 
 export interface StoredTask extends Task {
@@ -43,6 +44,31 @@ export interface OutboxTx {
   remove(taskId: string): Promise<void>;
 }
 
+/** What the sync keeps of a task beside the task itself (LLD §3.3). */
+export interface SyncRecord {
+  /** The row as last agreed with Notion; null until there is one. */
+  base: Agreed | null;
+  remoteEditedAt: number | null;
+  /** The first 404 of the page. */
+  missingSince: number | null;
+}
+
+/** The sync's own numbers in `meta`. */
+export type SyncMark = 'lease' | 'kept_empty';
+
+export interface SyncTx {
+  /**
+   * All null for a task that has no row. null when what is stored cannot be read: such a task is
+   * neither removed nor written over by the sync.
+   */
+  record(taskId: string): Promise<SyncRecord | null>;
+  /** Does nothing for a task that has no row. `put` and `enqueue` leave the record as it is. */
+  setRecord(taskId: string, record: SyncRecord): Promise<void>;
+  mark(name: SyncMark): Promise<number | null>;
+  /** null removes it. */
+  setMark(name: SyncMark, value: number | null): Promise<void>;
+}
+
 export interface TaskTx {
   get(id: string): Promise<StoredTask | null>;
   all(): Promise<StoredTask[]>;
@@ -56,6 +82,7 @@ export interface TaskTx {
    */
   enqueue(taskId: string, op: OutboxOp, at: number, full?: boolean): Promise<void>;
   outbox: OutboxTx;
+  sync: SyncTx;
   /** False means the action was already applied. */
   markActionApplied(actionId: string): Promise<boolean>;
   getSetting<K extends keyof Settings>(k: K): Promise<Settings[K]>;

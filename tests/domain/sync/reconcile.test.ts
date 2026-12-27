@@ -80,3 +80,35 @@ describe('beyond the table', () => {
     expect(changedColumns(base, row)).toEqual(['notes']);
   });
 });
+
+describe('a restored task, whose change is full (LLD §5.3 A, D-85)', () => {
+  const full = (changedAt: string, over = {}) => ({ ...phone(changedAt, over), full: true });
+  const LATE = '2026-12-25T10:00:00.000Z';
+
+  test.each([
+    { source: 'Chat' },
+    { plainLabels: true },
+    { doneLabel: 'x' },
+    { snoozeLabel: 'x' },
+    { tomorrowLabel: 'x' },
+    { pickLabel: 'x' },
+  ])('reconcile does not settle while %o differs', (over) => {
+    expect(reconcile(base, full(LATE), remote(over, EARLY), 0)).toBe('send_local');
+  });
+
+  test('reconcile settles when all 12 columns are the same', () => {
+    expect(reconcile(base, full(LATE), remote({}, EARLY), 0)).toBe('settle');
+  });
+
+  test('reconcile does not rely on the base', () => {
+    const row = remote({ title: 'Changed later' }, LATE);
+
+    expect(reconcile(row.fields, full(EARLY), row, 0)).toBe('take_remote');
+  });
+
+  test('reconcile of one since deleted compares the minutes', () => {
+    const trashed = { fields: null, changedAt: Date.parse(LATE), full: true };
+
+    expect(reconcile(null, trashed, remote({}, EARLY), 0)).toBe('send_local');
+  });
+});

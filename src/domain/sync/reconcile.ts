@@ -6,6 +6,8 @@ export interface LocalSide {
   fields: RemoteFields | null;
   /** Time of the unsent change on the phone's clock; null when nothing is unsent. */
   changedAt: number | null;
+  /** The unsent change sends every column: a restore (`outbox.full`). `fields` is `toFullFields`. */
+  full?: boolean;
 }
 
 export type Decision = 'nothing' | 'settle' | 'take_remote' | 'send_local';
@@ -31,9 +33,20 @@ export function changedColumns(local: RemoteFields, remote: RemoteFields): Colum
   return EDITABLE.filter((column) => !sameValue(local[column], remote[column]));
 }
 
+const sameRow = (a: RemoteFields, b: RemoteFields): boolean =>
+  ALL.every((column) => sameValue(a[column], b[column]));
+
+const unchanged = (base: RemoteFields | null, remote: RemoteFields): boolean =>
+  base !== null && ALL.every((column) => base[column] === remote[column]);
+
+/** Both sides differ: the later minute wins, and in the same minute the phone (D-13). */
+const newer = (changedAt: number, remote: RemoteTask, skewMs: number): Decision =>
+  minuteOf(changedAt + skewMs) >= minuteOf(remote.editedMs) ? 'send_local' : 'take_remote';
+
 /**
- * `skewMs` is Notion's clock minus the phone's. In the same minute the phone wins (D-13). A change
- * in Notion to columns the app never sends does not compete with the phone's change.
+ * `skewMs` is Notion's clock minus the phone's. A change in Notion to columns the app never sends
+ * does not compete with the phone's change, unless that change is `full`: it is settled only when
+ * all 12 columns are the same, and `base`, which can be from before the restore, is not used.
  */
 export function reconcile(
   base: RemoteFields | null,
@@ -41,12 +54,12 @@ export function reconcile(
   remote: RemoteTask,
   skewMs: number,
 ): Decision {
-  const { fields, changedAt } = local;
-  if (changedAt === null) {
-    const same = base !== null && ALL.every((column) => base[column] === remote.fields[column]);
-    return same ? 'nothing' : 'take_remote';
+  const { fields, changedAt, full } = local;
+  if (changedAt === null) return unchanged(base, remote.fields) ? 'nothing' : 'take_remote';
+  if (full && fields !== null) {
+    return sameRow(fields, remote.fields) ? 'settle' : newer(changedAt, remote, skewMs);
   }
   if (base !== null && changedColumns(base, remote.fields).length === 0) return 'send_local';
   if (fields !== null && changedColumns(fields, remote.fields).length === 0) return 'settle';
-  return minuteOf(changedAt + skewMs) >= minuteOf(remote.editedMs) ? 'send_local' : 'take_remote';
+  return newer(changedAt, remote, skewMs);
 }

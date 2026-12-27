@@ -239,7 +239,7 @@ interface SqlDriver {                       // ExpoSqlDriver in the app, NodeSql
   read<T>(sql: string, args?: SqlValue[]): Promise<T[]>;
   write<T>(work: (tx: SqlTx) => Promise<T>): Promise<T>;   // one exclusive transaction; never nested
 }
-interface StoredTask extends Task { changedAt: number }    // the sync columns of §3.3 join later
+interface StoredTask extends Task { changedAt: number }    // the sync columns of §3.3 are read through SyncTx
 interface TaskStore {
   all(): Promise<Task[]>;
   storeSeq(): Promise<number>;
@@ -254,9 +254,18 @@ interface TaskTx {
   remove(id: string): Promise<void>;
   enqueue(taskId: string, op: 'create' | 'update' | 'trash', at: number, full?: boolean): Promise<void>;
   outbox: OutboxTx;                                        // §5
+  sync: SyncTx;                                            // §5
   markActionApplied(actionId: string): Promise<boolean>;   // false = already applied
   getSetting<K extends keyof Settings>(k: K): Promise<Settings[K]>;
   setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void>;
+}
+interface SyncRecord { base: Agreed | null; remoteEditedAt: number | null; missingSince: number | null }
+type SyncMark = 'lease' | 'kept_empty';                    // rows in meta, §3.3
+interface SyncTx {
+  record(taskId: string): Promise<SyncRecord | null>;      // null: cannot be read (§5.5); all members null: no row
+  setRecord(taskId: string, record: SyncRecord): Promise<void>;
+  mark(name: SyncMark): Promise<number | null>;
+  setMark(name: SyncMark, value: number | null): Promise<void>;   // null removes it
 }
 interface KeyVault { get(): Promise<string | null>; set(key: string): Promise<void>; clear(): Promise<void> }
 interface Settings {
@@ -274,6 +283,10 @@ interface Settings {
 File `backlog.db`, opened only by TypeScript. `PRAGMA journal_mode=WAL`; every connection, including the one opened for an exclusive transaction, sets `busy_timeout=5000`, `synchronous=FULL` and `foreign_keys=ON`. FULL means that a power cut cannot lose a saved tap (D-38). `PRAGMA user_version` drives numbered migrations; all pending ones run in one transaction.
 
 **As built:** migration 1 makes `tasks` (without `local_rev`, `base_json`, `remote_edited_at` and `missing_since`), its two indexes, `applied_actions`, `settings` and `meta`. Migration 2 adds those four columns, `outbox` with its index, `packs`, `pack_pictures`, `pack_sounds` and `included_seen`.
+
+**`base_json`** holds an `Agreed` (`src/domain/sync/mapping.ts`) as JSON: Notion's row as last agreed (`fields`), plus the `day` and `time` the phone had for it then (D-86). It stays on the phone. No migration is needed: the column is text, and nothing wrote to it before T-47.
+
+**Marks of the sync in `meta`:** `sync_lease` is the time the lease ends (§5.4). `sync_kept_empty` is 1 after Keep (§5.3 C). A mark that is not set has no row, so they need no migration either.
 ```mermaid
 erDiagram
   tasks ||--o| outbox : "has unsent change"
@@ -298,7 +311,7 @@ erDiagram
     int created_at "Notion created_time once linked"
     int changed_at "time of the last local edit"
     int local_rev "plus 1 per local edit"
-    text base_json "row as last agreed with Notion"
+    text base_json "row as last agreed with Notion, plus the phone's day and time"
     text remote_edited_at
     int missing_since "first 404, else null"
     int snoozed_until "phone only"
@@ -327,7 +340,7 @@ erDiagram
   }
   meta {
     text key PK
-    int value "store_seq"
+    int value "store_seq, sync_lease, sync_kept_empty"
   }
   packs {
     text id PK
@@ -491,9 +504,9 @@ The drain runs, as part of a publish, at app start, on returning to the app, on 
 
 ## §5 Notion sync
 - **Responsibility:** make the local store and the Notion database agree without losing tasks.
-- **Path(s):** `src/services/sync/` (`syncService`, `pull`, `push`, `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
+- **Path(s):** `src/services/sync/` (`syncService`, `pull`, `rows`, `missing`, `emptyRead`, `lease`; later `push`, `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
 - **Depends on:** §1, §3, §4 `Publisher` and `ActionDrain`
-- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, and both files of `src/domain/sync/`. `src/services/sync/` does not exist yet and the container creates no Notion client, so the app does not sync yet. `src/app/noNotion.ts` stands in: it sends nothing and gives a restore no tasks. T-50 wires the real parts and deletes it
+- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, both files of `src/domain/sync/`, and the reading half of `src/services/sync/`: `syncNow` and `answerEmpty` (T-47). Sending (T-48) and `connect`, `choose` and `disconnect` (T-49) are not built; until T-48, `syncNow('change')` does nothing. The container creates neither the service nor a Notion client, so the app does not sync yet. `src/app/noNotion.ts` stands in: it sends nothing and gives a restore no tasks. T-50 wires the real parts and deletes it
 
 ### §5.1 Interfaces / signatures
 ```ts
@@ -513,17 +526,26 @@ interface RemoteTask { pageId: string; createdMs: number; editedMs: number; fiel
 type SyncState =
   | { kind: 'not_connected' } | { kind: 'ok'; at: number } | { kind: 'offline'; since: number }
   | { kind: 'no_access' } | { kind: 'missing_column'; name: string }
-  | { kind: 'busy'; until: number } | { kind: 'ask_empty'; count: number };
+  | { kind: 'busy'; until: number } | { kind: 'ask_empty'; count: number }
+  | { kind: 'read_failed' };                                              // designed, not built; see below
 class SyncService {
   syncNow(reason: 'open' | 'manual' | 'background' | 'change'): Promise<SyncState>;
-  answerEmpty(remove: boolean): Promise<void>;
+  answerEmpty(remove: boolean): Promise<void>;                            // read the state again afterwards (§5.3 C)
   connect(key: string): Promise<{ id: string; name: string }[]>;          // throws NoAccessError
   choose(ds: { id: string; name: string }): Promise<{ count: number }>;   // "Connected, 16 tasks"
   disconnect(): Promise<void>;
 }
 reconcile(base: RemoteFields | null, local: LocalSide, remote: RemoteTask, skewMs: number): Decision
+interface LocalSide { fields: RemoteFields | null; changedAt: number | null; full?: boolean }   // fields null: deleted here
 type Decision = 'nothing' | 'settle' | 'take_remote' | 'send_local';
 ```
+
+**`read_failed`: online, but the read failed or was incomplete. Designed, not built.** The words are `syncText.readFailed`.
+- **Set** by a sync that reads (`open`, `manual`, `background`), when the query of the range fails after its retries, is refused without a wrong column, or gives an odd answer (`NotionUnavailableError`, `NotionRequestError`, `NotionDataError`), and when it comes back with `complete: false`. The rows of an incomplete read are still merged.
+- **Not set** for a failure with a state of its own (`offline`, `busy`, `no_access`, `missing_column`), nor for one that is not Notion's (`KeyVaultError`, `StoreBusyError`, a lost lease, a failed drain): those keep the state before. While the empty-Notion question is open, `ask_empty` stays, because the send part goes by it (§5.3 C).
+- **Cleared** by the next sync that reads: `ok` or `ask_empty` after a complete read, or the state of another failure. Sending alone never sets or clears it. `disconnect` gives `not_connected`.
+- It is stored like the other states, so it also needs its line in `SYNC_MEMBERS` (`src/adapters/sqlite/settingsCodec.ts`).
+- **As built until then:** both cases keep the state before and are only logged (`sync.failed`, `sync.incomplete`).
 
 ### §5.2 Contracts
 Host `https://api.notion.com`, header `Notion-Version: 2026-12-01`, 15 s timeout.
@@ -554,7 +576,7 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 
 "Never" and "on create only" have one exception: restore (§10) sends every column (`outbox.full`, built by `toFullFields` in `mapping.ts`).
 
-- **Reading Day:** the raw text is kept in `base_json`. If it is unchanged, the local day and time stay as they are, so travelling does not move tasks. If it changed, a time with an offset is converted to the phone's zone. Seconds are dropped; an end date is ignored.
+- **Reading Day:** `base_json` (§3.3) keeps Notion's raw text and the day and time the phone showed for it (D-86). While Notion's text is unchanged, that day and time are used again, so travelling does not move tasks; and while the task still has them, the raw text is what is sent back. If Notion's text changed, a time with an offset is converted to the phone's zone. Seconds are dropped; an end date is ignored.
 - `RemoteFields` holds the raw values in one fixed key order, so "changed" means its JSON differs.
 - A title over 200 characters is cut for display only and is sent back only if the owner edits it.
 
@@ -573,11 +595,15 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 
 `last_edited_time` is only exact to the minute, so both times are cut to the minute. The phone's time is first corrected by `NotionApi.skewMs()` (Notion's `Date` header minus the phone's clock, from the latest response). The later minute wins for the whole task. **Same minute: the phone wins** (D-13), because its change is a direct tap that exists nowhere else yet. The five columns the app never sends always follow Notion, so approving puns in chat is never undone by a tick on the phone.
 
-**A restored task (§10.4)** has an unsent change marked `full`. A `full` change is compared on all 12 columns before it is settled, and the five columns above are sent, not taken from Notion. `reconcile` does not know `full` yet; T-47 adds it.
+**A restored task (§10.4)** has an unsent change marked `full`. A `full` change is compared on all 12 columns before it is settled, and the five columns above are sent, not taken from Notion. `base` is not used for it, as it can be from before the restore.
+
+**Rows the phone does not know** become new tasks, with two exceptions:
+- **A blank title:** the row is still being typed. It is left out until it has a title; only the number of such rows is logged.
+- **Possibly the app's own create:** Source "App", the title of a task whose create is `sending` or `uncertain`, and created since `sent_at` minus 1 minute. It is left for `findCreated` to link (D), as adding it here would make a second task.
 
 **B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, each linked local task that is missing goes through the steps below.
 
-A task with an unsent change marked `full` (a restore, §10.4) is skipped here: it is not removed for `in_trash`, 404 or another data source. The send part writes it, with `in_trash: false`, or as a new page after a 404. A `full` change that has since become a `trash` is sent as a trash.
+A task with an unsent change marked `full` (a restore, §10.4) is skipped here: it is not removed for `in_trash`, 404 or another data source. The send part writes it, with `in_trash: false`, or as a new page after a 404 or a move to another data source (D). A `full` change that has since become a `trash` is sent as a trash.
 
 1. Locally done, `doneOn` older than 30 days, nothing unsent → drop it from the phone. It left the range. No request.
 2. Otherwise ask Notion for that page:
@@ -590,13 +616,27 @@ A task with an unsent change marked `full` (a restore, §10.4) is skipped here: 
 | Found, other data source | Moved out of Backlog | Remove from the phone |
 | 404 | Gone, or hidden for a moment | Note `missing_since`; remove only when a later complete sync, at least 60 s on, gets 404 again |
 | 401, 403 | Key problem | Stop, state `no_access`, delete nothing |
-| 429, 5xx, offline | Unknown | Leave it for the next sync |
+| 429, 5xx, offline | Unknown | Leave it for the next sync. 429 and offline also end the checks; the answers before them still count |
 
-At most 20 such checks per sync; the rest wait. An incomplete read (cursor error, 10,000 limit) skips this step.
+At most 20 such checks per sync, those with a first 404 before the others. After 60 s of checking no further page is asked about. The rest wait and are not removed. An incomplete read (cursor error, 10,000 limit) skips this step.
 
-**C. Notion returns no rows at all** while the phone has linked tasks: change nothing, set `ask_empty`, and ask "Notion returned no tasks. Remove the 16 on this phone?" with Keep / Remove. Keep leaves them; the question returns only after Sync now.
+**C. Notion returns no rows at all** while the phone has linked tasks: no task on the phone is changed, the state becomes `ask_empty`, and the app asks "Notion returned no tasks. Remove the 16 on this phone?" with Keep / Remove. A row with a blank title counts as a row.
 
-**Open, before T-47:** what C does with tasks that have an unsent `full` change. As written, the question comes before they are sent, and Remove would delete them.
+- **Not counted:** tasks with an unsent `full` change (D-87), done tasks that have left the 30 days (B, step 1), and tasks whose sync record cannot be read (§5.5). If only such tasks exist, nothing is asked.
+- **Sending while the question is open:** the send part still runs, but only for `full` changes that are not a `trash` (D-87). All other changes wait. `toSend` in `emptyRead.ts` picks them.
+- **Keep** leaves the tasks and sets `sync_kept_empty`. The question then returns only after Sync now. The mark is cleared when Notion has rows again or the question is asked again.
+- **Remove reads Notion again** first, under the lease:
+
+| Second read | What happens |
+|---|---|
+| Complete, still empty | Removes, in one transaction, only the tasks the question counted that are unchanged since (same task, same unsent change), with their unsent changes |
+| Rows are back | Removes nothing, merges the rows without the checks of B, and the question ends |
+| Fails or is incomplete | Removes nothing, the question stays |
+
+- What the question counted is held in memory. Later `open` and `background` reads keep the first list; Sync now makes a new one. After a restart, a Remove before any new read removes nothing and asks again with a new count.
+- `answerEmpty` does nothing if the state is no longer `ask_empty` or another sync holds the lease, so the screen reads the state again afterwards.
+
+**Open, the owner decides:** whether nothing may be removed until the question is answered, and after Keep until Sync now; as built, B runs again as soon as Notion returns any row, such as a restored task just sent.
 
 **D. Failures**
 | Answer | What happens |
@@ -609,7 +649,9 @@ At most 20 such checks per sync; the rest wait. An incomplete read (cursor error
 
 A create always sends Source "App", so `findCreated` can find it. A `full` task with another source gets it in an update right after, and its row is cleared only then. `toFullFields` gives the task's own source, so the sender puts "App" over it for a create.
 
-**Open, before T-48:** a `full` change whose page is now in another data source. An update there would fail on the missing columns.
+**A `full` change whose page is gone or moved.** If the read before the update (§5.4) answers 404 or another data source, the task gets a new page in Backlog (D-87). The moved page is left as it is.
+
+So that a create that times out does not make a second page, one transaction before the request turns the outbox row into a `create` without the old page id, in state `sending` with a new `sent_at`. The task's `notion_page_id` is cleared with it, because an edit made meanwhile takes the page id from there first (`mergeEdit` in `src/adapters/sqlite/outboxMerge.ts`) and would turn the row back into an update of the old page. After a timeout the row is `uncertain` like any other create, and `findCreated` looks before anything is sent again.
 
 One request at a time, at least 350 ms apart. A failed row is tried again after its task is edited or on Sync now.
 
@@ -634,9 +676,9 @@ sequenceDiagram
   S->>S: publish (§4)
 ```
 - `change` runs only the send part, 1 s after the last tap. Before each update it reads that page and applies rule A. A full read follows if the last one is over 60 s old.
-- **Lease:** a row in `meta` with an expiry of 2 minutes stops two syncs overlapping. A second request made during a sync runs once after it.
+- **Lease:** a row in `meta` with an expiry of 2 minutes stops two syncs overlapping (`lease.ts`). Every write checks it and renews it in the same transaction; a sync that lost it writes nothing more. It is not renewed during a request, so the sender must renew it before each send (T-48). A second request made during a sync runs once after it. If another instance holds the lease, nothing is read and the state stays; the publish still runs.
 - An update sends only columns that differ from base. A `full` one sends all 12.
-- After a restore, `base_json`, `missing_since` and an outbox state of `sending` or `uncertain` can still be from before it. The sync must not rely on them for a `full` change, and sets all of them afresh once it is sent.
+- After a restore, `base_json`, `missing_since` and an outbox state of `sending` or `uncertain` can still be from before it. The sync must not rely on them for a `full` change, and sets all of them afresh once it is sent. One exception: a `create` that is `sending` or `uncertain` always goes through `findCreated` first (§5.3 D), also a `full` one.
 - **Background, as built (`src/app/background.ts`):** `expo-background-task`, task `BacklogBackground`, `minimumInterval: 15`. It publishes, which drains first, then runs the backup (§10.2). With the sync (T-50): drain, sync, publish, backup. A run is given up after 5 minutes.
 - The library runs it only while the phone has a network connection, and not while the app is on screen. Neither can be changed.
 
@@ -645,7 +687,8 @@ sequenceDiagram
 - Before connecting, tasks work locally and wait in the outbox as `create`; they are sent after `choose`.
 - `choose` checks all 12 columns and types before saving anything. A different database than before is allowed only with an empty outbox, asks first, and replaces the local copy.
 - `disconnect` deletes the key and keeps the tasks. The question before it says that tasks stay on the phone and in Notion, and how many unsent changes will not reach Notion (D-77).
-- The words are in `src/domain/textSync.ts` (D-77). It also has words for "online, but reading failed after its retries"; `SyncState` has no state for that yet.
+- The words are in `src/domain/textSync.ts` (D-77). `syncText.readFailed` belongs to the state `read_failed` (§5.1), which is not built yet.
+- **A sync record that cannot be read** (`base_json`, `remote_edited_at` or `missing_since`): `SyncTx.record` gives null. The sync does not write over, remove or count that task, and logs `sync.record_unreadable` with its id. Its unsent change stays queued, and the sender must skip it (T-48). The other tasks sync as usual.
 - The key goes only into the `Authorization` header. Error objects carry status, Notion's error code and path, never headers or bodies.
 
 ## §6 Reminders
@@ -1073,7 +1116,7 @@ interface FolderFile {
 }                                                       // has its name; one already gone counts as removed
 interface FolderListing { files: FolderFile[]; complete: boolean }   // complete false: still loading, or said it failed
 interface FolderAccess {
-  pick(): Promise<string | null>;                       // null: picker closed; throws FolderNotSupportedError
+  pick(): Promise<string | null>;                       // null: see the guard below; throws FolderNotSupportedError
   files(folder: string): Promise<FolderListing>;        // files only, never folders; fails if the folder is not reached
                                                         // or does not answer within 30 s
   create(folder: string, name: string): Promise<FolderFile>;   // exactly that name, or it fails and leaves no new file;
@@ -1086,6 +1129,11 @@ interface RestoreSync { beforeRestore(doneSince: Day): Promise<Task[]> }   // fu
                                                         // gives queryRange(doneSince, today − 30) as tasks
 ```
 **One guard for all pickers** (`PickerGuard`): picture, sound, pack file, pack folder, backup file and backup folder. While one is open, another opens nothing and answers null, the same as a closed picker.
+
+- **It frees itself:** Android can destroy the activity under a picker, and then no answer comes. If a pick is still unanswered 1.5 s (`ANSWER_WAIT_MS`) after the app is `active` again, the guard is free. Leaving the app again before that cancels the wait. The container passes on React Native's `AppState`.
+- **The old pick is not settled:** a late answer still reaches its own caller, and cannot free the guard for a newer pick.
+- **The folder check is outside the guard** (`GuardedFolderAccess`): it can take up to 30 s, and other pickers work meanwhile.
+- **`FolderAccess.pick()` answers null** when the picker was closed, when another picker is open, or when a newer folder was chosen while this one was being checked.
 
 ### §10.2 Contracts: daily file
 1. Runs at app open, on each return to the app and in the background task (§5.4), each time after the publish, or after waiting 30 s for one that hangs. One at a time, also with folder choice and restore. No folder chosen: nothing happens. File name `backlog-YYYY-MM-DD.json`.
@@ -1393,7 +1441,7 @@ Receivers: `AlarmReceiver`, `SystemEventReceiver`, `ActionReceiver`, `DismissRec
 
 Background `bg`, radius 26 or the system's on Android 12+. System font: custom fonts are not reliable in widgets. Pictures are scaled to the drawn size to stay under Android's memory limit. The provider declares 4 × 2, resizable both ways, `updatePeriodMillis = 0`.
 
-**Pictures:** `inspect` treats alpha above 8 as part of the character; touching the top, left or right edge gives `cutOff`; the bottom does not count. `save` trims the empty border, scales the longer side to 1000 px at most, and writes WebP with transparency. Animated files are kept as they are, plus a still first frame for the widget, notifications and reduced motion. Work runs off the main thread.
+**Pictures:** `inspect` treats alpha above 8 as part of the character; touching the top, left or right edge gives `cutOff`; the bottom does not count. The owner is told "cut off" only for a picture with a see-through background (T-93), because one without always touches the edges. `save` trims the empty border, scales the longer side to 1000 px at most, and writes WebP with transparency. Animated files are kept as they are, plus a still first frame for the widget, notifications and reduced motion. Work runs off the main thread.
 
 **A WebP kept as it is (D-83):** a still WebP that comes in with a pack is stored byte for byte, so saving and importing a pack again and again loses nothing. All of these must hold, else it is written again like any picture:
 - At most 1000 px on its longer side, and at most 2 px of empty border on each side.
@@ -1580,6 +1628,12 @@ D-36 to D-39 and D-41 were made while the owner was away (D-34) and still wait f
 
 | Milestone | Section | Change | Why | Ref |
 |---|---|---|---|---|
+| M6, so far | §3.1, §3.3, §5, §5.3 to §5.5 | Reading from Notion as built: `TaskTx.sync`, two marks in `meta`, rows left out, Remove reads again, 60 s for page checks, unreadable records | As built; Remove must not take what the question did not count | T-47 |
+| M6, so far | §5.1, §5.5 | State `read_failed`, designed and not built | The owner must see that the latest tasks could not be read | for T-48 to T-52 |
+| M6, so far | §13.2 | "Cut off" only for a picture with a see-through background | One without always touches the edges | T-93 |
+| M6, so far | §3.3, §5.2 | `base_json` also holds the phone's day and time; no migration | A task keeps its day and time when the owner travels | D-86 |
+| M6, so far | §5.3, §5.4 | The open points in C and D are decided: restored tasks are kept and sent when Notion is empty, and get a new page when theirs has moved | A restore matters most when Notion is empty | D-87 |
+| M6, so far | §10.1 | The picker guard frees itself, does not cover the folder check, and when `pick()` answers null | As built | T-77 |
 | M6, so far | §5.3, §5.4 | Rules for a `full` change in A, B and D; two open points in C and D | A sync must not lose a restored task | T-76, for T-47 and T-48 |
 | M6, so far | §0.2, §4.4, §5.4, §10.1, §10.2 | The backup is wired: at app open, on return and in the background task, after the publish; `noNotion.ts`; one guard for all pickers | A slow folder must not delay a reminder; two pickers at once would lose an answer | T-77 |
 | M6, so far | §10.1, §10.4, §10.5 | Restore as built: second sync at the yes, matching, safety copies, 3 tries, known limits; `chooseFile` and the ports in `restore.ts` | As built; nothing is written without a copy of what was there | T-76 |

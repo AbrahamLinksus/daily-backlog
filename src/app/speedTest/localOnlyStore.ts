@@ -5,7 +5,7 @@
  */
 import type { Settings } from '../../domain/settings';
 import type { Task } from '../../domain/task';
-import type { OutboxOp, OutboxTx, StoredTask, TaskStore, TaskTx } from '../../ports/store';
+import type { OutboxOp, OutboxTx, StoredTask, SyncTx, TaskStore, TaskTx } from '../../ports/store';
 import { isMadeUp } from './madeUpTasks';
 
 class LocalOnlyTx implements TaskTx {
@@ -13,6 +13,10 @@ class LocalOnlyTx implements TaskTx {
 
   get outbox(): OutboxTx {
     return this.tx.outbox;
+  }
+
+  get sync(): SyncTx {
+    return this.tx.sync;
   }
 
   get(id: string): Promise<StoredTask | null> {
