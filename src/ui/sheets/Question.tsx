@@ -13,47 +13,58 @@ interface Answer {
   onPress: () => void | Promise<unknown>;
 }
 
-interface Props {
-  title: string;
-  body?: string;
+interface AnswersProps {
   safe: Answer;
   /** The one that loses something, in the danger colour. */
   risky: Answer;
-  /** Holds the safe answer back while the risky one is at work. */
+  /** Holds both answers back while the question's work runs. */
   busy?: boolean;
   /** Of the two buttons together. */
   testID: string;
 }
 
-export function Question({ title, body, safe, risky, busy = false, testID }: Props) {
+interface Props extends AnswersProps {
+  title: string;
+  body?: string;
+}
+
+/** The two buttons of a question: side by side, or one above the other. */
+export function Answers({ safe, risky, busy = false, testID }: AnswersProps) {
   const stacked = useStacked();
   const cell = !stacked && styles.half;
   return (
+    <View style={stacked ? styles.column : styles.row} testID={testID}>
+      <View style={cell}>
+        <Button
+          busy={busy}
+          label={safe.label}
+          onPress={safe.onPress}
+          outline
+          snug={stacked}
+          testID={safe.testID}
+        />
+      </View>
+      <View style={cell}>
+        <Press
+          busy={busy}
+          face={[styles.risky, stacked && styles.snug]}
+          onPress={risky.onPress}
+          ripple={colors.bg}
+          {...(stacked ? {} : { style: styles.fill })}
+          testID={risky.testID}
+        >
+          <Text style={styles.riskyText}>{risky.label}</Text>
+        </Press>
+      </View>
+    </View>
+  );
+}
+
+export function Question({ title, body, ...answers }: Props) {
+  return (
     <SheetFrame close={false} title={title}>
       {body === undefined ? null : <Text style={styles.body}>{body}</Text>}
-      <View style={stacked ? styles.column : styles.row} testID={testID}>
-        <View style={cell}>
-          <Button
-            busy={busy}
-            label={safe.label}
-            onPress={safe.onPress}
-            outline
-            snug={stacked}
-            testID={safe.testID}
-          />
-        </View>
-        <View style={cell}>
-          <Press
-            face={[styles.risky, stacked && styles.snug]}
-            onPress={risky.onPress}
-            ripple={colors.bg}
-            {...(stacked ? {} : { style: styles.fill })}
-            testID={risky.testID}
-          >
-            <Text style={styles.riskyText}>{risky.label}</Text>
-          </Press>
-        </View>
-      </View>
+      <Answers {...answers} />
     </SheetFrame>
   );
 }

@@ -10,17 +10,22 @@ interface Action {
   label: string;
   onPress: () => void | Promise<unknown>;
   testID: string;
+  /** Takes no tap while something it started is under way. */
+  busy?: boolean;
 }
 
 interface Props {
   title: string;
   note: string;
+  /** A second line under the note, in the danger colour when `bad`. */
+  /** `quiet` where the caller has it spoken itself. */
+  status?: { text: string; bad: boolean; quiet?: boolean } | undefined;
   /** Left out while there is nothing to press yet. */
   action?: Action | undefined;
   testID?: string;
 }
 
-export function SettingRow({ title, note, action, testID }: Props) {
+export function SettingRow({ title, note, status, action, testID }: Props) {
   // With large text the button goes below the words, which would else break inside a word.
   const large = useWindowDimensions().fontScale >= LARGE_TEXT;
   return (
@@ -30,9 +35,18 @@ export function SettingRow({ title, note, action, testID }: Props) {
         <Text accessibilityLiveRegion="polite" style={styles.note}>
           {note}
         </Text>
+        {status ? (
+          <Text
+            accessibilityLiveRegion={status.quiet ? 'none' : 'polite'}
+            style={[styles.note, status.bad && styles.bad]}
+          >
+            {status.text}
+          </Text>
+        ) : null}
       </View>
       {action ? (
         <Press
+          busy={action.busy ?? false}
           face={[styles.pill, large && styles.snug]}
           label={action.label}
           onPress={action.onPress}
@@ -61,6 +75,7 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   title: { ...type.body, color: colors.text },
   note: { ...type.small, color: colors.muted },
+  bad: { color: colors.danger },
   pill: {
     minHeight: 44,
     paddingHorizontal: 12,
