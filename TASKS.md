@@ -1013,11 +1013,11 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: backend-coder
 - Depends on: T-75
 - Context: SPEC US-18, F-9 · LLD §10.1, §10.2 · files: native/pictures/DocumentFolder.kt (or a shared part of it), native/module/*, src/ports/files.ts, src/adapters/files/folderAccess.ts, ktest/**, tests/adapters/files/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
   - [ ] The Downloads entry of the picker and cloud folders work, with file names looked up in our own Kotlin code, without a new permission or package
-  - [ ] Only our own dated files are ever removed, also when a folder lists its files late or incompletely
-- Result: —
+  - [x] Only our own dated files are ever removed, also when a folder lists its files late or incompletely
+- Result: ✅ reviewed twice, 0 critical, 3 major fixed, 4 minor open (a folder with two calls that never return stays closed until a restart; daily files are read back up to 10 MiB); Jest 2422, Kotlin 470; tested with stand-ins only; OPEN on a device: a folder inside Downloads, a cloud folder, saving a pack, Back in the picker · approved under D-34 · ebcf56c
 
 ### T-76 · Restore with a removal list
 - Owner: backend-coder
