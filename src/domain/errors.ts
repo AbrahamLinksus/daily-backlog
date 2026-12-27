@@ -113,6 +113,18 @@ export class MissingColumnError extends Error {
   }
 }
 
+/** Another database was chosen while changes wait for the one before. */
+export class UnsentChangesError extends Error {
+  override name = 'UnsentChangesError';
+
+  constructor(
+    readonly changes: number,
+    readonly disconnected: boolean,
+  ) {
+    super('UnsentChangesError');
+  }
+}
+
 /** The phone's secure storage failed. */
 export class KeyVaultError extends Error {
   override name = 'KeyVaultError';

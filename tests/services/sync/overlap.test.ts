@@ -54,7 +54,7 @@ it('of two instances: the second leaves the store alone while the first holds th
   const first = s.sync.syncNow('open');
   await gate.reading(1);
 
-  expect(await other.syncNow('manual')).toEqual({ kind: 'not_connected' });
+  expect(await other.syncNow('manual')).toEqual({ kind: 'read_failed' });
   expect(gate.seen.started).toBe(1);
   gate.letGo();
   await first;
@@ -77,7 +77,7 @@ it('a sync whose lease another took over writes nothing more', async () => {
   gate.letGo();
   await slow;
   expect(await s.tasks()).toEqual([]);
-  expect(await s.state()).toEqual({ kind: 'not_connected' });
+  expect(await s.state()).toEqual({ kind: 'read_failed' });
   gate.letGo();
   await other;
   expect(await s.titles()).toEqual(['From Notion']);

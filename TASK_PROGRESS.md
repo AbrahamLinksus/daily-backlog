@@ -2,5 +2,5 @@
 Agents: 
 | Step | Agent | Status | Note |
 |---|---|---|---|
-| 1 Build | backend-coder | ⏳ | from main |
-| 3 Review | reviewer | · | |
+| 1 Build | backend-coder | ✅ | Jest 2920, 27 of 27 rule breaks caught |
+| 3 Review | reviewer | ⏳ | |

@@ -26,3 +26,7 @@ export interface Settings {
   lastBackup: { day: Day; ok: boolean } | null;
   sync: SyncState;
 }
+
+/** Disconnecting keeps the database's id, so the sync state says whether the app is connected. */
+export const isConnected = (s: Pick<Settings, 'dataSourceId' | 'sync'>): boolean =>
+  s.dataSourceId !== null && s.sync.kind !== 'not_connected';

@@ -7,6 +7,7 @@ import type { OutboxOp, StoredTask } from '../../../src/ports/store';
 import { Push } from '../../../src/services/sync/push';
 import { SyncService, type SyncDeps } from '../../../src/services/sync/syncService';
 import { FAKE_SOURCE, FakeNotion } from '../../fakes/FakeNotion';
+import { FakeVault } from '../../fakes/fakeVault';
 import { servicesFixture } from '../setup';
 
 export const MINUTE = 60_000;
@@ -71,10 +72,19 @@ export function syncFixture({ sends = true } = {}) {
     const s = await services();
     const notion = new FakeNotion();
     s.clock.value = { ms: notion.nowMs, day: dayOf(2026, 12, 24), time: clockOf(13, 0) };
-    await s.store.mutate((tx) => tx.setSetting('dataSourceId', FAKE_SOURCE));
+    await s.store.mutate(async (tx) => {
+      await tx.setSetting('dataSourceId', FAKE_SOURCE);
+      await tx.setSetting('sync', { kind: 'read_failed' });
+    });
+    const vault = new FakeVault('test-key');
     const deps: SyncDeps = {
       ...{ store: s.store, notion, drain: s.drain, publisher: s.publisher },
-      ...{ clock: s.clock, logger: s.logger, ids: syncIds() },
+      ...{ clock: s.clock, logger: s.logger, ids: syncIds(), vault },
+      // Any other key than the fake one is a wrong key.
+      notionFor: (key) => {
+        if (!key.startsWith('test-key')) notion.fail('wrong_key');
+        return notion;
+      },
     };
     const sync = new SyncService(deps);
     const phone = phoneSide(s, notion);
@@ -87,7 +97,7 @@ export function syncFixture({ sends = true } = {}) {
       if (!found) throw new Error('not pulled');
       return found;
     };
-    return { ...s, ...phone, ...notionSide(notion), notion, deps, sync, pulled };
+    return { ...s, ...phone, ...notionSide(notion), notion, deps, sync, pulled, vault };
   };
 }
 

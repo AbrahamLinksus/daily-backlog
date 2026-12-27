@@ -139,7 +139,7 @@ it('syncNow with taps that cannot be read keeps the last state', async () => {
     throw new Error('bridge');
   };
 
-  expect(await s.sync.syncNow('open')).toEqual({ kind: 'not_connected' });
+  expect(await s.sync.syncNow('open')).toEqual({ kind: 'read_failed' });
   expect(s.notion.calls).toEqual([]);
 });
 

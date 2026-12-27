@@ -176,7 +176,7 @@ it('syncNow with a key that cannot be read keeps the last state', async () => {
     throw new KeyVaultError('secure storage: read failed');
   };
 
-  expect(await s.sync.syncNow('open')).toEqual({ kind: 'not_connected' });
+  expect(await s.sync.syncNow('open')).toEqual({ kind: 'read_failed' });
 });
 
 it('syncNow while the store stays busy keeps the last state', async () => {
@@ -187,7 +187,7 @@ it('syncNow while the store stays busy keeps the last state', async () => {
     },
   };
 
-  expect(await s.sync.syncNow('open')).toEqual({ kind: 'not_connected' });
+  expect(await s.sync.syncNow('open')).toEqual({ kind: 'read_failed' });
   expect(s.notion.calls).toEqual([]);
 });
 

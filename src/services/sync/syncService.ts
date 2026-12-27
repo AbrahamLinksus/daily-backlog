@@ -1,20 +1,19 @@
 /** Makes the local store and the Notion database agree (LLD §5). */
 import type { SyncState } from '../../domain/settings';
-import type { TaskStore } from '../../ports/store';
-import type { ActionDrain } from '../drain';
+import type { DataSource } from '../../ports/notion';
 import { errorCode } from '../errorCode';
 import type { Publisher } from '../publisher';
-import { stillMissing, type Counted } from './emptyRead';
+import { connectedTo, Connection, type ConnectionDeps } from './connect';
+import { Asked } from './asked';
 import { SyncLease } from './lease';
-import { Pull, type Pulled, type PullDeps, type PullRequest } from './pull';
+import { Pull, type PullDeps, type PullRequest } from './pull';
 import { makesPage, Push } from './push';
 import { failureState, isReadFailure, unread } from './states';
 
 export type SyncReason = 'open' | 'manual' | 'background' | 'change';
 
-export interface SyncDeps extends PullDeps {
-  store: TaskStore;
-  drain: Pick<ActionDrain, 'drain'>;
+export interface SyncDeps extends PullDeps, ConnectionDeps {
+  logger: PullDeps['logger'];
   publisher: Pick<Publisher, 'publish'>;
 }
 
@@ -29,18 +28,63 @@ interface Cycle extends PullRequest {
   previous: SyncState;
 }
 
+/**
+ * A change that would make a page reads first: a page of the app's own, sent into an emptied
+ * Notion, would hide that it was emptied (D-88).
+ */
+async function sendsOnly({ reason, lease }: Cycle): Promise<boolean> {
+  if (reason !== 'change') return false;
+  const queued = await lease.write((tx) => tx.outbox.all());
+  // A refused one is not sent by a change.
+  return !queued.some((entry) => entry.state !== 'failed' && makesPage(entry));
+}
+
+/** Applies recorded taps, then takes the lease. Null when either cannot be done now. */
+async function takeLease(d: SyncDeps): Promise<SyncLease | null> {
+  try {
+    await d.drain.drain();
+    return await SyncLease.take(d.store, d.clock);
+  } catch (error) {
+    d.logger.log('sync.failed', { code: errorCode(error) });
+    return null;
+  }
+}
+
 export class SyncService {
   private readonly pull: Pull;
   private readonly push: Push;
+  private readonly connection: Connection;
   private last: Promise<unknown> = Promise.resolve();
-  /** What the open question counted. In memory only: after a restart it is asked again first. */
-  private counted: Counted | null = null;
+  private readonly asked = new Asked();
   /** The one sync waiting for its turn. */
   private queued: { reason: SyncReason; result: Promise<SyncState> } | null = null;
 
   constructor(private readonly d: SyncDeps) {
     this.pull = new Pull(d);
     this.push = new Push(d);
+    this.connection = new Connection(d);
+  }
+
+  /** Checks the key and lists its databases. Throws `NoAccessError`; saves nothing. */
+  connect(key: string): Promise<DataSource[]> {
+    return this.connection.connect(key);
+  }
+
+  /** Saves the connection and syncs. The count is the tasks on the phone then. */
+  async choose(ds: DataSource): Promise<{ count: number }> {
+    if (await this.connection.choose(ds)) this.asked.counted = null;
+    // The connection is saved: a first sync that fails does not undo it.
+    await this.syncNow('open').catch((error: unknown) => {
+      this.d.logger.log('sync.failed', { code: errorCode(error) });
+    });
+    return { count: (await this.d.store.all()).length };
+  }
+
+  /** Forgets the key and keeps the tasks. */
+  async disconnect(): Promise<void> {
+    await this.connection.disconnect();
+    this.asked.counted = null;
+    await this.d.publisher.publish();
   }
 
   /** A request made during a sync runs once after it. */
@@ -62,19 +106,25 @@ export class SyncService {
   answerEmpty(remove: boolean): Promise<void> {
     return this.inTurn(async () => {
       const asked = await this.d.store.mutate((tx) => tx.sync.mark('asked_empty'));
-      const previous = await this.d.store.setting('sync');
-      const dataSourceId = await this.d.store.setting('dataSourceId');
-      if (asked === null || dataSourceId === null) return;
-      const lease = await this.takeLease();
-      if (lease && remove) await this.removeAsked(lease, dataSourceId, previous);
-      else if (lease) await this.keepAsked(lease);
+      if (asked === null) return;
+      const lease = await takeLease(this.d);
+      if (lease) await this.answer(lease, remove);
       // Also without the lease: taps may have been applied.
       await this.d.publisher.publish();
     });
   }
 
+  /** The connection is read under the lease: it may have changed while the lease was taken. */
+  private async answer(lease: SyncLease, remove: boolean): Promise<void> {
+    const previous = await this.d.store.setting('sync');
+    const dataSourceId = await connectedTo(this.d.store);
+    if (dataSourceId === null) await lease.end(previous);
+    else if (remove) await this.removeAsked(lease, dataSourceId, previous);
+    else await this.keepAsked(lease);
+  }
+
   private async keepAsked(lease: SyncLease): Promise<void> {
-    this.counted = null;
+    this.asked.counted = null;
     await lease.end({ kind: 'ok', at: this.d.clock.now().ms }, async (tx) => {
       await tx.sync.setMark('asked_empty', null);
       await tx.sync.setMark('kept_empty', 1);
@@ -87,8 +137,8 @@ export class SyncService {
       lease,
       previous,
       async () => {
-        const pulled = await this.pull.confirmEmpty({ dataSourceId, lease }, this.counted);
-        return this.stateAfter(pulled, previous, false);
+        const pulled = await this.pull.confirmEmpty({ dataSourceId, lease }, this.asked.counted);
+        return this.asked.stateAfter(pulled, previous, false, this.d.clock.now().ms);
       },
       () => previous,
     );
@@ -101,49 +151,29 @@ export class SyncService {
   }
 
   private async sync(reason: SyncReason): Promise<SyncState> {
+    if ((await connectedTo(this.d.store)) === null) return { kind: 'not_connected' };
+    const lease = await takeLease(this.d);
+    // Read under the lease: the connection may have changed while it was taken.
     const previous = await this.d.store.setting('sync');
-    const dataSourceId = await this.d.store.setting('dataSourceId');
-    if (dataSourceId === null) return { kind: 'not_connected' };
-    const lease = await this.takeLease();
+    const dataSourceId = await connectedTo(this.d.store);
     const manual = reason === 'manual';
-    const state = lease
-      ? await this.cycle({ dataSourceId, lease, manual, reason, previous })
-      : previous;
+    let state = previous;
+    if (lease && dataSourceId === null) state = await lease.end(previous);
+    else if (lease && dataSourceId !== null) {
+      state = await this.cycle({ dataSourceId, lease, manual, reason, previous });
+    }
     // Also without a lease: taps may have been applied.
     await this.d.publisher.publish();
     return state;
-  }
-
-  /** Applies recorded taps, then takes the lease. Null when either cannot be done now. */
-  private async takeLease(): Promise<SyncLease | null> {
-    try {
-      await this.d.drain.drain();
-      return await SyncLease.take(this.d.store, this.d.clock);
-    } catch (error) {
-      this.d.logger.log('sync.failed', { code: errorCode(error) });
-      return null;
-    }
   }
 
   private cycle(cycle: Cycle): Promise<SyncState> {
     return this.underLease(
       cycle.lease,
       cycle.previous,
-      async () =>
-        (await this.sendsOnly(cycle)) ? this.sendThenRead(cycle) : this.readThenSend(cycle),
+      async () => ((await sendsOnly(cycle)) ? this.sendThenRead(cycle) : this.readThenSend(cycle)),
       (failure) => failure,
     );
-  }
-
-  /**
-   * A change that would make a page reads first: a page of the app's own, sent into an emptied
-   * Notion, would hide that it was emptied (D-88).
-   */
-  private async sendsOnly({ reason, lease }: Cycle): Promise<boolean> {
-    if (reason !== 'change') return false;
-    const queued = await lease.write((tx) => tx.outbox.all());
-    // A refused one is not sent by a change.
-    return !queued.some((entry) => entry.state !== 'failed' && makesPage(entry));
   }
 
   private async readThenSend(cycle: Cycle): Promise<SyncState> {
@@ -163,7 +193,8 @@ export class SyncService {
   private async read({ previous, ...request }: Cycle) {
     try {
       const pulled = await this.pull.run(request);
-      const state = this.stateAfter(pulled, previous, request.manual);
+      const now = this.d.clock.now().ms;
+      const state = this.asked.stateAfter(pulled, previous, request.manual, now);
       // An incomplete read cannot tell that Notion was emptied: nothing new is made after it.
       return { state, reached: true, read: pulled.kind !== 'incomplete' };
     } catch (error) {
@@ -205,22 +236,6 @@ export class SyncService {
       left = await lease.end(state).catch((error: unknown) => this.failed(error, previous));
     }
     return left;
-  }
-
-  /**
-   * `fresh`: the owner asked for this sync and sees the question anew. Otherwise a question not yet
-   * resolved keeps what it counted first, also when another state (offline) came in between.
-   */
-  private stateAfter(pulled: Pulled, previous: SyncState, fresh: boolean): SyncState {
-    if (pulled.kind === 'incomplete') return unread(previous);
-    if (pulled.kind === 'read') {
-      this.counted = null;
-      return { kind: 'ok', at: this.d.clock.now().ms };
-    }
-    if (fresh || !this.counted) this.counted = pulled.counted;
-    else this.counted = stillMissing(this.counted, pulled.counted);
-    // What Remove takes, which is not what a later read would count.
-    return { kind: 'ask_empty', count: this.counted.size };
   }
 
   private failed(error: unknown, previous: SyncState): SyncState {
