@@ -151,6 +151,15 @@ export class FakeServices implements Services {
     playSound: async () => ({ muted: false }),
     stopSound: async () => undefined,
   };
+  /** As with a closed picker, and no folder; T-79's tests replace what they need. */
+  backup: Services['backup'] = {
+    chooseFolder: async () => undefined,
+    runDaily: async () => undefined,
+    chooseFile: async () => null,
+    open: () => Promise.reject(new Error('no file in this fake')),
+    plan: async () => ({ update: [], create: [], remove: [], storeSeq: 0 }),
+    restore: async () => ({ kind: 'done' }),
+  };
   /** Each answers as a closed picker does. */
   pickers: Services['pickers'] = {
     pickPicture: async () => null,

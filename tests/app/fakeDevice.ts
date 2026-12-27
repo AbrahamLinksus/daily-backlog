@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { SqlValue } from '../../src/ports/sql';
+import { FakeNativeFolder } from '../fakes/fakeNativeFolder';
 import { fakeExpoDatabase } from '../adapters/sqlite/fakeExpoDatabase';
 
 type Call =
@@ -28,6 +29,9 @@ export const device = {
   published: [] as string[],
   /** The recorded taps Kotlin still holds. */
   actions: [] as object[],
+  /** What a file or folder picker answers, and how often one was opened. */
+  pick: async (): Promise<{ uri: string }> => ({ uri: '' }),
+  picks: 0,
 };
 
 async function call<T>(name: Call, answer: () => T): Promise<T> {
@@ -41,7 +45,17 @@ async function call<T>(name: Call, answer: () => T): Promise<T> {
 
 const versioned = (value: object) => JSON.stringify({ version: 1, ...value });
 
+/** The folder the backup's picker chooses from, as our module sees it. */
+export const backupFolder = new FakeNativeFolder();
+
 export const nativeModule = {
+  checkFolder: (folder: string) => backupFolder.checkFolder(folder),
+  listFolder: () => backupFolder.listFolder(),
+  createFile: (folder: string, name: string) => backupFolder.createFile(folder, name),
+  readFile: (uri: string) => backupFolder.readFile(uri),
+  writeFile: (uri: string, text: string) => backupFolder.writeFile(uri, text),
+  deleteFile: (folder: string, uri: string, name: string) =>
+    backupFolder.deleteFile(folder, uri, name),
   readActions: () =>
     call('readActions', () =>
       versioned({ seq: device.actions.length, actions: [...device.actions] }),
@@ -79,11 +93,24 @@ export const expoModule = {
   uuid: { v4: () => `00000000-0000-4000-8000-${String((ids += 1)).padStart(12, '0')}` },
 };
 
+const launch = () => {
+  device.picks += 1;
+  return device.pick();
+};
+
+const pathOf = (parts: (string | { uri: string })[]) =>
+  parts.map((part) => (typeof part === 'string' ? part : part.uri)).join('/');
+
 class File {
+  static pickFileAsync = launch;
   readonly uri: string;
 
-  constructor(...parts: string[]) {
-    this.uri = parts.join('/');
+  constructor(...parts: (string | { uri: string })[]) {
+    this.uri = pathOf(parts);
+  }
+
+  get name() {
+    return this.uri.split('/').at(-1) ?? '';
   }
 
   get exists() {
@@ -98,13 +125,47 @@ class File {
     return files.get(this.uri)?.text ?? '';
   }
 
+  async text() {
+    return this.textSync();
+  }
+
   writeSync(text: string) {
     files.set(this.uri, { text, modified: 0 });
   }
+
+  async write(text: string) {
+    this.writeSync(text);
+  }
+
+  create() {
+    if (this.exists) throw new Error('exists');
+    this.writeSync('');
+  }
+
+  delete() {
+    files.delete(this.uri);
+  }
 }
 
+/** The app's own folders exist once they hold a file; a `content://` folder never does. */
 class Directory {
-  readonly exists = false;
+  static pickDirectoryAsync = launch;
+  readonly uri: string;
+
+  constructor(...parts: (string | { uri: string })[]) {
+    this.uri = pathOf(parts);
+  }
+
+  get exists() {
+    return !this.uri.startsWith('content:') && this.list().length > 0;
+  }
+
+  create() {}
+
+  list() {
+    const inside = [...files.keys()].filter((path) => path.startsWith(`${this.uri}/`));
+    return inside.map((path) => new File(path));
+  }
 }
 
 export const fileSystemModule = { File, Directory, Paths: { document: 'doc' } };

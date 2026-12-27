@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react';
 import type { Clock24, Day, Now } from '../domain/dates';
 import type { Settings } from '../domain/settings';
 import type { Task } from '../domain/task';
+import type { Backup } from '../services/backup';
 import type { Characters } from '../services/characters';
 import type { Publisher } from '../services/publisher';
 import type { ReminderSetup } from '../services/reminders';
@@ -55,7 +56,16 @@ export interface Services {
     | 'playSound'
     | 'stopSound'
   >;
-  /** Android's pickers. Each is null if the owner closes it, and rejects if it cannot be used. */
+  /**
+   * The backup rows and the Restore screen. The folder and the last result are the settings
+   * `backupFolderUri` and `lastBackup`: read them with `store.setting`, after `store.subscribe`.
+   * `runDaily` is for after `chooseFolder`, as the app runs it by itself.
+   */
+  backup: Pick<Backup, 'chooseFolder' | 'runDaily' | 'chooseFile' | 'open' | 'plan' | 'restore'>;
+  /**
+   * Android's pickers. Each is null if the owner closes it or another picker is open, and rejects
+   * if it cannot be used.
+   */
   pickers: {
     pickPicture(): Promise<string | null>;
     pickSound(): Promise<string | null>;

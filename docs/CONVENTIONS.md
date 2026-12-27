@@ -30,7 +30,7 @@ app (wiring)  →  ui        →  services  →  ports  →  domain
 - `adapters`: SQLite, Notion, native module, files, secure storage. The only place for I/O.
 - `ui`: components → hooks → services. Never SQL, `fetch` or the native module.
 - `app/container.ts` is the one composition root, used by the screens, the headless task and the background task. Only the speed test (`src/app/speedTest/`) may call its `setStorePreparation`.
-- Kotlin: `module`, `alarms`, `notify`, `sounds`, `widget` → `store` → `logic`. `widget/ui` receives a finished `WidgetModel` and only draws it.
+- Kotlin: `module`, `alarms`, `notify`, `sounds`, `folders`, `widget` → `store` → `logic`. `widget/ui` receives a finished `WidgetModel` and only draws it.
 - A task changes only through `TaskActions`, sync or restore, each inside `TaskStore.mutate`.
 
 ## 3. SOLID: what it means in this project
@@ -43,7 +43,7 @@ app (wiring)  →  ui        →  services  →  ports  →  domain
 | **I**nterface segregation | Native features are separate ports (`NativeBridge`, `ReminderSystem`, `WidgetHost`, `PictureTools`, `SoundTools`, `SystemDialogs`), so a service sees only what it uses. |
 | **D**ependency inversion | Services never create adapters. Wiring happens only in `src/app/container.ts`. |
 
-**Variation points that need an interface:** `NotionApi`, `SqlDriver`, `KeyVault`, `ClockPort`, `FolderAccess`, `Logger`, `PackStore`, `PackFiles`, the native ports above, and in Kotlin `AlarmStyle` (alarm clock or while idle).
+**Variation points that need an interface:** `NotionApi`, `SqlDriver`, `KeyVault`, `ClockPort`, `FolderAccess`, `Logger`, `PackStore`, `PackFiles`, `PackPickers`, `PickedFiles`, `SafetyCopies`, `RestoreSync`, the native ports above, and in Kotlin `AlarmStyle` (alarm clock or while idle), `Documents` (a storage app's folder) and `ChosenFolder` (where a pack is saved).
 Nowhere else. Plain functions and concrete classes are the default.
 
 ## 4. Limits

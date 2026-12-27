@@ -50,3 +50,11 @@ it('the speed test start fills the store, and no change of a made-up task is que
   const added = await app.actions.add({ title: 'Mine', day: null, time: null, deadline: null });
   expect((await unsent(app)).map((entry) => entry.taskId)).toEqual([added.task?.id]);
 });
+
+it('the speed test start never takes a backup folder, so no made-up task is written out', async () => {
+  const app = await start('../../src/app/speedTest/entry');
+
+  await app.store.mutate((tx) => tx.setSetting('backupFolderUri', 'content://made-up/folder'));
+
+  expect(await app.store.setting('backupFolderUri')).toBeNull();
+});

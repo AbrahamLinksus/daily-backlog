@@ -3,12 +3,8 @@ import { Directory, File } from 'expo-file-system';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 
 import type { PackPickers } from '../../ports/pickers';
-
-/** The library's code is made from a class name, which `consumer-rules.pro` keeps from R8. */
-const isCancelled = (error: unknown): boolean =>
-  error instanceof Error &&
-  (('code' in error && error.code === 'ERR_PICKER_CANCELLED') ||
-    error.message.includes('file picker was cancelled'));
+import { isCancelled } from './pickCancelled';
+import type { PickerGuard } from './pickerGuard';
 
 async function unlessClosed(pick: () => Promise<{ uri: string }>): Promise<string | null> {
   try {
@@ -29,23 +25,29 @@ const pickFile = (mimeType: string) =>
     return Array.isArray(picked) ? { uri: picked[0]?.uri ?? '' } : picked;
   });
 
+async function pickImage(): Promise<string | null> {
+  // At quality 1 the chosen file is copied as it is, so an animation stays.
+  const picked = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+  return picked.canceled ? null : (picked.assets[0]?.uri ?? null);
+}
+
 export class ExpoPackPickers implements PackPickers {
-  async pickPicture(): Promise<string | null> {
-    // At quality 1 the chosen file is copied as it is, so an animation stays.
-    const picked = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    return picked.canceled ? null : (picked.assets[0]?.uri ?? null);
+  constructor(private readonly guard: PickerGuard) {}
+
+  pickPicture(): Promise<string | null> {
+    return this.guard.run(pickImage);
   }
 
   pickSound(): Promise<string | null> {
-    return pickFile('audio/*');
+    return this.guard.run(() => pickFile('audio/*'));
   }
 
   /** Any file: downloads give a pack several types, and the import checks what is in it. */
   pickPackFile(): Promise<string | null> {
-    return pickFile('*/*');
+    return this.guard.run(() => pickFile('*/*'));
   }
 
   pickFolder(): Promise<string | null> {
-    return unlessClosed(() => Directory.pickDirectoryAsync());
+    return this.guard.run(() => unlessClosed(() => Directory.pickDirectoryAsync()));
   }
 }

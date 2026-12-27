@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, jest } from '@jest/globals';
 
+import { PickerGuard } from '../../../src/adapters/files/pickerGuard';
 import { ExpoPackPickers } from '../../../src/adapters/files/pickers';
 
 const mockFile = jest.fn<(from: undefined, type: string) => Promise<{ uri: string }>>();
@@ -14,7 +15,7 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: (o: unknown) => mockImage(o),
 }));
 
-const pickers = new ExpoPackPickers();
+const pickers = new ExpoPackPickers(new PickerGuard());
 
 beforeEach(() => {
   jest.resetAllMocks();

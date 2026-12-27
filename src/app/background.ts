@@ -1,0 +1,75 @@
+/**
+ * The task Android runs now and then with the app not on screen (LLD §5.4): publish, which drains
+ * first, then backup. The sync joins it with Notion (TODO(T-50)).
+ */
+import { BackgroundTaskResult } from 'expo-background-task';
+
+import type { Logger } from '../ports/logger';
+import type { Backup } from '../services/backup';
+import { errorCode } from '../services/errorCode';
+import type { Publisher } from '../services/publisher';
+import { PUBLISH_WAIT_MS, withinLimit } from './withinLimit';
+
+export const BACKGROUND_TASK = 'BacklogBackground';
+
+/** Under the 10 minutes Android gives a job. */
+export const BACKGROUND_LIMIT_MS = 5 * 60_000;
+
+const INTERVAL_MINUTES = 15;
+
+type Open = () => Promise<{
+  publisher: Pick<Publisher, 'publish'>;
+  backup: Pick<Backup, 'runDaily'>;
+  logger: Pick<Logger, 'log'>;
+}>;
+
+interface TaskDefiner {
+  defineTask(name: string, task: () => Promise<BackgroundTaskResult>): void;
+}
+
+interface Scheduler {
+  registerTaskAsync(name: string, options: { minimumInterval: number }): Promise<void>;
+}
+
+/**
+ * Always resolves, within the limit. The publish drains the taps first, and comes before the
+ * backup so that a slow folder delays no reminder and no widget.
+ */
+export async function runBackgroundTask(
+  open: Open,
+  limitMs = BACKGROUND_LIMIT_MS,
+): Promise<BackgroundTaskResult> {
+  const work = open()
+    .then(async ({ publisher, backup }) => {
+      await withinLimit(publisher.publish(), PUBLISH_WAIT_MS, undefined);
+      await backup.runDaily();
+      return BackgroundTaskResult.Success;
+    })
+    // `getContainer` has logged the code, and neither call above rejects.
+    .catch(() => BackgroundTaskResult.Failed);
+  return withinLimit(work, limitMs, BackgroundTaskResult.Failed);
+}
+
+/**
+ * Called as the entry file loads: a start by Android looks for the task at once. Registering waits
+ * for nothing on the screen, and an already registered task stays as it is.
+ */
+export function startBackgroundTask(open: Open, tasks: TaskDefiner, scheduler: Scheduler): void {
+  tasks.defineTask(BACKGROUND_TASK, () => runBackgroundTask(open));
+  void register(open, scheduler);
+}
+
+async function register(open: Open, scheduler: Scheduler): Promise<void> {
+  let logger: Pick<Logger, 'log'>;
+  try {
+    ({ logger } = await open());
+  } catch {
+    // `getContainer` has logged the code; the next start tries again.
+    return;
+  }
+  try {
+    await scheduler.registerTaskAsync(BACKGROUND_TASK, { minimumInterval: INTERVAL_MINUTES });
+  } catch (error) {
+    logger.log('background.register_failed', { code: errorCode(error) });
+  }
+}

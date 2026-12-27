@@ -5,6 +5,7 @@ import { FilePickerError } from '../../domain/errors';
 import type { FolderFile } from '../../ports/files';
 import type { PickedFiles, SafetyCopies } from '../../ports/restore';
 import { isCancelled } from './pickCancelled';
+import type { PickerGuard } from './pickerGuard';
 
 /** In the app's private folder. */
 const COPIES = 'safety-copies';
@@ -33,17 +34,10 @@ async function pickOne(): Promise<string | null> {
 }
 
 export class ExpoPickedFiles implements PickedFiles {
-  private picking: Promise<string | null> | null = null;
+  constructor(private readonly guard: PickerGuard) {}
 
-  /**
-   * A second call while the picker is open gets the same answer: the library keeps one callback, so
-   * a second launch would leave the first waiting for ever.
-   */
   pick(): Promise<string | null> {
-    this.picking ??= pickOne().finally(() => {
-      this.picking = null;
-    });
-    return this.picking;
+    return this.guard.run(pickOne);
   }
 
   /** Refused by size before it is read: a video picked by mistake would fill the memory. */

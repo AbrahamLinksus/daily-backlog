@@ -53,8 +53,8 @@ export class Backup {
   }
 
   /**
-   * The address of the file the owner picks for `open`; null if they close the picker. Throws
-   * `FilePickerError`.
+   * The address of the file the owner picks for `open`; null if they close the picker, or if
+   * another picker is open. Throws `FilePickerError`.
    */
   async chooseFile(): Promise<string | null> {
     try {
@@ -81,9 +81,9 @@ export class Backup {
   }
 
   /**
-   * A new folder has no result yet. Closing the picker changes nothing, and neither does a folder
-   * that is refused (`FolderNotSupportedError`). Saved after any run under way, which would
-   * otherwise record its result against the new folder.
+   * A new folder has no result yet. Nothing changes if the picker is closed, another picker is
+   * open, a newer choice was made meanwhile, or the folder is refused (`FolderNotSupportedError`).
+   * Saved after any run under way, which would otherwise record its result against the new folder.
    */
   async chooseFolder(): Promise<void> {
     const uri = await this.d.folder.pick();

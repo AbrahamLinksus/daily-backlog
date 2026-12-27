@@ -1,6 +1,7 @@
 /**
  * The speed test's store: a made-up task is never queued for Notion, not even after it is ticked,
- * edited, moved or deleted. Everything else is the real store's.
+ * edited, moved or deleted. It also never keeps a backup folder, so no made-up task reaches the
+ * owner's backups. Everything else is the real store's.
  */
 import type { Settings } from '../../domain/settings';
 import type { Task } from '../../domain/task';
@@ -42,8 +43,8 @@ class LocalOnlyTx implements TaskTx {
     return this.tx.getSetting(k);
   }
 
-  setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void> {
-    return this.tx.setSetting(k, v);
+  async setSetting<K extends keyof Settings>(k: K, v: Settings[K]): Promise<void> {
+    if (k !== 'backupFolderUri') await this.tx.setSetting(k, v);
   }
 }
 

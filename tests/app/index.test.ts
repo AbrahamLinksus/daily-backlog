@@ -3,6 +3,16 @@ import { expect, it, jest } from '@jest/globals';
 
 const mockTasks = new Map<string, () => (data?: unknown) => Promise<void>>();
 let mockPublished = 0;
+let mockBackups = 0;
+const mockDefined: string[] = [];
+const mockRegistered: string[] = [];
+
+jest.mock('expo-task-manager', () => ({
+  defineTask: (name: string) => void mockDefined.push(name),
+}));
+jest.mock('expo-background-task', () => ({
+  registerTaskAsync: async (name: string) => void mockRegistered.push(name),
+}));
 
 jest.mock('react-native', () => ({
   AppRegistry: {
@@ -17,6 +27,8 @@ jest.mock('../../src/app/container', () => ({
   getContainer: async () => ({
     publisher: { publish: async () => void (mockPublished += 1) },
     bridge: { onActionsRecorded: () => () => undefined },
+    backup: { runDaily: async () => void (mockBackups += 1) },
+    logger: { log: () => undefined },
   }),
 }));
 
@@ -29,4 +41,10 @@ it('BacklogDrain publishes when Kotlin starts it', async () => {
 
   expect(atStart).toBe(1);
   expect(mockPublished).toBe(2);
+});
+
+it('the entry file defines and registers the background task, and backs up', () => {
+  expect(mockDefined).toEqual(['BacklogBackground']);
+  expect(mockRegistered).toEqual(['BacklogBackground']);
+  expect(mockBackups).toBe(1);
 });

@@ -28,21 +28,21 @@ Sub-sections are always `.1` interfaces, `.2` contracts, `.3` data, `.4` sequenc
 ### §0.2 Folder structure
 ```
 App.tsx                      mounts src/ui/Root with the container
-index.ts                     registers the app and the headless drain, starts the drain triggers; the background task joins in M3
+index.ts                     registers the app, the headless drain and the background task (§5.4), starts the drain triggers
 app.config.ts                Expo config and plugin list
 assets/crew/crew.json        The Crew's art data (source, M2)
 assets/crew/crew-sounds.json The Crew's tones as numbers (source, §8.7)
 assets/crew/generated/       SVG files made from crew.json (M2)
 assets/fonts/                Licence files; the .ttf files sit in the native module (§9.7, M2)
-src/domain/                  pure logic: task, rank, day, dates, labels, punMatches, character, packs, settings, errors, alarmPlan, widgetSnapshot, sync/ (mapping, reconcile), backup/ (format; restorePlan in M6); words in text, textReminders, textSync, textPacks, textBackup
-src/ports/                   interfaces only: clock, sql, store, native, logger, files, packs, notion
-src/services/                taskActions, drain, publisher, readSettings, errorCode, reminders, widgetSnapshot, characters, packReader, backup; later sync/
+src/domain/                  pure logic: task, rank, day, dates, labels, punMatches, character, packs, settings, errors, alarmPlan, widgetSnapshot, sync/ (mapping, reconcile), backup/ (format, restorePlan); words in text, textReminders, textSync, textPacks, textBackup
+src/ports/                   interfaces only: clock, sql, store, native, logger, files, packs, pickers, restore, notion
+src/services/                taskActions, drain, publisher, readSettings, errorCode, reminders, widgetSnapshot, characters, packReader, packEditor, packTransfer, packFolders, backup, restore, restoreApply, safetyCopy; later sync/
 src/adapters/                sqlite/, native/, files/, system/, notion/, secure/
-src/app/                     container.ts (composition root), headless.ts, triggers.ts, speedTest/ (§11.2); background.ts in M3
+src/app/                     container.ts (composition root), headless.ts, triggers.ts, background.ts, withinLimit.ts, noNotion.ts (stand-in until T-50), speedTest/ (§11.2)
 src/ui/                      Root, services.ts (`ContainerContext`), nav/, screens/, sheets/, today/ (scroll effect), crew/, hooks/, components/, theme/
 modules/backlog-native/      Expo module: Kotlin, res/, unit tests (§13)
   android/src/main/java/app/dailybacklog/nativekit/
-    logic/  store/  alarms/  notify/  widget/  widget/ui/  pictures/  sounds/  dialogs/  module/
+    logic/  store/  alarms/  notify/  widget/  widget/ui/  pictures/  sounds/  folders/  dialogs/  module/
 plugins/                     withBuildTools.js, withIncludedPacks.js, withReleaseSigning.js, withDarkTheme.js
 scripts/                     check.sh, check-private.mjs, check-limits.mjs, check-permissions.mjs, android-env.sh, build-apk.sh, build-crew-sounds.mjs, build-crew.mjs (M2)
 skill/backlog/SKILL.md       Claude skill (§12)
@@ -80,7 +80,7 @@ flowchart LR
 | §6, §7 | §1, §2, §3, §8, §13 |
 | §8 | §3, §13 |
 | §9 | §1, §2, §4 to §8, §10 |
-| §10 | §1, §3, §4 publisher, §5 |
+| §10 | §1, §3, §4 publisher and drain, §5, §13 |
 
 dependency-cruiser contract (`.dependency-cruiser.cjs`), all `severity: 'error'`:
 ```js
@@ -471,12 +471,12 @@ sequenceDiagram
 
 - **Retry:** the publisher itself calls `publishChecked()` again after 5 s, then 15 s, then every 60 s, until a row with "true" is reached. There is one retry timer at most, and any attempt that starts first cancels it. A retry reads the store afresh and still carries a wanted `quietPast`. It never repeats the save. The same error code is logged once until an attempt is accepted, so retries do not fill the log.
 - **A publish that never answers (D-72, accepted):** later publishes wait behind it, so nothing is tried again until the app restarts, and the "not up to date" line stays (§9.5). If the app is killed before an update went through, a new time that has just passed may ring once. No data is lost.
-- With the app closed there is no timer: the next app start, return or tap publishes. The background run joins in M3 (T-50).
+- With the app closed there is no timer: the next app start, return, tap or background run (§5.4) publishes.
 - A listener that throws does not stop the others or the publish.
 - The headless task always ends within 20 s, below the 30 s of `DrainService`. Work not done by then is repeated at the next trigger.
-- `connected` is always true until Notion exists. From M3 it is `dataSourceId !== null`.
+- `connected` is always true until Notion exists (`src/app/noNotion.ts`). From M3 it is `dataSourceId !== null`.
 
-The drain runs, as part of a publish, at app start, on returning to the app, on the `actionsRecorded` event and in the headless task. The background task (M3) and every mutation in the app (M2) join them.
+The drain runs, as part of a publish, at app start, on returning to the app, on the `actionsRecorded` event, in the headless task and in the background task (§5.4). Every mutation in the app drains first too.
 
 ### §4.5 Errors and edge cases
 - Order is always save → publish → sync. A failed publish is logged and repeated, by the publisher's own retry (M4, §4.4) or the next trigger; it never undoes the save.
@@ -493,7 +493,7 @@ The drain runs, as part of a publish, at app start, on returning to the app, on 
 - **Responsibility:** make the local store and the Notion database agree without losing tasks.
 - **Path(s):** `src/services/sync/` (`syncService`, `pull`, `push`, `connect`), `src/domain/sync/` (`reconcile.ts`, `mapping.ts`), `src/adapters/notion/`
 - **Depends on:** §1, §3, §4 `Publisher` and `ActionDrain`
-- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, and both files of `src/domain/sync/`. `src/services/sync/` does not exist yet and the container creates no Notion client, so the app does not sync yet
+- **As built:** `NotionApi` (`src/ports/notion.ts`) with its client in `src/adapters/notion/`, and both files of `src/domain/sync/`. `src/services/sync/` does not exist yet and the container creates no Notion client, so the app does not sync yet. `src/app/noNotion.ts` stands in: it sends nothing and gives a restore no tasks. T-50 wires the real parts and deletes it
 
 ### §5.1 Interfaces / signatures
 ```ts
@@ -552,7 +552,7 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 | Plain labels | checkbox | `plainLabels` | never |
 | Done label, Snooze label, Tomorrow label, Pick label | rich text | `labels.*` | never |
 
-"Never" has one exception: restore (§10) sends every column (`outbox.full`).
+"Never" and "on create only" have one exception: restore (§10) sends every column (`outbox.full`, built by `toFullFields` in `mapping.ts`).
 
 - **Reading Day:** the raw text is kept in `base_json`. If it is unchanged, the local day and time stay as they are, so travelling does not move tasks. If it changed, a time with an offset is converted to the phone's zone. Seconds are dropped; an end date is ignored.
 - `RemoteFields` holds the raw values in one fixed key order, so "changed" means its JSON differs.
@@ -573,14 +573,18 @@ Every query sends `filter_properties` with all 12 columns, because this API vers
 
 `last_edited_time` is only exact to the minute, so both times are cut to the minute. The phone's time is first corrected by `NotionApi.skewMs()` (Notion's `Date` header minus the phone's clock, from the latest response). The later minute wins for the whole task. **Same minute: the phone wins** (D-13), because its change is a direct tap that exists nowhere else yet. The five columns the app never sends always follow Notion, so approving puns in chat is never undone by a tick on the phone.
 
-**B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, for each linked local task that is missing:
+**A restored task (§10.4)** has an unsent change marked `full`. A `full` change is compared on all 12 columns before it is settled, and the five columns above are sent, not taken from Notion. `reconcile` does not know `full` yet; T-47 adds it.
+
+**B. Deleted, or just older than 30 days.** Queries cover open rows, rows with `Done on` in the last 30 days, and done rows without `Done on` edited in the last 30 days. After a *complete* read, each linked local task that is missing goes through the steps below.
+
+A task with an unsent change marked `full` (a restore, §10.4) is skipped here: it is not removed for `in_trash`, 404 or another data source. The send part writes it, with `in_trash: false`, or as a new page after a 404. A `full` change that has since become a `trash` is sent as a trash.
 
 1. Locally done, `doneOn` older than 30 days, nothing unsent → drop it from the phone. It left the range. No request.
 2. Otherwise ask Notion for that page:
 
 | Answer | Meaning | Action |
 |---|---|---|
-| `in_trash: true` | Deleted | Remove from the phone, also when an edit is unsent |
+| `in_trash: true` | Deleted | Remove from the phone, also when an edit is unsent (not a `full` one) |
 | Found, done, older than 30 days | Left the range | Drop from the phone |
 | Found, in range | It changed during the read | Treat as a normal row |
 | Found, other data source | Moved out of Backlog | Remove from the phone |
@@ -592,6 +596,8 @@ At most 20 such checks per sync; the rest wait. An incomplete read (cursor error
 
 **C. Notion returns no rows at all** while the phone has linked tasks: change nothing, set `ask_empty`, and ask "Notion returned no tasks. Remove the 16 on this phone?" with Keep / Remove. Keep leaves them; the question returns only after Sync now.
 
+**Open, before T-47:** what C does with tasks that have an unsent `full` change. As written, the question comes before they are sent, and Remove would delete them.
+
 **D. Failures**
 | Answer | What happens |
 |---|---|
@@ -600,6 +606,10 @@ At most 20 such checks per sync; the rest wait. An incomplete read (cursor error
 | Timeout, 5xx or crash during **create** | Outbox becomes `uncertain`. Never resent blindly: `findCreated` looks for the title with Source "App", created since `sent_at` minus 1 minute, and not linked to another task. Found: link it. Not found: create again |
 | 400 | Read the schema. A missing or wrongly typed column: state `missing_column`, pause. Otherwise mark that row `failed`, continue, show "1 change couldn't be sent" |
 | 401, 403, or 404 on the data source | `no_access`: "Notion won't let the app in. Check the key in Settings." |
+
+A create always sends Source "App", so `findCreated` can find it. A `full` task with another source gets it in an update right after, and its row is cleared only then. `toFullFields` gives the task's own source, so the sender puts "App" over it for a create.
+
+**Open, before T-48:** a `full` change whose page is now in another data source. An update there would fail on the missing columns.
 
 One request at a time, at least 350 ms apart. A failed row is tried again after its task is edited or on Sync now.
 
@@ -625,8 +635,10 @@ sequenceDiagram
 ```
 - `change` runs only the send part, 1 s after the last tap. Before each update it reads that page and applies rule A. A full read follows if the last one is over 60 s old.
 - **Lease:** a row in `meta` with an expiry of 2 minutes stops two syncs overlapping. A second request made during a sync runs once after it.
-- An update sends only columns that differ from base.
-- Background: `expo-background-task`, `minimumInterval: 15`: drain, sync, backup (§10), publish.
+- An update sends only columns that differ from base. A `full` one sends all 12.
+- After a restore, `base_json`, `missing_since` and an outbox state of `sending` or `uncertain` can still be from before it. The sync must not rely on them for a `full` change, and sets all of them afresh once it is sent.
+- **Background, as built (`src/app/background.ts`):** `expo-background-task`, task `BacklogBackground`, `minimumInterval: 15`. It publishes, which drains first, then runs the backup (§10.2). With the sync (T-50): drain, sync, publish, backup. A run is given up after 5 minutes.
+- The library runs it only while the phone has a network connection, and not while the app is on screen. Neither can be changed.
 
 ### §5.5 Errors and edge cases
 - Offline is a state, not an error message: "Offline. 3 changes waiting."
@@ -806,9 +818,9 @@ The tick is saved at once, not after 5 seconds, so a killed process never loses 
 
 ## §8 Characters
 - **Responsibility:** know every pack and give the right picture for a state, everywhere.
-- **Path(s):** `src/services/characters.ts`, `src/services/packReader.ts`, `src/domain/packs.ts`, `src/ports/packs.ts`, `src/ports/files.ts`, `src/ui/crew/`, `assets/crew/`, picture work in §13
+- **Path(s):** `src/services/` (`characters.ts`, `packReader.ts`, `packEditor.ts`, `packTransfer.ts`, `packFolders.ts`), `src/domain/packs.ts`, `src/ports/` (`packs.ts`, `files.ts`, `pickers.ts`), `src/adapters/files/` (`packFiles.ts`, `pickers.ts`), `src/ui/crew/`, `src/ui/sheets/characters/`, `assets/crew/`, picture work in §13
 - **Depends on:** §3 (`packs` tables), §13
-- **As built:** `Characters` has `list`, `artFor`, `soundFor`, `select`, `remove` and `addIncluded`; its other methods come in M6. Reading is a class of its own, `PackReader` (`load`, `tryLoad`, `summaries`, `has`, `forget`, `artFor`, `stillFor`, `soundFor`), which the publisher uses too. Ports: `PackStore` for the pack tables and `PackFiles` for the folders. `CrewName` (the same six names as `CharacterState`), `Sound` and `SoundProblem` are in `src/domain/character.ts`; `Art` is in `src/domain/packs.ts`
+- **As built:** all of `Characters`. It hands changes to one pack to `PackEditor`, files in and out to `PackTransfer`, and the pack folders and the publish after a change to `PackFolders`. Reading is a class of its own, `PackReader` (`load`, `tryLoad`, `summaries`, `has`, `forget`, `artFor`, `stillFor`, `soundFor`), which the publisher uses too. Ports: `PackStore` for the pack tables and `PackFiles` for the folders. `CrewName` (the same six names as `CharacterState`), `Sound` and `SoundProblem` are in `src/domain/character.ts`; `Art` is in `src/domain/packs.ts`
 
 ### §8.1 Interfaces / signatures
 ```ts
@@ -851,8 +863,8 @@ As SPEC F-12: `{"format":1,"name":string,"states":{<state>:{"image":"data:image/
 - Sounds are read and stored by every import **from M2 on**, although they are first played in M4. An included pack is imported only once, so sounds skipped then would be lost.
 - Mirroring is a flag drawn with `scaleX: -1`; the file is not changed.
 - A pack picture is shown with an empty accessibility label; the line beside it carries the meaning.
-- **Changing a pack (T-74, in review):** the service refuses The Crew, and a pack that is gone, with `PackUnchangeableError`. A picture that would make the pack too large gives `PackFullError`; a refused sound gives `SoundRejectedError` with its `SoundProblem`. The old picture or sound then stays.
-- **Choosing files (T-74, in review):** a port of its own, `PackPickers` (picture, sound, pack file, folder). Each answers null if the owner closes the picker, and rejects if it cannot be used.
+- **Changing a pack:** the service refuses The Crew, and a pack that is gone, with `PackUnchangeableError`. A picture that would make the pack too large gives `PackFullError`; a refused sound gives `SoundRejectedError` with its `SoundProblem`. The old picture or sound then stays.
+- **Choosing files:** a port of its own, `PackPickers` (picture, sound, pack file, folder). Each answers null if the owner closes the picker, and rejects if it cannot be used. They share one guard with the backup pickers (§10.1), so null can also mean that another picker is open.
 
 ### §8.6 The Crew
 - `assets/crew/crew.json` holds the six drawings from `CREW` in `docs/design/prototype.html` with every shape, colour and number unchanged, each shape marked `back`, `white`, `pupil` or `front`. Whites and pupils are the circles filled `#fff` and `#15131C`; everything drawn after them (lids, lashes, beaks, mouths) is `front`.
@@ -870,16 +882,16 @@ As SPEC F-12: `{"format":1,"name":string,"states":{<state>:{"image":"data:image/
 | Type | First bytes are MP3, M4A, OGG or WAV; the file name and stated type are not trusted | "That sound can't be played. Choose another." |
 | Playable | Android decodes it to the end, with at least one audio track, within 5 s | Same |
 | Length | Decoded length over 10.1 s (0.1 s allows for padding added by encoders) | "That sound is too long. Choose one of 10 seconds or less." |
-| Pack size | All pictures and sounds, counted as they would be in a pack file, over 40,000,000 bytes | "This pack is full. Remove a picture or sound first." |
+| Pack size | All pictures and sounds, counted as they would be in a pack file, over 40,000,000 bytes. A pack already over it still takes a change that does not make it larger | "This pack is full. Remove a picture or sound first." |
 
-`SoundTools.save` does the first four. It does not know the pack, so the calling service checks the pack size after it and deletes the new file if the pack is full (M6).
+`SoundTools.save` does the first four. It does not know the pack, so the calling service checks the pack size after it and deletes the new file if the pack is full.
 
 **Slow or stuck files (D-37)** · opening, copying and decoding together stop after 15 s. The file then counts as not playable and the old sound stays. A read that never returns keeps its thread; there are 3, and when all are stuck no sound can be added until the app restarts. Saves run one at a time on their own thread, so a slow file never holds up a publish.
 
 **Store** · `packs/<packId>/sounds/<hash>.<type>` in the app's private folder, copied unchanged. `<packId>` is a UUID and `<hash>` the full SHA-256. `SavedSound.file` and `Sound.path` are exactly this text; any other form is refused.
 **Replace** · write to a temporary name, check, rename, change the row, publish, then delete the old file if no other state of the pack uses it.
 **Remove** · delete the row, publish, then the file the same way. Deleting a pack deletes its folder last. If a file is gone before Kotlin hears about it, the phone's default plays.
-**Play** · `SoundTools.play` with notification volume, so it sounds as it will in a reminder. If the phone is on silent or vibrate, or the notification volume is 0, it plays nothing and returns `muted`, and the app says "Your phone is on silent." A second tap, another Play or closing the sheet stops it. `SoundPreview` holds one player; play and stop share a thread of their own, so a stop comes after a play still being prepared.
+**Play** · `SoundTools.play` with notification volume, so it sounds as it will in a reminder. If the phone is on silent or vibrate, or the notification volume is 0, it plays nothing and returns `muted`, and the app says "Your phone is on silent." A second tap on Play stops it (D-84): `stop()` answers whether it was still playing, and if it had ended it plays again. Another Play, closing or covering the sheet, or leaving the app also stops it. `SoundPreview` holds one player; play and stop share a thread of their own, so a stop comes after a play still being prepared.
 
 **Save a pack as a file** · `PictureTools.exportPack` in the native module:
 1. The pack file (§8.2) is written whole into the app's cache. Sounds go in as `audio/mpeg`, `audio/mp4`, `audio/ogg` or `audio/wav`. Only files stored in a pack folder are read. No picture and no sound, or over 40,000,000 bytes: the save fails.
@@ -889,7 +901,7 @@ As SPEC F-12: `{"format":1,"name":string,"states":{<state>:{"image":"data:image/
 - Saves run one at a time on a thread of their own. A cloud folder that hangs holds up later saves only, not other picture work.
 - A copy left in the cache by an app that died is deleted at the next save.
 - **An empty pack is not saved (D-82):** "Add a picture or sound first".
-- **No time limit in the service (T-74, in review):** `exportFile` waits as long as the folder does. The screen decides the limit (§9.2). It answers with the name asked for, without a "(2)" the phone added.
+- **No time limit in the service:** `exportFile` waits as long as the folder does. The screen decides the limit (§9.2). It answers with the name asked for, without a "(2)" the phone added.
 
 **The Crew's six tones** · `assets/crew/crew-sounds.json` lists notes only: start, length, start and end pitch, wave (sine or triangle), loudness and fade. `scripts/build-crew-sounds.mjs` turns them into `crew_<name>.wav` in the module's `res/raw/`: WAV, mono, 16 bit, 22,050 Hz, 0.4 to 1.2 s, at most 60 KB each, peak at half of full loudness, 10 ms fade in and a fade to zero. The same input always gives the same bytes; `--check` fails if a file differs or an extra file is there.
 
@@ -908,7 +920,7 @@ They are plain tones made for this project. No recording, known melody or known 
 - **Responsibility:** show state and pass taps to services; no rules here.
 - **Path(s):** `src/ui/`, `App.tsx`
 - **Depends on:** services of §4 to §8 and §10 through `ContainerContext`; §1 and §2 functions
-- **As built:** `Root` (starting, failed with "Try again", ready), `services.ts` with `ContainerContext` and `useServices()`, the shell in `nav/Shell.tsx`, the three tabs and the sheets of M2 and M4. `ConnectSheet` (M3), `RestoreSheet` and `DeletePackSheet` (M6) are placeholders. The M1 test screen is gone
+- **As built:** `Root` (starting, failed with "Try again", ready), `services.ts` with `ContainerContext` and `useServices()`, the shell in `nav/Shell.tsx`, the three tabs and the sheets of M2 and M4. `ConnectSheet` (M3) and `RestoreSheet` (T-79) are placeholders. The M1 test screen is gone
 
 ### §9.1 Interfaces / signatures
 ```ts
@@ -936,7 +948,7 @@ useLayout(): { wide: boolean; gutter: number; dayColumns: 3 | 4 }
 | Backlog | `screens/BacklogScreen` (FlatList) | Prototype | M2 |
 | Week, with "Later" | `screens/WeekScreen` | Prototype; Later is one more day block titled "Later", its rows showing the date. It holds `laterOf` (§1.1), so tasks more than 6 days ahead, and is not drawn when that is empty (D-58) | M2 |
 | New task, Pick a day, Task, Delete | `sheets/` | Prototype | M2 |
-| Settings, Character | `sheets/` | Prototype. Settings holds the reminder rows with the "Character sounds" switch (M4), Character, "Hide task names on widget" and, last, "Add widget" (M5). Add widget is there only while `canPin()` (§13.1) answers true; if the launcher then refuses, its note says how to add the widget by hand. To draw: under each state in the pack editor, Add sound, or Play, Replace and Remove; Play only for The Crew (M6). The screen sets the time limit for saving a pack: after it "The pack hasn't been saved yet.", while the save goes on and can still end well (T-74, in review) | M2, M4, M5; pack editing M6 |
+| Settings, Character | `sheets/` | Prototype. Settings holds the reminder rows with the "Character sounds" switch (M4), Character, "Hide task names on widget" and, last, "Add widget" (M5). Add widget is there only while `canPin()` (§13.1) answers true; if the launcher then refuses, its note says how to add the widget by hand. The pack editor is part of Character and shows the chosen pack: under each state Add sound, or Play, Replace and Remove; Play only for The Crew. A call on a pack that takes over 10 s gives "That hasn't finished yet.", for a save "The pack hasn't been saved yet."; the call goes on and can still end well. To draw: the backup rows in Settings (T-79) | M2, M4, M5; pack editor and backup rows M6 |
 | Connect Notion | `sheets/ConnectSheet` | To draw: hidden-text key field, database list, result line | M3 |
 | Evening review, Plan | `sheets/` | Prototype. Plan offers the 8 most pressing backlog tasks (D-75) | M4 |
 | Reminder setup | `sheets/ReminderSetupSheet` | Four rows with On or a Turn on pill, then Send a test. The phone is asked on opening and on each return to the app | M4 |
@@ -1016,9 +1028,9 @@ Rotation or resizing measures again and keeps `y`.
 
 ## §10 Backup
 - **Responsibility:** write a daily file, and restore one without surprises.
-- **Path(s):** `src/services/backup.ts`, `src/domain/backup/` (`format.ts`, `restorePlan.ts`), `src/domain/textBackup.ts`, `src/ports/files.ts`, `src/adapters/files/folderAccess.ts`
-- **Depends on:** §1, §3, §4 `Publisher`, §5
-- **As built:** `format.ts`, `chooseFolder`, `runDaily` and `FolderAccess`. Nothing calls them yet: the container and the triggers follow in T-77. `open`, `plan`, `restore` and `restorePlan.ts` come with T-76
+- **Path(s):** `src/services/` (`backup.ts`, `restore.ts`, `restoreApply.ts`, `safetyCopy.ts`), `src/domain/backup/` (`format.ts`, `restorePlan.ts`), `src/domain/textBackup.ts`, `src/ports/` (`files.ts`, `restore.ts`), `src/adapters/files/` (`folderAccess.ts`, `guardedFolderAccess.ts`, `restoreFiles.ts`, `pickerGuard.ts`, `pickCancelled.ts`); Kotlin (§13.1): `module/FolderCommands`, `logic/BackupFolder`, `logic/FolderCall`, `logic/FolderThreads`, `logic/FolderJson`, `folders/AndroidDocuments`
+- **Depends on:** §1, §3, §4 `Publisher` and `ActionDrain`, §5, §13
+- **As built:** all of it, wired in the container. The daily file runs by itself. The Settings rows and the Restore screen follow in T-79, so the owner cannot choose a folder yet. Until Notion exists, the two sync steps of a restore do nothing (`src/app/noNotion.ts`)
 
 ### §10.1 Interfaces / signatures
 ```ts
@@ -1029,38 +1041,60 @@ interface BackupFile {
 }
 interface RestorePlan { update: BackupTask[]; create: BackupTask[]; remove: Task[]; storeSeq: number }
 class Backup {
+  constructor(d: { store: TaskStore; folder: FolderAccess; clock: ClockPort; logger: Pick<Logger, 'log'>;
+    picked: PickedFiles; copies: SafetyCopies; drain: Pick<ActionDrain, 'drain'>;
+    publisher: Pick<Publisher, 'publish'>; sync: RestoreSync; sender: SyncRequester });
   chooseFolder(): Promise<void>;                        // throws FolderNotSupportedError; the old folder stays
   runDaily(): Promise<void>;                            // never rejects; does nothing if today's file is whole and recorded
+                                                        // and no old files are left to remove
+  chooseFile(): Promise<string | null>;                 // for open; throws FilePickerError
   open(uri: string): Promise<{ day: Day; count: number; file: BackupFile }>;   // throws NotABackupError
   plan(file: BackupFile): Promise<RestorePlan>;
   restore(file: BackupFile, shown: RestorePlan): Promise<{ kind: 'done' } | { kind: 'changed'; plan: RestorePlan }>;
 }
-planRestore(file: BackupFile, current: Task[], older: Task[]): RestorePlan
+
+// src/domain/backup/restorePlan.ts
+planRestore(file: BackupFile, current: Task[], older: Task[]): RestorePlan   // storeSeq 0; the service fills it in
+sameRemovals(shown: RestorePlan, now: RestorePlan): boolean                  // same tasks under the same titles
+needsAsking(plan: RestorePlan): boolean                 // whether the screen asks first: tasks would be removed
 
 // src/domain/backup/format.ts
 backupName(day: Day): string                            // 'backlog-2026-12-24.json'
 backupDay(name: string): Day | null                     // null for any other name
-buildBackup(tasks: Task[], settings: BackupSettings, now: Now): BackupFile
+buildBackup(tasks: Task[], settings: BackupSettings, now: Now, doneSince?: Day): BackupFile   // today − 30 if left out
 serializeBackup(file: BackupFile): string
 parseBackup(text: string): BackupFile | null            // null unless whole and every value fits
 isOtherFormat(text: string): boolean                    // this app's file, but not format 1
 
 // src/ports/files.ts
-interface FolderFile { name: string; read(): Promise<string>; write(text: string): Promise<void>; remove(): Promise<void> }
+interface FolderFile {
+  name: string; read(): Promise<string>; write(text: string): Promise<void>;
+  remove(): Promise<void>;                              // fails for a file from an incomplete listing, or one that no longer
+}                                                       // has its name; one already gone counts as removed
+interface FolderListing { files: FolderFile[]; complete: boolean }   // complete false: still loading, or said it failed
 interface FolderAccess {
   pick(): Promise<string | null>;                       // null: picker closed; throws FolderNotSupportedError
-  files(folder: string): Promise<FolderFile[]>;         // files only, never folders; fails if the folder cannot be reached
-  create(folder: string, name: string): Promise<FolderFile>;   // exactly that name, or it fails and leaves nothing
-}
+  files(folder: string): Promise<FolderListing>;        // files only, never folders; fails if the folder is not reached
+                                                        // or does not answer within 30 s
+  create(folder: string, name: string): Promise<FolderFile>;   // exactly that name, or it fails and leaves no new file;
+}                                                       // a file handed back that is not empty is refused and kept
+
+// src/ports/restore.ts
+interface PickedFiles { pick(): Promise<string | null>; read(uri: string): Promise<string> }   // read refuses over 64 MiB
+interface SafetyCopies { files(): Promise<FolderFile[]>; create(name: string): Promise<FolderFile> }   // private folder
+interface RestoreSync { beforeRestore(doneSince: Day): Promise<Task[]> }   // full sync; throws NotionOfflineError;
+                                                        // gives queryRange(doneSince, today − 30) as tasks
 ```
+**One guard for all pickers** (`PickerGuard`): picture, sound, pack file, pack folder, backup file and backup folder. While one is open, another opens nothing and answers null, the same as a closed picker.
 
 ### §10.2 Contracts: daily file
-1. Runs at app open and in the background task (T-77), one run at a time. No folder chosen: nothing happens. File name `backlog-YYYY-MM-DD.json`.
+1. Runs at app open, on each return to the app and in the background task (§5.4), each time after the publish, or after waiting 30 s for one that hangs. One at a time, also with folder choice and restore. No folder chosen: nothing happens. File name `backlog-YYYY-MM-DD.json`.
 2. **Content:** `BackupFile` as JSON, only the listed members. Done tasks from before `doneSince` (today − 30) are left out. The text is checked with `parseBackup` before writing, so a file that could not be restored is never written.
-3. **Today's file is there:** whole and `lastBackup` says ok → nothing to do. Whole but not recorded → step 5, without writing. Half or damaged → written again. Of another `format` → not touched, and the run counts as failed.
+3. **Today's file is there:** whole and `lastBackup` says ok → only step 5, if a complete listing shows more than 7 days and it was not done yet today. Whole but not recorded → step 5, without writing. Half or damaged → written again. Of another `format` → not touched, and the run counts as failed.
+   - Not listed: the app first tries the file it last left today, by its address (known until the app ends). If that does not read, the listing is incomplete and `lastBackup` says ok, nothing is done. Otherwise a new file is made.
 4. Write, read back, compare.
-5. **Clean-up**, only with today's file whole: from the newest day back, count the files that read as whole backups, and delete every daily file older than the 7th. A half or unreadable file does not count, so it never pushes a good one out. Files dated after today, and names that do not match the pattern exactly, are never touched.
-6. Any failure sets `lastBackup.ok = false`: "Last backup failed on 24 Dec". It is tried again at the next run.
+5. **Clean-up**, only with today's file whole and only from a complete listing: from the newest day back, count the days that have a whole file, and remove the files of every day older than the 7th. Name and type are read again right before each removal. A half or unreadable file does not count, so it never pushes a good one out. Files dated after today, and names that do not match the pattern exactly, are never touched.
+6. Any failure sets `lastBackup.ok = false`: "Last backup failed on 24 Dec". It is tried again at the next run. An unchanged result is not saved again.
 
 The key, the database id and packs are never in the file.
 
@@ -1079,26 +1113,44 @@ sequenceDiagram
     B-->>U: list every title: "These 2 tasks will be removed"
     U->>B: Restore or Cancel
   end
-  B->>B: safety copy of the current tasks
+  B->>S: full sync again
+  B->>B: drain taps, plan again
+  alt the removal list is no longer the one shown
+    B-->>U: the new list, nothing restored
+  end
+  B->>B: safety copy of the current tasks and settings
   B->>D: one transaction: apply the plan, fill the outbox
+  B->>B: publish with quietPast (§4)
   B->>S: normal sync sends it to Notion
 ```
-**What is removed:** a task on the phone that is not in the file **and** was created after the backup was made (Notion's creation time is cut to the minute, so the backup's minute counts as after). A task that is older than the backup but not in it was outside its range, such as an old done task reopened since. It is left alone. Done tasks outside the range are not on the phone at all, so they are never touched.
+**How tasks are matched:** by id, then by Notion page, because a new phone has other ids. A matched task keeps the phone's id and creation time. A page that another task on the phone holds is never given to a second one.
+
+**What is removed:** a task on the phone that is not in the file **and** was created after the backup was made (Notion's creation time is cut to the minute, so the backup's minute counts as after). A task that is older than the backup but not in it was outside its range, such as an old done task reopened since. It is left alone. A task on the phone that was done before `doneSince` is neither removed nor updated.
 
 **What is updated:** in both and different → the file's values. Tasks in the file that were done and have since left the 30-day range are read with `queryRange(doneSince, today − 30)` and compared the same way.
-**What is created:** in the file but in neither place. If its page is in Notion's trash it is taken out of the trash and updated; if the page is gone, a new page is made.
+**What is created:** in the file but in neither place. If its page is in Notion's trash it is taken out of the trash and updated; if the page is gone, a new page is made. The sender does this (§5.3 B). A delete of that page still waiting in the outbox is dropped.
 
 ### §10.5 Errors and edge cases
-- **Folders (T-75):** `pick()` takes only folders of the phone's own storage and its cards, because only there is a file's name in its address; clean-up must know the name for sure. Any other folder gives "The app can't save there. Choose a folder in the phone's storage." and the one before stays.
-- **T-92, being built:** widens this to the picker's Downloads entry and cloud folders, with names looked up in our own Kotlin code. This section and §10.1 follow when it is done.
-- A new folder clears `lastBackup`. It is saved after any run under way, so an old result is never recorded against it. A folder that is gone counts as a failed run.
-- Android can add "(1)" to a taken name. `create` then removes the empty file it made and fails.
-- `restore` builds the plan again inside its transaction. If the removal list differs from the one shown, it changes nothing and returns `changed`, and the list is shown again.
-- The safety copy always goes to the app's private folder (newest 2 kept), and also to the backup folder as `backlog-<day>-before-restore-<HHMM>.json`. If the private copy fails, the restore stops.
+- **Folders:** `pick()` takes any folder that can be listed and written to. File names come from Android's name column, read in our own Kotlin code. A read-only folder, or one that fails or does not answer, is refused (`cannotSaveThere` in `textBackup.ts`) and the one before stays. **VERIFY (phone):** a folder inside Downloads, and a cloud folder.
+- **Slow or stuck folders:** each call is given up after 30 s and then changes nothing more. A file with an unfinished change is left alone until that call returns. At most 2 calls run for a folder, 4 for a storage app, 8 in all; one more fails at once. The block lasts only as long as the app's process.
+- A new folder clears `lastBackup`. It is saved after any run or restore under way, so an old result is never recorded against it. A folder that is gone counts as a failed run.
+- Android can add "(1)" to a taken name. `create` then fails, and removes the file it made only if that is empty; if the size is unknown it is read first.
+- `restore` compares the removal list, by task and title, before it makes the copy. If it differs from the one shown, it changes nothing and returns `changed`, and the list is shown again. If nothing at all would change, it answers `done` and makes no copy.
+- The plan is built once more inside the transaction, which writes only if tasks and settings are still what the safety copy holds. Otherwise the copy is made again; after 3 tries `StoreBusyError`, nothing changed.
+- A second `restore` of the same opened file, while one runs, gets the first one's answer.
+- **Safety copy:** every task, also done ones older than 30 days, and the settings. It goes to the app's private folder `safety-copies`, and also to the backup folder as `backlog-<day>-before-restore-<HHMM>.json`. If the private copy fails, the restore stops with `SafetyCopyError`. A folder copy that fails is only logged.
+- Older private copies are removed only after a restore was saved: its own copy stays, and the newest whole one with other content. A restore that saved nothing removes its private copy. Clean-up (§10.2) never touches the folder copies.
 - With Notion connected, a restore needs internet for the first sync: "Connect to the internet to restore." Without Notion it is local only.
-- After the transaction, losing connection is harmless: the outbox finishes later. All restored rows use `changed_at` = now and `full = 1`.
+- After the transaction, losing connection is harmless: the outbox finishes later. All restored rows use `changed_at` = now and `full = 1`. A task that differs only in its snooze is saved and not queued.
 - Settings are applied in the same transaction. Snoozes are not restored if past.
-- Wrong file: "This isn't a backup from this app. Nothing was changed."
+- Wrong, damaged or unreadable file, or one over 64 MiB: `NotABackupError`, "This isn't a backup from this app. Nothing was changed."
+
+**Known limits**
+- Daily files are read back up to 10 MiB. A larger one is written but counts as a failed backup.
+- A second restore in the same minute gets no copy in the backup folder, as the name is taken. The `before-restore` files there are never removed.
+- No screen opens the private safety copies.
+- `expo-file-system` cannot force a file to the disk, so a power cut right after a restore could leave the newest private copy empty.
+- After a restart the app no longer knows which calls were stuck. A storage app that finishes an old write then can empty that one day's file; the next run that day writes it again.
 
 ## §11 Pack inclusion and build
 - **Responsibility:** make a signed APK on the owner's PC, with the private packs if they are there.
@@ -1193,14 +1245,24 @@ interface SavedSound { file: string; hash: string; type: 'mp3' | 'm4a' | 'ogg' |
 interface SoundTools {
   save(uri: string, folder: string): Promise<SavedSound | { problem: 'not_audio' | 'too_large' | 'too_long' }>;
   play(s: Sound): Promise<{ muted: boolean }>;
-  stop(): Promise<void>;
+  stop(): Promise<boolean>;                                // D-84: true if a sound was still playing
 }
 interface SystemDialogs { pickDate(start: Day | null, min: Day | null): Promise<Day | null>; pickTime(start: Clock24 | null): Promise<Clock24 | null> }
 interface IdPort { newId(): string }                       // UUID
-```
-All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answers cross as JSON text with `version: 1`. A payload that cannot be read, or has an unknown version, is refused whole with `ERR_BAD_PAYLOAD`: nothing is saved and no alarm changes. A sound call that fails gives `ERR_SOUND`; a dialog `ERR_DIALOG`; a picture or pack call `ERR_PICTURE`, `ERR_BAD_PICTURE` or `ERR_NOT_A_PACK`.
 
-**As built:** all of them. `exportPack` gives `ERR_PICTURE` when it cannot save; no service calls it before T-74. `IdPort` is met by `src/adapters/system/expoIds.ts`.
+// src/adapters/native/nativeModule.ts; no port of its own, FolderAccess (§10.1) uses it. Answers are JSON text
+interface NativeFolderApi {
+  checkFolder(folderUri: string): Promise<string>;         // whether it can be listed and written to
+  listFolder(folderUri: string): Promise<string>;          // files with name and address, and whether that is all
+  createFile(folderUri: string, name: string): Promise<string>;   // the new file's address
+  readFile(uri: string): Promise<string>;
+  writeFile(uri: string, text: string): Promise<void>;
+  deleteFile(folderUri: string, uri: string, name: string): Promise<void>;   // only while it has this name and is no folder
+}
+```
+All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answers cross as JSON text with `version: 1`. A payload that cannot be read, or has an unknown version, is refused whole with `ERR_BAD_PAYLOAD`: nothing is saved and no alarm changes. A sound call that fails gives `ERR_SOUND`; a dialog `ERR_DIALOG`; a folder call `ERR_FOLDER`; a picture or pack call `ERR_PICTURE`, `ERR_BAD_PICTURE` or `ERR_NOT_A_PACK`.
+
+**As built:** all of them. `exportPack` gives `ERR_PICTURE` when it cannot save. `IdPort` is met by `src/adapters/system/expoIds.ts`.
 
 | Kotlin class | Job |
 |---|---|
@@ -1222,7 +1284,11 @@ All are behind one Expo `ModuleDefinition`, `BacklogNative`. Payloads and answer
 | `notify/NoticePictures` | Reads the character's picture for a notification shown now (§13.2) |
 | `notify/ReminderChannels` | The channels `reminders` and `confirmations` |
 | `pictures/AndroidPictureCodec`, `pictures/PictureFiles` | Picture work and files behind `PictureTools` |
-| `pictures/DocumentFolder` | The folder the owner picked for a saved pack: lists names, makes, renames and deletes a file. The pick itself allows it, so no permission is needed |
+| `pictures/DocumentFolder` | The folder the owner picked for a saved pack: lists names, makes, renames and deletes a file, through `folders/AndroidDocuments` |
+| `module/FolderCommands` | `NativeFolderApi`: one for the process, gives each call up after 30 s (§10.5) |
+| `logic/BackupFolder` | The rules of the backup folder: listing until it is complete, making, reading, writing and removing a file; which files have an unfinished change |
+| `logic/FolderCall`, `logic/FolderThreads`, `logic/FolderJson` | Giving a call up; how many calls may run; the answers as JSON |
+| `folders/AndroidDocuments` | Android's document calls for a picked folder, behind `Documents`. The pick itself allows them, so no permission is needed |
 | `logic/WebpFile` | Whether a WebP from a pack may be kept as it is (§13.2, Pictures) |
 | `sounds/SoundChannels` | Creates and clears channels (§13.6) |
 | `sounds/SoundProvider`, `logic/SoundCallers`, `logic/SoundFolder` | Read-only file access for Android's own sound player; who may read; which paths are valid |
@@ -1514,9 +1580,13 @@ D-36 to D-39 and D-41 were made while the owner was away (D-34) and still wait f
 
 | Milestone | Section | Change | Why | Ref |
 |---|---|---|---|---|
-| M6, so far | §10.1, §10.2, §10.5 | `FolderAccess`, the format's functions, what a run does with today's file, clean-up counts whole files only, folders refused | A half file must not push out a good one; names must be sure before deleting | T-75; T-92 follows |
+| M6, so far | §5.3, §5.4 | Rules for a `full` change in A, B and D; two open points in C and D | A sync must not lose a restored task | T-76, for T-47 and T-48 |
+| M6, so far | §0.2, §4.4, §5.4, §10.1, §10.2 | The backup is wired: at app open, on return and in the background task, after the publish; `noNotion.ts`; one guard for all pickers | A slow folder must not delay a reminder; two pickers at once would lose an answer | T-77 |
+| M6, so far | §10.1, §10.4, §10.5 | Restore as built: second sync at the yes, matching, safety copies, 3 tries, known limits; `chooseFile` and the ports in `restore.ts` | As built; nothing is written without a copy of what was there | T-76 |
+| M6, so far | §8.7, §9.2, §13.1 | A second tap on Play stops the sound, `stop()` answers whether one was playing; the pack editor's 10 s limit | As built | D-84, T-78 |
+| M6, so far | §10.1, §10.2, §10.5, §13.1 | `FolderAccess` with `FolderListing`, the format's functions, what a run does with today's file, clean-up counts days with a whole file; any folder that can be listed and written to, through our own Kotlin with a time limit | A half file must not push out a good one; names must be sure before deleting; a folder can hang | T-75, T-92 |
 | M6, so far | §8.7, §13.1, §13.2 | Saving a pack, "(2)", its own thread, a WebP kept as it is, one player for Play; an empty pack is not saved | Same pack after saving and importing; no file of the owner is lost | D-82, D-83, T-73 |
-| M6, in review | §8.5, §8.7, §9.2 | Errors of the pack service, `PackPickers`, the screen sets the time limit for a save | A folder can hang | T-74 |
+| M6, so far | §8, §8.5, §8.7, §9.2 | Errors of the pack service, `PackPickers`, the screen sets the time limit for a save | A folder can hang | T-74 |
 | M6, so far | §0.2, §1.5 | `textPacks.ts` and `textBackup.ts` | `text.ts` is near its size limit | T-72 |
 | M5 | §1.5, §7.2, §7.5, §13.1, §13.2 | Late once the task's own minute is over; late alarm; the walk says so when names are hidden | Same moment in the app and on the widget, no battery cost | D-81, T-91 |
 | M5 | §6.2, §9.1 | "Decide where it goes" for one task; a message over a sheet stands at the top | One task read wrong; the bottom button was covered | T-90 |

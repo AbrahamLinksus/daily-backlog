@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, jest } from '@jest/globals';
 
+import { PickerGuard } from '../../../src/adapters/files/pickerGuard';
 import {
   ExpoPickedFiles,
   ExpoSafetyCopies,
@@ -49,6 +50,8 @@ jest.mock('expo-file-system', () => {
   return { File, Directory, Paths: { document: 'doc' } };
 });
 
+const picked = () => new ExpoPickedFiles(new PickerGuard());
+
 beforeEach(() => {
   mockDisk.clear();
   mockFolders.clear();
@@ -59,8 +62,8 @@ beforeEach(() => {
 it('reads the picked file', async () => {
   mockDisk.set('content://made-up/file', 'text');
 
-  await expect(new ExpoPickedFiles().read('content://made-up/file')).resolves.toBe('text');
-  await expect(new ExpoPickedFiles().read('content://made-up/none')).rejects.toThrow();
+  await expect(picked().read('content://made-up/file')).resolves.toBe('text');
+  await expect(picked().read('content://made-up/none')).rejects.toThrow();
 });
 
 it('makes, lists and removes safety copies in the private folder', async () => {
@@ -88,7 +91,7 @@ it('never writes over a copy', async () => {
 it('picks one file of any type and gives its address', async () => {
   mockPick.mockResolvedValue({ uri: 'content://made-up/file' });
 
-  await expect(new ExpoPickedFiles().pick()).resolves.toBe('content://made-up/file');
+  await expect(picked().pick()).resolves.toBe('content://made-up/file');
   expect(mockPick).toHaveBeenCalledWith(undefined, '*/*');
 });
 
@@ -98,14 +101,16 @@ it.each([
 ])('gives null for a picker closed, told by %s', async (_by, error) => {
   mockPick.mockRejectedValue(error);
 
-  await expect(new ExpoPickedFiles().pick()).resolves.toBeNull();
+  await expect(picked().pick()).resolves.toBeNull();
 });
 
 it('answers a failed picker with our own error, without the words of the library', async () => {
   const words = 'no activity for content://made-up/private';
   mockPick.mockRejectedValue(Object.assign(new Error(words), { code: 'ERR_NO_ACTIVITY' }));
 
-  const error: unknown = await new ExpoPickedFiles().pick().catch((e: unknown) => e);
+  const error: unknown = await picked()
+    .pick()
+    .catch((e: unknown) => e);
 
   expect(error).toBeInstanceOf(FilePickerError);
   expect(error).toMatchObject({ code: 'ERR_NO_ACTIVITY' });
@@ -113,15 +118,15 @@ it('answers a failed picker with our own error, without the words of the library
   expect(String(error)).not.toContain('made-up');
 });
 
-it('opens one picker for a double tap, and answers both', async () => {
+it('opens one picker for a double tap, and only the first gets the choice', async () => {
   let choose: (value: unknown) => void = () => {};
   mockPick.mockReturnValue(new Promise((resolve) => (choose = resolve)));
-  const files = new ExpoPickedFiles();
+  const files = picked();
 
   const both = Promise.all([files.pick(), files.pick()]);
   choose({ uri: 'content://made-up/file' });
 
-  await expect(both).resolves.toEqual(['content://made-up/file', 'content://made-up/file']);
+  await expect(both).resolves.toEqual(['content://made-up/file', null]);
   expect(mockPick).toHaveBeenCalledTimes(1);
 });
 
@@ -131,7 +136,7 @@ it.each([
 ])('opens the picker again after %s', async (_after, first) => {
   first();
   mockPick.mockResolvedValue({ uri: 'b' });
-  const files = new ExpoPickedFiles();
+  const files = picked();
   await files.pick().catch(() => {});
 
   await expect(files.pick()).resolves.toBe('b');
@@ -141,7 +146,7 @@ it('does not read a file too large to be a backup', async () => {
   mockDisk.set('content://made-up/video', 'x');
   mockSizes.set('content://made-up/video', MAX_BACKUP_BYTES + 1);
 
-  await expect(new ExpoPickedFiles().read('content://made-up/video')).rejects.toThrow('too large');
+  await expect(picked().read('content://made-up/video')).rejects.toThrow('too large');
   mockSizes.set('content://made-up/video', MAX_BACKUP_BYTES);
-  await expect(new ExpoPickedFiles().read('content://made-up/video')).resolves.toBe('x');
+  await expect(picked().read('content://made-up/video')).resolves.toBe('x');
 });

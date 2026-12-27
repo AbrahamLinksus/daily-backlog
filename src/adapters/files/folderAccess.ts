@@ -17,19 +17,31 @@ import {
 import { isCancelled } from './pickCancelled';
 
 export class ExpoFolderAccess implements FolderAccess {
+  /** The folders chosen so far. */
+  private choices = 0;
+
   constructor(private readonly native: NativeFolderApi) {}
 
   /** Android keeps the grant for the folder, so no permission is asked for. */
   async pick(): Promise<string | null> {
-    let folder: string;
+    const folder = await this.launch();
+    if (folder === null) return null;
+    const choice = (this.choices += 1);
+    const usable = await this.usable(folder);
+    // A newer folder was chosen during a slow check: this one must not replace it.
+    if (choice !== this.choices) return null;
+    if (!usable) throw new FolderNotSupportedError();
+    return folder;
+  }
+
+  /** Android's picker alone; null if the owner closes it. */
+  protected async launch(): Promise<string | null> {
     try {
-      folder = (await Directory.pickDirectoryAsync()).uri;
+      return (await Directory.pickDirectoryAsync()).uri;
     } catch (error) {
       if (isCancelled(error)) return null;
       throw error;
     }
-    if (!(await this.usable(folder))) throw new FolderNotSupportedError();
-    return folder;
   }
 
   async files(folder: string): Promise<FolderListing> {

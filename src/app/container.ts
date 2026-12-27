@@ -1,7 +1,12 @@
 /** The one composition root (docs/CONVENTIONS.md section 2). Adapters are created only here. */
+import { AppState } from 'react-native';
+
 import { FileLogger } from '../adapters/files/fileLogger';
+import { GuardedFolderAccess } from '../adapters/files/guardedFolderAccess';
 import { ExpoPackFiles } from '../adapters/files/packFiles';
+import { PickerGuard } from '../adapters/files/pickerGuard';
 import { ExpoPackPickers } from '../adapters/files/pickers';
+import { ExpoPickedFiles, ExpoSafetyCopies } from '../adapters/files/restoreFiles';
 import { ExpoNativeBridge } from '../adapters/native/nativeBridge';
 import { backlogNative, type NativeModuleApi } from '../adapters/native/nativeModule';
 import { ExpoPictureTools } from '../adapters/native/pictureTools';
@@ -17,16 +22,16 @@ import { SystemClock } from '../adapters/system/systemClock';
 import type { ClockPort } from '../ports/clock';
 import type { Logger } from '../ports/logger';
 import type { TaskStore } from '../ports/store';
+import { Backup } from '../services/backup';
 import { Characters } from '../services/characters';
 import { ActionDrain } from '../services/drain';
 import { errorCode } from '../services/errorCode';
 import { PackReader } from '../services/packReader';
 import { Publisher } from '../services/publisher';
 import { ReminderSetup } from '../services/reminders';
-import { TaskActions, type SyncRequester } from '../services/taskActions';
-
-/** TODO(T-50): there is no Notion to send to before M3. */
-const noSync: SyncRequester = { afterChange: () => undefined };
+import type { RestoreDeps } from '../services/restore';
+import { TaskActions } from '../services/taskActions';
+import { noNotionYet } from './noNotion';
 
 /** What a test build does with the store before anything reads it. */
 export type StorePreparation = (
@@ -55,8 +60,54 @@ async function openStores(clock: ClockPort, logger: Logger) {
 
 type Stores = Awaited<ReturnType<typeof openStores>>;
 
+/** Backup, and the pickers: they share one guard. */
+function files(
+  native: NativeModuleApi,
+  d: Pick<RestoreDeps, 'store' | 'clock' | 'logger' | 'drain' | 'publisher'>,
+) {
+  const guard = new PickerGuard();
+  AppState.addEventListener('change', (state) => guard.appStateChanged(state));
+  const backup = new Backup({
+    ...d,
+    folder: new GuardedFolderAccess(native, guard),
+    picked: new ExpoPickedFiles(guard),
+    copies: new ExpoSafetyCopies(),
+    sync: noNotionYet.restore,
+    sender: noNotionYet.sender,
+  });
+  return { backup, pickers: new ExpoPackPickers(guard) };
+}
+
+type CharacterParts = Pick<
+  ConstructorParameters<typeof Characters>[0],
+  'publisher' | 'ids' | 'logger'
+>;
+
+function charactersOf(native: NativeModuleApi, stores: Stores, others: CharacterParts) {
+  const { store, packs, files: packFiles, reader } = stores;
+  const pictures = new ExpoPictureTools(native);
+  const sounds = new ExpoSoundTools(native);
+  return new Characters({
+    ...{ reader, packs, files: packFiles, pictures, sounds, store },
+    ...others,
+  });
+}
+
+/** Reminders, and Android's own dialogs and widget prompt. */
+function phoneOf(
+  native: NativeModuleApi,
+  d: Omit<ConstructorParameters<typeof ReminderSetup>[0], 'system'>,
+) {
+  const system = new ExpoReminderSystem(native);
+  return {
+    reminders: new ReminderSetup({ system, ...d }),
+    dialogs: new ExpoSystemDialogs(native),
+    widget: new ExpoWidgetHost(native),
+  };
+}
+
 function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, logger: Logger) {
-  const { store, packs, files, reader } = stores;
+  const { store, reader } = stores;
   const bridge = new ExpoNativeBridge(native);
   const ids = new ExpoIds();
   const drain = new ActionDrain({ store, bridge, logger, clock });
@@ -67,20 +118,18 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
     clock,
     logger,
     packs: reader,
-    // TODO(T-50): no Notion, so no setup to finish. With it: s.dataSourceId !== null.
-    connected: () => true,
+    // TODO(T-50): with Notion: s.dataSourceId !== null.
+    connected: noNotionYet.connected,
   });
-  const actions = new TaskActions({ store, drain, publisher, sync: noSync, clock, ids });
-  const pictures = new ExpoPictureTools(native);
-  const characters = new Characters({
-    ...{ reader, packs, files, pictures, sounds: new ExpoSoundTools(native) },
-    ...{ store, publisher, ids, logger },
+  const actions = new TaskActions({
+    store,
+    drain,
+    publisher,
+    sync: noNotionYet.sender,
+    clock,
+    ids,
   });
-  const system = new ExpoReminderSystem(native);
-  const reminders = new ReminderSetup({ system, store, drain, publisher, clock });
-  const dialogs = new ExpoSystemDialogs(native);
-  const widget = new ExpoWidgetHost(native);
-  const pickers = new ExpoPackPickers();
+  const characters = charactersOf(native, stores, { publisher, ids, logger });
   return {
     store,
     clock,
@@ -89,10 +138,9 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
     publisher,
     actions,
     characters,
-    pickers,
-    reminders,
-    dialogs,
-    widget,
+    ...files(native, { store, clock, logger, drain, publisher }),
+    logger,
+    ...phoneOf(native, { store, drain, publisher, clock }),
   };
 }
 
