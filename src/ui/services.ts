@@ -24,12 +24,19 @@ export interface SyncPending {
   asked: number | null;
 }
 
+/** A Notion database as `connect` lists it. */
+export type Database = Awaited<ReturnType<SyncService['connect']>>[number];
+
 export interface Services {
   /**
    * The state of the sync is the setting `sync`. `pending` must not notify the store's
    * subscribers, as the screens call it each time the store changes.
    */
-  sync: Pick<SyncService, 'syncNow' | 'answerEmpty'> & { pending(): Promise<SyncPending> };
+  sync: Pick<SyncService, 'syncNow' | 'answerEmpty' | 'connect' | 'disconnect'> & {
+    /** `keepAll` is the owner's yes to `OldDatabaseGoneError`. */
+    choose(database: Database, answer?: { keepAll?: boolean }): Promise<{ count: number }>;
+    pending(): Promise<SyncPending>;
+  };
   reminders: Pick<
     ReminderSetup,
     | 'status'

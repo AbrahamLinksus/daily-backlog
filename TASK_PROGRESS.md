@@ -2,5 +2,5 @@
 Agents: 
 | Step | Agent | Status | Note |
 |---|---|---|---|
-| 1 Build | frontend-coder | ⏳ | on top of wip/T-49 and wip/T-52 |
-| 3 Review | reviewer | · | |
+| 1 Build | frontend-coder | ✅ | Jest 3023, 32 of 32 rule breaks caught; drawings for the owner |
+| 3 Review | reviewer | ⏳ | |

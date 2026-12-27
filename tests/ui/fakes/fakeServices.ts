@@ -176,5 +176,8 @@ export class FakeServices implements Services {
     syncNow: async () => this.store.settings.sync,
     answerEmpty: async () => undefined,
     pending: async () => ({ ...this.unsent }),
+    connect: async () => [],
+    choose: async () => ({ count: this.store.tasks.length }),
+    disconnect: async () => undefined,
   };
 }

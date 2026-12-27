@@ -11,6 +11,8 @@ interface Props {
   /** A line under the box, such as a character count. */
   note?: string;
   multiline?: boolean;
+  /** For a key: hidden, with no suggestions, correction or autofill. It can still be pasted. */
+  secret?: boolean;
   autoFocus?: boolean;
   onSubmitEditing?: NonNullable<TextInputProps['onSubmitEditing']>;
   /** The box was left, or its enter key pressed. */
@@ -23,7 +25,18 @@ interface Props {
   testID?: string;
 }
 
-export function TextField({ label, note, multiline = false, ...input }: Props) {
+/** Keeps the keyboard and password apps from reading, changing or remembering what is typed. */
+const SECRET = {
+  secureTextEntry: true,
+  autoCorrect: false,
+  spellCheck: false,
+  autoCapitalize: 'none',
+  autoComplete: 'off',
+  importantForAutofill: 'no',
+  textContentType: 'none',
+} as const;
+
+export function TextField({ label, note, multiline = false, secret = false, ...input }: Props) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -33,6 +46,7 @@ export function TextField({ label, note, multiline = false, ...input }: Props) {
       </Text>
       <TextInput
         {...input}
+        {...(secret ? SECRET : {})}
         accessibilityLabel={label}
         cursorColor={colors.accent}
         multiline={multiline}

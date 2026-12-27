@@ -17,6 +17,10 @@ const sync: Services['sync'] = {
   syncNow: async () => ({ kind: 'not_connected' }),
   answerEmpty: async () => undefined,
   pending: async () => ({ waiting: 0, failed: 0, asked: null }),
+  // The Connect Notion sheet then says that it did not work.
+  connect: () => Promise.reject(new Error('Notion is not wired')),
+  choose: () => Promise.reject(new Error('Notion is not wired')),
+  disconnect: async () => undefined,
 };
 
 export const noNotionYet = {

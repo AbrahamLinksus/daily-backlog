@@ -125,6 +125,33 @@ export class UnsentChangesError extends Error {
   }
 }
 
+/**
+ * The database in use is gone, or the app may no longer see it. Nothing was changed; `choose` with
+ * `keepAll` carries on. `deletions`: deleted tasks whose deletion is not sent yet.
+ */
+export class OldDatabaseGoneError extends Error {
+  override name = 'OldDatabaseGoneError';
+
+  constructor(readonly deletions: number) {
+    super('OldDatabaseGoneError');
+  }
+}
+
+/** `keepAll` was given, but the database in use can be read again. Nothing was changed. */
+export class OldDatabaseBackError extends Error {
+  override name = 'OldDatabaseBackError';
+}
+
+/** The stored key was refused for the database in use, which does not say that it is gone. */
+export class OldDatabaseRefusedError extends NoAccessError {
+  override name = 'OldDatabaseRefusedError';
+}
+
+/** A column of the database in use is missing or has another type. */
+export class OldColumnError extends MissingColumnError {
+  override name = 'OldColumnError';
+}
+
 /** The phone's secure storage failed. */
 export class KeyVaultError extends Error {
   override name = 'KeyVaultError';
