@@ -8,9 +8,28 @@ import type { Backup } from '../services/backup';
 import type { Characters } from '../services/characters';
 import type { Publisher } from '../services/publisher';
 import type { ReminderSetup } from '../services/reminders';
+import type { SyncService } from '../services/sync/syncService';
 import type { TaskActions } from '../services/taskActions';
 
+/** What the sync has not finished, as the screens show it. */
+export interface SyncPending {
+  /** Unsent changes, without the refused ones. */
+  waiting: number;
+  /** Changes that Notion refused: outbox rows in state `failed`. */
+  failed: number;
+  /**
+   * How many tasks the open question about an empty Notion is about; null while none is open. Open
+   * is the stored mark (D-88), also when another state has replaced `ask_empty`.
+   */
+  asked: number | null;
+}
+
 export interface Services {
+  /**
+   * The state of the sync is the setting `sync`. `pending` must not notify the store's
+   * subscribers, as the screens call it each time the store changes.
+   */
+  sync: Pick<SyncService, 'syncNow' | 'answerEmpty'> & { pending(): Promise<SyncPending> };
   reminders: Pick<
     ReminderSetup,
     | 'status'

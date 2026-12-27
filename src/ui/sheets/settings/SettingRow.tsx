@@ -14,9 +14,25 @@ interface Action {
   busy?: boolean;
 }
 
+/** A second line, said when it changes unless `quiet`. */
+function StatusLine({ status }: { status: NonNullable<Props['status']> }) {
+  return (
+    <Text
+      accessibilityLiveRegion={status.quiet ? 'none' : 'polite'}
+      style={[styles.note, status.bad && styles.bad]}
+    >
+      {status.text}
+    </Text>
+  );
+}
+
 interface Props {
   title: string;
   note: string;
+  /** The note in the danger colour. */
+  noteBad?: boolean;
+  /** A note that a screen reader does not say when it changes. */
+  noteQuiet?: boolean;
   /** A second line under the note, in the danger colour when `bad`. */
   /** `quiet` where the caller has it spoken itself. */
   status?: { text: string; bad: boolean; quiet?: boolean } | undefined;
@@ -25,24 +41,20 @@ interface Props {
   testID?: string;
 }
 
-export function SettingRow({ title, note, status, action, testID }: Props) {
+export function SettingRow({ title, note, status, action, testID, ...rest }: Props) {
   // With large text the button goes below the words, which would else break inside a word.
   const large = useWindowDimensions().fontScale >= LARGE_TEXT;
   return (
     <View style={[styles.row, large && styles.stacked]} testID={testID}>
       <View style={!large && styles.words}>
         <Text style={styles.title}>{title}</Text>
-        <Text accessibilityLiveRegion="polite" style={styles.note}>
+        <Text
+          accessibilityLiveRegion={rest.noteQuiet ? 'none' : 'polite'}
+          style={[styles.note, rest.noteBad && styles.bad]}
+        >
           {note}
         </Text>
-        {status ? (
-          <Text
-            accessibilityLiveRegion={status.quiet ? 'none' : 'polite'}
-            style={[styles.note, status.bad && styles.bad]}
-          >
-            {status.text}
-          </Text>
-        ) : null}
+        {status ? <StatusLine status={status} /> : null}
       </View>
       {action ? (
         <Press

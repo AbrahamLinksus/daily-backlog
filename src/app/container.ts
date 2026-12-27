@@ -138,6 +138,7 @@ function services(native: NativeModuleApi, stores: Stores, clock: ClockPort, log
     publisher,
     actions,
     characters,
+    sync: noNotionYet.sync,
     ...files(native, { store, clock, logger, drain, publisher }),
     logger,
     ...phoneOf(native, { store, drain, publisher, clock }),

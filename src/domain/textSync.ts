@@ -58,6 +58,8 @@ export const emptyNotionText = {
     `Notion returned no tasks. Remove the ${count === 1 ? 'task' : count} on this phone?`,
   keep: 'Keep',
   remove: 'Remove',
+  /** After Remove, when Notion could not be read again: the question stays. */
+  notRemoved: 'Nothing was removed. Try again.',
 };
 
 /** The Connect Notion sheet (LLD §5.5). */

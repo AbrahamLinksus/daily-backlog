@@ -1,7 +1,7 @@
 import { clockOf, dayOf, type Day, type Now } from '../../../src/domain/dates';
 import type { Settings } from '../../../src/domain/settings';
 import type { Task } from '../../../src/domain/task';
-import type { Services } from '../../../src/ui/services';
+import type { Services, SyncPending } from '../../../src/ui/services';
 
 export const taskId = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -169,4 +169,12 @@ export class FakeServices implements Services {
   };
   dialogs: Services['dialogs'] = { pickDate: async () => null, pickTime: async () => null };
   widget: Services['widget'] = { canPin: async () => false, requestPin: async () => false };
+  /** What `sync.pending` answers. */
+  unsent: SyncPending = { waiting: 0, failed: 0, asked: null };
+  /** A sync changes nothing, and an answer to the question neither. */
+  sync: Services['sync'] = {
+    syncNow: async () => this.store.settings.sync,
+    answerEmpty: async () => undefined,
+    pending: async () => ({ ...this.unsent }),
+  };
 }

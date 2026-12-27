@@ -22,6 +22,16 @@ const appSources = () =>
     .map((name) => readFileSync(join(APP, name), 'utf8'));
 
 describe('the stand-in', () => {
+  it('is not connected: nothing waits, nothing is asked and Sync now does nothing', async () => {
+    await expect(noNotionYet.sync.syncNow('manual')).resolves.toEqual({ kind: 'not_connected' });
+    await expect(noNotionYet.sync.answerEmpty(true)).resolves.toBeUndefined();
+    await expect(noNotionYet.sync.pending()).resolves.toEqual({
+      waiting: 0,
+      failed: 0,
+      asked: null,
+    });
+  });
+
   it('brings no task and sends nothing', async () => {
     await expect(noNotionYet.restore.beforeRestore('2026-01-01' as never)).resolves.toEqual([]);
     expect(noNotionYet.sender.afterChange()).toBeUndefined();
