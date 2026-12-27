@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import type { SyncState } from '../../../src/domain/settings';
+import { syncText } from '../../../src/domain/textSync';
+import { jobsOf } from '../../../src/ui/hooks/syncJobs';
 import { wait } from '../components/support';
 import type { FakeServices } from '../fakes/fakeServices';
 import { becomes, connected, held, openSettings, press } from './setup';
@@ -182,5 +184,37 @@ describe('whether a question is open', () => {
     await openSettings(services);
 
     expect(screen.queryByTestId('sync-question')).toBeNull();
+  });
+});
+
+describe('while Keep waits for the sync after it', () => {
+  /** The answer is given, its state saved, and its sync not over. */
+  async function keeping() {
+    const { services } = asking();
+    const sync = held<'done'>('done');
+    services.sync.answerEmpty = sync.call;
+    const syncNow = jest.fn(services.sync.syncNow);
+    services.sync.syncNow = syncNow;
+    await openSettings(services);
+    await press('sync-keep');
+    await becomes(services, { kind: 'read_failed' });
+    return { services, syncNow };
+  }
+
+  it('Settings says Syncing, not that Notion could not be read', async () => {
+    await keeping();
+
+    expect(screen.queryByText(syncText.readFailed)).toBeNull();
+    // The row's word and the question's.
+    expect(screen.getAllByText('Syncing')).toHaveLength(2);
+  });
+
+  it('Sync now starts no sync, which would bring the question back', async () => {
+    const { services, syncNow } = await keeping();
+
+    await press('settings-sync');
+
+    await expect(jobsOf(services.sync).syncNow()).resolves.toBeNull();
+    expect(syncNow).not.toHaveBeenCalled();
   });
 });

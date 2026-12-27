@@ -58,6 +58,12 @@ const logFailure =
     d.logger.log('sync.failed', { code: errorCode(error) });
   };
 
+/** Logs a failure and gives the state it leaves. */
+function failed(d: SyncDeps, error: unknown, previous: SyncState): SyncState {
+  d.logger.log('sync.failed', { code: errorCode(error) });
+  return failureState(error, previous, d.clock.now().ms);
+}
+
 export class SyncService {
   private readonly pull: Pull;
   private readonly push: Push;
@@ -121,10 +127,10 @@ export class SyncService {
   /**
    * The answer to the open question, also when another state has replaced `ask_empty` since. It is
    * taken only for the number the owner was asked about (D-88). 'changed': nothing was done.
+   * Keep reads nothing, so a sync follows it and says how things stand.
    */
-  answerEmpty(remove: boolean, count: number): Promise<'done' | 'changed'> {
-    return this.inTurn(async () => {
-      // The very number the screen shows.
+  async answerEmpty(remove: boolean, count: number): Promise<'done' | 'changed'> {
+    const answer = await this.inTurn(async () => {
       if ((await this.pending()).asked !== count) return 'changed';
       const lease = await takeLease(this.d);
       const answer = lease ? await this.answer(lease, remove, count) : 'changed';
@@ -132,6 +138,8 @@ export class SyncService {
       await this.d.publisher.publish();
       return answer;
     });
+    if (answer === 'done' && !remove) await this.syncNow('open').catch(logFailure(this.d));
+    return answer;
   }
 
   pending() {
@@ -164,7 +172,10 @@ export class SyncService {
   }
 
   private async sync(reason: SyncReason): Promise<SyncState> {
-    if ((await connectedTo(this.d.store)) === null) return { kind: 'not_connected' };
+    if ((await connectedTo(this.d.store)) === null) {
+      await this.connection.dropUnusedKey();
+      return { kind: 'not_connected' };
+    }
     const lease = await takeLease(this.d);
     const again = () => void this.syncNow(reason).catch(logFailure(this.d));
     await this.leaseWait.follow(lease, this.d, again);
@@ -213,7 +224,7 @@ export class SyncService {
       // An incomplete read cannot tell that Notion was emptied: nothing new is made after it.
       return { state, reached: true, read: pulled.kind !== 'incomplete' };
     } catch (error) {
-      const failure = this.failed(error, previous);
+      const failure = failed(this.d, error, previous);
       const reached = isReadFailure(error);
       return { state: reached ? unread(previous) : failure, reached, read: false };
     }
@@ -228,7 +239,7 @@ export class SyncService {
       await this.push.run({ dataSourceId, lease, manual, state, read });
       return { state, reached: true };
     } catch (error) {
-      const failure = this.failed(error, state);
+      const failure = failed(this.d, error, state);
       return { state: state.kind === 'ask_empty' ? state : failure, reached: false };
     }
   }
@@ -245,16 +256,11 @@ export class SyncService {
     try {
       state = await work();
     } catch (error) {
-      state = onFailure(this.failed(error, previous));
+      state = onFailure(failed(this.d, error, previous));
     } finally {
       // A state that cannot be saved leaves the lease to run out.
-      left = await lease.end(state).catch((error: unknown) => this.failed(error, previous));
+      left = await lease.end(state).catch((error: unknown) => failed(this.d, error, previous));
     }
     return left;
-  }
-
-  private failed(error: unknown, previous: SyncState): SyncState {
-    this.d.logger.log('sync.failed', { code: errorCode(error) });
-    return failureState(error, previous, this.d.clock.now().ms);
   }
 }

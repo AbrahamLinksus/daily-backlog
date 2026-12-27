@@ -37,7 +37,7 @@ function Steps({ connected }: { connected: boolean }) {
           error={error}
           found={step.found}
           onDisconnect={connect.askDisconnect}
-          onOtherKey={() => connect.keyAgain(false)}
+          onOtherKey={() => connect.keyAgain(step.rekey)}
           onPick={connect.pick}
         />
       ) : null}

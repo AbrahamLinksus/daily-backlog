@@ -64,8 +64,18 @@ export class SyncBeforeRestore implements RestoreSync {
     const dataSourceId = await connectedTo(this.d.store);
     if (dataSourceId === null) return [];
     const startedMs = this.d.clock.now().ms;
-    requireSynced(await this.d.sync.syncNow('open'), startedMs);
+    const state = await this.d.sync.syncNow('open');
+    await this.requireRead();
+    requireSynced(state, startedMs);
     return this.leftThePhone(dataSourceId, doneSince);
+  }
+
+  /** A lease still held is another sync's: ours read nothing, and the state is an old one. */
+  private async requireRead(): Promise<void> {
+    const until = await this.d.store.view((view) => view.sync.mark('lease'));
+    if (until !== null && until > this.d.clock.now().ms) {
+      throw new SyncRunningError('A sync is already running.');
+    }
   }
 
   /** Done from `doneSince` on, but before the range the phone keeps. */

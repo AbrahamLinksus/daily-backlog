@@ -52,8 +52,9 @@ interface Answered {
 }
 
 async function keep(d: AnswerDeps, { lease, count, previous }: Given): Promise<Answered> {
-  const { ms, day } = d.clock.now();
-  const state: SyncState = { kind: 'ok', at: ms };
+  const { day } = d.clock.now();
+  // Notion was not asked, so no `ok`. The question's own state goes; the next sync says the rest.
+  const state: SyncState = previous.kind === 'ask_empty' ? { kind: 'read_failed' } : previous;
   const kept = await lease.write(async (tx) => {
     if ((await askedCount(tx, day, d.asked.counted)) !== count) return false;
     await tx.sync.setMark('asked_empty', null);

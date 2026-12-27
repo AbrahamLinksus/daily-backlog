@@ -129,6 +129,8 @@ export class Connection {
     this.client?.cancelWaits();
     return this.inTurn(async () => {
       this.pending = null;
+      // Its requests carry the key.
+      this.client = null;
       await this.d.vault.clear();
       // The database stays noted, so that it can be told from another one later. Without its
       // lease a running sync writes nothing more.
@@ -138,6 +140,18 @@ export class Connection {
       });
       this.d.logger.log('notion.disconnected');
     });
+  }
+
+  /**
+   * A first connect cut off between saving the key and the database leaves a key that nothing
+   * uses. In turn, so that a `choose` that is still saving keeps its key. Never rejects.
+   */
+  dropUnusedKey(): Promise<void> {
+    return this.inTurn(async () => {
+      if ((await connectedTo(this.d.store)) === null) await this.d.vault.clear();
+    }).catch((failed: unknown) =>
+      this.d.logger.log('notion.key_not_removed', { code: errorCode(failed) }),
+    );
   }
 
   /** Reads the old database and says whether it may be left. Saves nothing. */

@@ -97,6 +97,9 @@ function droppedDeletions(count: number): string {
   return ` ${count} ${dropped} dropped.`;
 }
 
+const SWITCH_BODY =
+  "The tasks from your old database leave this phone. Tasks that are only on this phone are sent to the new one. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion.";
+
 /** Choosing a database other than the one in use (LLD §5.5). */
 export const changeDatabaseText = {
   change: 'Change database',
@@ -105,13 +108,19 @@ export const changeDatabaseText = {
     changes === 0
       ? NOTHING_WAITING
       : `${waiting(changes)} to be sent. Tap Sync now, then change the database.`,
+  /** Sync now sends no ordinary change while the question about an empty Notion is open. */
+  unsentAsked: (changes: number) =>
+    `${waiting(changes)} to be sent. First answer the question about your tasks in Settings, then change the database.`,
   /** Refused after a disconnect: only the database used before can take the changes. */
   unsentDisconnected: (changes: number) =>
     changes === 0
       ? NOTHING_WAITING
       : `${waiting(changes)} for your old database. Pick that one first so ${changes === 1 ? 'it' : 'they'} can be sent, then change the database.`,
   title: 'Use a different database?',
-  body: "The tasks from your old database leave this phone. Tasks that are only on this phone are sent to the new one. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion.",
+  body: SWITCH_BODY,
+  /** While changes wait and only trying can tell whether the old database still opens. */
+  bodyWaiting: (changes: number) =>
+    `${waiting(changes)}. If your old database still opens, ${changes === 1 ? 'it has' : 'they have'} to be sent there before you can switch. ${SWITCH_BODY}`,
   confirm: 'Switch',
   /** Asked when the database in use cannot be opened (D-92). Nothing changes before the yes. */
   oldGoneTitle: "Can't open your old database",

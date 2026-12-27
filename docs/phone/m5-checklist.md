@@ -2,7 +2,7 @@
 
 This checklist is for you, the owner. It covers the home screen widget: adding it, its two sizes, ticking a task and undoing it, ticking with the app closed, a change made in the app, hiding task names, a late task, midnight, and a restart.
 
-**Already tested on the virtual phone:** nothing yet. The widget has not been run on the virtual phone, so every part below is the first real check.
+**Already tested on the virtual phone:** the developer checked the widget there: that it is offered, both sizes, tick and undo, midnight, a restart, an app update, a clock change, and the late line. Parts 0 to 11 below still need your phone.
 
 **Install over the app you have. Do not uninstall.** Part 0 installs this version over the app on your phone. Your tasks stay.
 

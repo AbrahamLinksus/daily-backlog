@@ -9,7 +9,8 @@ function wordsOf(asked: Asked, connect: Connect) {
     case 'change':
       return {
         title: changeDatabaseText.title,
-        body: changeDatabaseText.body,
+        body:
+          asked.unsent > 0 ? changeDatabaseText.bodyWaiting(asked.unsent) : changeDatabaseText.body,
         label: changeDatabaseText.confirm,
         yes: () => connect.confirmChange(asked.database),
         id: 'connect-change',

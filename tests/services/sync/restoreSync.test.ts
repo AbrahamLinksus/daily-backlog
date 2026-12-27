@@ -136,6 +136,18 @@ describe('a sync that reads nothing', () => {
     await expect(before.beforeRestore(since)).rejects.toBeInstanceOf(SyncRunningError);
     expect(s.notion.calls).toEqual([]);
   });
+});
+
+describe('while another sync holds the lease', () => {
+  it('says so also when the state from before is offline, not that there is no internet', async () => {
+    const { s, before, since } = await restoring();
+    await s.store.mutate(async (tx) => {
+      await tx.setSetting('sync', { kind: 'offline', since: s.clock.now().ms - 1000 });
+      await tx.sync.setMark('lease', s.clock.now().ms + 1000);
+    });
+
+    await expect(before.beforeRestore(since)).rejects.toBeInstanceOf(SyncRunningError);
+  });
 
   it('stops when the older tasks cannot all be read', async () => {
     const { s, before, since } = await restoring();

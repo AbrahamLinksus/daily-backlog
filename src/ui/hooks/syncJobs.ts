@@ -28,9 +28,12 @@ export class SyncJobs {
     return () => void this.watchers.delete(watcher);
   };
 
-  /** Null while one is already running. */
+  /**
+   * Null while one is already running, and during an answer: a Sync now then would end a Keep
+   * and bring the question straight back.
+   */
   async syncNow(): Promise<SyncState | null> {
-    if (this.state.syncing) return null;
+    if (this.state.syncing || this.state.answering !== null) return null;
     this.set({ syncing: true });
     try {
       return await this.sync.syncNow('manual');

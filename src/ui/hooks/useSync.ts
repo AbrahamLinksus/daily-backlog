@@ -12,7 +12,7 @@ import { useSyncPending } from './useSyncPending';
 export function useSync() {
   const { sync, clock } = useServices();
   const jobs = jobsOf(sync);
-  const { syncing } = useSyncExternalStore(jobs.subscribe, jobs.get);
+  const { syncing, answering } = useSyncExternalStore(jobs.subscribe, jobs.get);
   const tell = useToast();
   const syncNow = async () => {
     const from = clock.now().ms;
@@ -33,7 +33,8 @@ export function useSync() {
     state: useSetting('sync'),
     pending: useSyncPending(),
     now: useNow().ms,
-    syncing,
+    // An answer reads or syncs too, and the state saved meanwhile is not the last word.
+    syncing: syncing || answering !== null,
     syncNow,
   };
 }

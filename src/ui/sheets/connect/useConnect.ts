@@ -4,7 +4,12 @@ import { AccessibilityInfo, AppState } from 'react-native';
 
 import { OldDatabaseBackError, OldDatabaseGoneError } from '../../../domain/errors';
 import { isConnected } from '../../../domain/settings';
-import { connectScreenText, connectText, disconnectText } from '../../../domain/textSync';
+import {
+  changeDatabaseText,
+  connectScreenText,
+  connectText,
+  disconnectText,
+} from '../../../domain/textSync';
 import { connectMessage } from '../../../services/sync/connect';
 import { IGNORED } from '../../components/useOnce';
 import { useToast } from '../../nav/ToastContext';
@@ -15,10 +20,13 @@ import { chooseFailure, keyRefused, type Failure } from './words';
 
 export type Step =
   /** `rekey`: only the key changes, so the database in use is chosen again by itself. */
-  { k: 'key'; rekey: boolean } | { k: 'list'; found: Database[] } | { k: 'connected' };
+  | { k: 'key'; rekey: boolean }
+  | { k: 'list'; found: Database[]; rekey: boolean }
+  | { k: 'connected' };
 
 export type Asked =
-  | { k: 'change'; database: Database }
+  /** `unsent`: changes wait, and `choose` may refuse because of them. */
+  | { k: 'change'; database: Database; unsent: number }
   | { k: 'gone'; database: Database; deletions: number }
   /** `refused`: the saved key is, so only another key can send what waits. */
   | { k: 'disconnect'; unsent: number; refused: boolean };
@@ -137,6 +145,21 @@ function chooseJob(ctx: Ctx, database: Database, job: () => Promise<void>) {
   });
 }
 
+/**
+ * Changes that wait are told before the question. With a refused key, or after a disconnect, the
+ * old database may be gone, which only `choose` can tell: then the question says both.
+ */
+async function askChange({ sync, store, alive, view }: Ctx, database: Database) {
+  const { waiting, failed, asked } = await sync.pending();
+  const { kind } = await store.setting('sync');
+  if (!alive.current) return;
+  const unsent = waiting + failed;
+  const unsure = kind === 'no_access' || kind === 'not_connected';
+  if (unsent === 0 || unsure) return view.ask({ k: 'change', database, unsent });
+  const words = asked ? changeDatabaseText.unsentAsked : changeDatabaseText.unsent;
+  view.setError({ text: words(unsent) });
+}
+
 /** A tap on a database: another one than before asks first. */
 function pick(ctx: Ctx, database: Database) {
   return chooseJob(ctx, database, async () => {
@@ -147,7 +170,7 @@ function pick(ctx: Ctx, database: Database) {
     if (before === null || before === database.id) await choose(ctx, database);
     // "Will be replaced" is not true for a database known to be gone.
     else if (deletions !== null) ctx.view.ask({ k: 'gone', database, deletions });
-    else ctx.view.ask({ k: 'change', database });
+    else await askChange(ctx, database);
   });
 }
 
@@ -166,7 +189,7 @@ async function connect(ctx: Ctx, key: string, rekey: boolean): Promise<Database 
   const current = rekey ? await connectedDatabase(store) : null;
   const same = found.find((database) => database.id === current);
   const unseen = current !== null && !same ? await store.setting('databaseName') : null;
-  view.to({ k: 'list', found });
+  view.to({ k: 'list', found, rekey });
   if (unseen !== null) view.setError({ text: connectScreenText.keyCannotSee(unseen) });
   return same;
 }

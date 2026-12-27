@@ -25,9 +25,9 @@ interface Props {
 
 /** Nothing while the sync is well: Settings says how old the last one is. */
 function SyncProblem() {
-  const { state, pending, now } = useSync();
+  const { state, pending, now, syncing } = useSync();
   if (!state || state.kind === 'ok') return null;
-  const { note, bad } = syncWords(state, pending, { syncing: false, now });
+  const { note, bad } = syncWords(state, pending, { syncing, now });
   return note === '' ? null : <Text style={[styles.words, bad && styles.bad]}>{note}</Text>;
 }
 

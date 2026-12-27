@@ -142,14 +142,14 @@ The skill is in your Claude account. It has your database ID in it already. Only
 **Before you switch to another database, do not delete the old one.** When you switch, the tasks from the old database leave the phone. Tasks that exist only on the phone go to the new database. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion. The old database is also where the app sends changes that are not sent yet.
 
 1. Tap **Sync now** in **Settings**. Wait until it says **Synced**.
-2. Open **Connect Notion**. Tap **Change database**.
+2. In **Settings**, under the Notion row, tap **Change connection**. Then tap **Change database**.
 3. Read the question **Use a different database?**. Tap **Switch** only when you are ready for the change in the question.
 4. Check **Connected, N tasks** again.
 5. Do not delete the old database in Notion. Keep it until you have checked the new one.
 
-**To disconnect:** open **Connect Notion**, then tap **Disconnect**, then tap **Disconnect** in the question. Your tasks stay on the phone and in Notion. The app stops syncing and forgets the key.
+**To disconnect:** in **Settings**, under the Notion row, tap **Change connection**. Then tap **Disconnect**, then tap **Disconnect** in the question. Your tasks stay on the phone and in Notion. The app stops syncing and forgets the key.
 
-**To change only the key:** open **Connect Notion**, then tap **Change key**, and paste the new key (Part 3).
+**To change only the key:** in **Settings**, under the Notion row, tap **Change connection**. Then tap **Change key**, and paste the new key (Part 3).
 
 ---
 

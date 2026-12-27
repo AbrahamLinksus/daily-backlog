@@ -18,10 +18,8 @@ This checklist is for you, the owner. It covers the reminders: the notifications
 
 **If a step fails:** write down what you saw and stop. The developer makes it a new task.
 
-**Known open problems** (the developer is fixing them):
-- Today may close when you open it after another tab, in some orders of tabs. If it does, write down the order of the tabs you tapped, and stop.
-- A message can cover the **Finish** button in **Plan tomorrow**. Write it down and carry on.
-- For one task, the evening line still reads **1 task left**. That is the current wording.
+**Known wording:**
+- For one task, the evening line still reads **1 task left**. That is the current wording. The second line of it reads **Decide where it goes and plan Friday**.
 
 ---
 
