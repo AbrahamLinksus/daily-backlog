@@ -1057,6 +1057,18 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
   - [ ] To draw: the owner approved the drawing of the sound controls
 - Result: ✅ reviewed twice, 0 critical, 5 major fixed, 4 minor open; Jest 2293, Kotlin 437; tested with stand-ins only; OPEN: the owner sees the drawing at the end (D-68), TalkBack on a device; emulator 27 Dec: pickers, sounds, save, import and delete work, three faults go to T-93 · approved under D-34 · 4a19001
 
+### T-93 · Pack editor fixes from the emulator
+- Owner: frontend-coder
+- Depends on: T-78
+- Context: SPEC F-6 (Adding a picture), F-12 · LLD §8.1, §8.5, §8.7 · files: modules/backlog-native/android/**/pictures/*, ktest/**, src/ui/sheets/characters/*, tests/ui/sheets/*
+- Status: Done
+- Acceptance criteria:
+  - [x] A picture file that is cut off or damaged is refused with "That picture can't be used. Choose another." and the old picture stays, also inside an imported pack (there by the pack's own rule)
+  - [x] The question about a picture scrolls into view, also from the lowest state and at 200% text
+  - [x] A picture without a see-through background gets only that sentence. "Part of this picture is cut off" is shown only if the character itself touches the top, left or right edge (SPEC F-6)
+  - [x] An older rename that fails never renames the pack on close, a second question with the same words is read aloud, and the screen reader's focus doesn't jump back after a slow save (T-78 review)
+- Result: ✅ reviewed twice, 1 critical fixed (GIFs with 256 colours were refused), 2 minor open; Jest 2442, Kotlin 483; emulator 27 Dec: cut-off files refused, 256-colour GIFs, sideways photo and scrolling right; OPEN: question above the navigation bar, 200% text and TalkBack on a device · approved under D-34 · 0a0e782
+
 ### T-79 · Backup rows and Restore screen
 - Owner: frontend-coder
 - Depends on: T-77
