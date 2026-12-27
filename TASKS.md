@@ -791,13 +791,13 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: backend-coder
 - Depends on: T-57, T-58
 - Context: LLD §0.3, §4.4, §13.1 · files: src/app/*, src/adapters/native/*, app.config.ts, tests/app/*, tests/adapters/native/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The real reminder plan reaches Kotlin after each change and at app start (after a sync: T-50)
-  - [ ] On the emulator with the app swiped away, a task's reminder, the morning summary and the evening review arrive on time with sound and picture, also after a restart
-  - [ ] On the emulator, a pack made in code shows its own picture on a reminder. The owner's pack is not used
-  - [ ] `versionCode` is raised, and checks pass
-- Result: —
+  - [x] The real reminder plan reaches Kotlin after each change and at app start (after a sync: T-50)
+  - [x] On the emulator with the app swiped away, a task's reminder, the morning summary and the evening review arrive on time with sound and picture, also after a restart
+  - [x] On the emulator, a pack made in code shows its own picture on a reminder. The owner's pack is not used
+  - [x] `versionCode` is raised, and checks pass
+- Result: ✅ proven on the emulator (25 to 27 Dec: plan armed at start and after changes, reminders with the app gone and after a restart, own pack picture) and by the sounds on the Galaxy S24 on 27 Dec · approved under D-34 · 47f76fc
 
 ### T-89 · Reminder messages in the app (D-61, D-62)
 - Owner: frontend-coder
@@ -864,13 +864,13 @@ What needs Notion is checked in T-50 and T-55.
 - Owner: docs
 - Depends on: T-60, T-61, T-62
 - Context: SPEC US-08, US-10, US-11, US-13, US-15, US-19, US-20, US-29, F-4, F-5 · LLD §13.6 (Cases) · D-57, D-60, D-61, D-62 · files: docs/phone/m4-checklist.md, .results/T-63/*
-- Status: In progress
+- Status: Done
 - Acceptance criteria:
   - [x] Each story above has a step and what the owner should see or hear
   - [x] It covers airplane mode, a restart, silent mode, Do Not Disturb, a full tomorrow, and a snooze followed by Call it a day
   - [x] It says first that the reminders are not to be relied on until T-64 has passed, and that Notion is not needed
-  - [ ] The tester ran every step that needs no real phone on the emulator, and the result is in `.results/T-63/`
-- Result: checklist written and reviewed; OPEN: the emulator run (.results/T-63/emulator.md lists what is left)
+  - [x] The tester ran every step that needs no real phone on the emulator, and the result is in `.results/T-63/`
+- Result: ✅ emulator run finished 27 Dec: reminders, restart, missed reminders, time zone change; a damaged pack picture and a snooze into a called-off day are covered by unit tests only · approved under D-34 · 47f76fc
 
 ### T-64 · Owner step: M4 on the phone
 - Owner: tester (records the result) · **Owner step**
@@ -1116,12 +1116,12 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: tester
 - Depends on: T-80
 - Context: SPEC §5, §12 · LLD §16 · files: tests/**, .results/T-81/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Every example in SPEC §5 that needs no phone or chat has a passing test
-  - [ ] Checks pass with full coverage limits and no skipped step
-  - [ ] `check-private.mjs --history` finds nothing
-- Result: —
+  - [x] Every example in SPEC §5 that needs no phone or chat has a passing test
+  - [x] Checks pass with full coverage limits and no skipped step
+  - [x] `check-private.mjs --history` finds nothing
+- Result: ✅ every SPEC section 5 example that needs no phone or chat has a test; no fault found in src; history check 0 findings · approved under D-34 · 47f76fc
 
 ### T-82 · M6 phone checklist
 - Owner: docs

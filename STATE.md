@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- Signed APK versionCode 5 (main 8c28a91) is on the owner's phone since 27 Dec 22:08, tasks and alarms kept. What is left are owner steps: T-14 to T-18, T-22, T-42, T-55, T-64, T-71, T-83, T-84.
 - Emulator tests against Notion use a made-up server and a test build whose address is checked in the APK (never api.notion.com), with the emulator in airplane mode. Never start two builds in one folder: on 27 Dec that put the real address back and two connect attempts with made-up keys reached api.notion.com, both refused.
 - T-49 to T-52 and T-54 were merged together (branch wip/T-50). For T-55, with made-up tasks only: does a database in Notion's trash still answer with its rows (a switch would then take them off the phone)? First sync, background sync, missing column, search lag.
 - T-48 for T-55 (real Notion): VERIFY how Notion answers a create with a missing column, and the search lag after a create. After Keep, every Sync now asks again while kept tasks are missing; there is no "never ask again" (owner told). LLD 5.3 C still calls the gap open: it is accepted (D-91), change that line at the next LLD update.
