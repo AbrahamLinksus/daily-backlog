@@ -279,13 +279,13 @@ Once T-33 is done, T-34 to T-39 can run together.
 - Owner: backend-coder
 - Depends on: T-20
 - Context: SPEC §9 (Accessibility), F-6 (See-through) · LLD §9.6 · files: scripts/contrast.html, assets/crew/generated/* (read), src/ui/theme/tokens.ts (read), docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Opened in a browser on the PC, it takes The Crew's SVG files or a pack file chosen by hand
-  - [ ] For each state and each text colour used in a row, it shows the lowest contrast over the see-through card and pass or fail for AA
-  - [ ] It works offline, sends and saves nothing, and shows only state names and numbers
-  - [ ] A plain white and a plain black test picture give the values worked out by hand
-- Result: —
+  - [x] Opened in a browser on the PC, it takes The Crew's SVG files or a pack file chosen by hand
+  - [x] For each state and each text colour used in a row, it shows the lowest contrast over the see-through card and pass or fail for AA
+  - [x] It works offline, sends and saves nothing, and shows only state names and numbers
+  - [x] A plain white and a plain black test picture give the values worked out by hand
+- Result: ✅ reviewed, 0 critical, 0 major, 5 minor open; run in headless Edge, 0 network requests; The Crew passes: white 5.14 or more, orange 5.27 · approved under D-34 · 235a94e
 
 ### T-22 · Owner step: text contrast over all characters
 - Owner: tester (records the result) · **Owner step**
