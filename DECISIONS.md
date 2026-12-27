@@ -93,6 +93,7 @@
 | D-89 | 2026-12-27 | New nullable column `outbox.sent_title` (migration 3): the title last sent for a create that isn't confirmed yet. Answered by the owner | Keep it in memory only | After a restart, a rename would make a second page and a deleted task would return | T-48 |
 | D-90 | 2026-12-27 | From 1.5 times text size on, a row on Today uses its full width and drops the clear right fifth. Answered by the owner | Keep the fifth free at every size | Long words were cut apart on narrow phones | T-80 |
 | D-91 | 2026-12-27 | The app asks before removing only when none of the known tasks is found in Notion (F-8 stays as it is). The rare gap stays: Notion emptied in the middle of a sync, between its read and a create, can lead to a removal without the question. Decided by the owner | Also ask when more than one task and at least half are missing | The owner prefers the rule as it is | T-48, T-50 |
+| D-92 | 2026-12-27 | Switching to another Notion database when the old one is gone (Notion answers 404, or it can't be told after a disconnect): the app asks, and after a yes every task stays on the phone and goes to the new database. A refused key, no internet or a busy Notion changes nothing. Made for the owner under D-68 and shown to them | Block the switch until the old database is back | Otherwise the owner would be stuck, or lose tasks | T-49, T-51 |
 
 ## Tier 2 — decided by agents (overrule any time)
 | ID | Date | Decision | Chosen | Agent | Task |

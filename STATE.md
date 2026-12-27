@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- T-49 to T-52 and T-54 were merged together (branch wip/T-50). For T-55, with made-up tasks only: does a database in Notion's trash still answer with its rows (a switch would then take them off the phone)? First sync, background sync, missing column, search lag.
 - T-48 for T-55 (real Notion): VERIFY how Notion answers a create with a missing column, and the search lag after a create. After Keep, every Sync now asks again while kept tasks are missing; there is no "never ask again" (owner told). LLD 5.3 C still calls the gap open: it is accepted (D-91), change that line at the next LLD update.
 - T-22: by the reviewer and by hand, pure white is the worst case behind the card (5.14 for white text, AA needs 4.5) and orange lies on its own solid patch (5.27), so no pack can fail; the owner step is only a look now. Small: in the wide layout the bottom right corner of the Today panel is square (seen on the emulator 27 Dec).
 - LLD 9.1 Toasts (taps on the backdrop) and 9.7 (stacked button pairs, now only from LARGE_TEXT) lag behind T-80. T-80: one-line Week rows have a touch area of 44 dp without overlap; 48 needs rows 4 dp higher (owner). Follow-up: changing the text or display size of Android recreates the activity and loses an open sheet and typed text (configChanges lacks fontScale|density).

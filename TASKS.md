@@ -639,52 +639,52 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: backend-coder
 - Depends on: T-48
 - Context: SPEC US-17, F-8 · LLD §5.1, §5.5 · files: src/services/sync/{syncService,connect}.ts, tests/services/sync/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] A wrong key gives the plain error and saves nothing
-  - [ ] A database with a missing or wrong column is refused, naming the column
-  - [ ] Tasks made before connecting are sent once after it
-  - [ ] Disconnect removes the key and keeps the tasks
-  - [ ] Connecting another database clears both marks of the empty-Notion question (from T-48)
-- Result: —
+  - [x] A wrong key gives the plain error and saves nothing
+  - [x] A database with a missing or wrong column is refused, naming the column
+  - [x] Tasks made before connecting are sent once after it
+  - [x] Disconnect removes the key and keeps the tasks
+  - [x] Connecting another database clears both marks of the empty-Notion question (from T-48)
+- Result: ✅ reviewed twice, 3 majors fixed; tested with FakeNotion only; OPEN: the real Notion (T-55) · approved under D-34 · 6493750
 
 ### T-50 · Background sync and wiring for M3
 - Owner: backend-coder
 - Depends on: T-49
 - Context: SPEC US-02, F-8 step 2 · LLD §0.3, §4.4 (drain triggers), §5.4 · files: src/app/*, index.ts, app.config.ts, tests/app/*
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Sync runs on open, after a change, on Sync now and in the background about every 15 minutes
-  - [ ] The background run works without a screen
-  - [ ] `versionCode` is raised
+  - [x] Sync runs on open, after a change, on Sync now and in the background about every 15 minutes (background timing on a phone still OPEN)
+  - [x] The background run works without a screen
+  - [x] `versionCode` is raised
   - [ ] `connected` in the widget snapshot follows the real connection (M1 always sends `true`, marked `TODO(T-50)`)
-  - [ ] After each sync, also in the background, the new reminder plan reaches Kotlin (from T-58 and T-59). An update that failed with the app closed is repeated in the background run (D-62)
-  - [ ] `beforeRestore` is wired before `noNotion.ts` goes (from T-48)
-- Result: —
+  - [x] After each sync, also in the background, the new reminder plan reaches Kotlin (from T-58 and T-59). An update that failed with the app closed is repeated in the background run (D-62)
+  - [x] `beforeRestore` is wired before `noNotion.ts` goes (from T-48)
+- Result: ✅ reviewed twice, 2 majors fixed; versionCode 5; tested with FakeNotion only; OPEN: the real Notion (T-55); background sync every 15 minutes or so on a phone · approved under D-34 · 6493750
 
 ### T-51 · Connect Notion screen
 - Owner: frontend-coder
 - Depends on: T-50
 - Context: SPEC US-17, F-8 · LLD §5.1, §5.5, §9.2 · files: src/ui/sheets/ConnectSheet.tsx, src/ui/sheets/connect/*, tests/ui/sheets/ConnectSheet.test.tsx, .results/T-51/*, docs/DESIGN.md (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Paste the key, pick the database, see "Connected, 16 tasks"
-  - [ ] The key is hidden while typing and never shown again
-  - [ ] Every error in §5.5 shows in plain words, and the owner can try again
+  - [x] Paste the key, pick the database, see "Connected, 16 tasks"
+  - [x] The key is hidden while typing and never shown again
+  - [x] Every error in §5.5 shows in plain words, and the owner can try again
   - [ ] To draw: the owner approved the drawing
-- Result: —
+- Result: ✅ reviewed, no major; merged with T-50; tested with FakeNotion only; OPEN: the real Notion (T-55) · approved under D-34 · 6493750
 
 ### T-52 · Sync status, Sync now and "Added from chat"
 - Owner: frontend-coder
 - Depends on: T-50
 - Context: SPEC US-02, F-8 · LLD §5.1 (`SyncState`), §5.3 C, §5.5 · files: src/ui/sheets/SettingsSheet.tsx, src/ui/components/SyncNotice.tsx, src/ui/screens/BacklogScreen.tsx, src/ui/screens/backlog/*, src/ui/Root.tsx, tests/ui/sheets/SettingsSheet.test.tsx, tests/ui/screens/BacklogScreen.test.tsx, tests/ui/components/SyncNotice.test.tsx, docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Settings shows the state, the last sync, Sync now and the way to Connect Notion
-  - [ ] When Notion returns no tasks, Keep and Remove appear, and nothing goes before a choice
-  - [ ] A chat task is marked "Added from chat" while it is in Backlog
-  - [ ] The question stays visible while offline, although `offline` replaces `ask_empty` in SyncState (from T-48)
-- Result: —
+  - [x] Settings shows the state, the last sync, Sync now and the way to Connect Notion
+  - [x] When Notion returns no tasks, Keep and Remove appear, and nothing goes before a choice
+  - [x] A chat task is marked "Added from chat" while it is in Backlog
+  - [x] The question stays visible while offline, although `offline` replaces `ask_empty` in SyncState (from T-48)
+- Result: ✅ reviewed twice, 3 majors fixed; merged with T-50; tested with FakeNotion only; OPEN: the real Notion (T-55) · approved under D-34 · 6493750
 
 ### T-53 · Claude skill: tie rule and final check
 - Owner: backend-coder
@@ -702,12 +702,12 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
 - Owner: docs
 - Depends on: T-51, T-52, T-53
 - Context: SPEC US-01, US-02, US-09, US-15, US-17, US-24, US-26, F-1, F-2 · LLD §5.2 (VERIFY), §12.2 · files: docs/phone/m3-checklist.md, docs/phone/notion-and-skill.md, tests/fixtures/shared/ranking-cases.json (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Steps cover making a Notion key that sees only the Backlog database, entering it in the app, and installing the skill with the real ID in the installed copy only
-  - [ ] The checklist has the chat sentences to say, including two tasks in one sentence, a likely deadline, a sensitive task and a full day
-  - [ ] It includes the ranking cases to give Claude, and the three VERIFY points of §5.2
-- Result: —
+  - [x] Steps cover making a Notion key that sees only the Backlog database, entering it in the app, and installing the skill with the real ID in the installed copy only
+  - [x] The checklist has the chat sentences to say, including two tasks in one sentence, a likely deadline, a sensitive task and a full day
+  - [x] It includes the ranking cases to give Claude, and the three VERIFY points of §5.2
+- Result: ✅ guide and M3 checklist, merged with T-50; Notion's own button names are checked by the owner in T-55 · approved under D-34 · 6493750
 
 ### T-55 · Owner step: Notion key, skill and M3 on the phone
 - Owner: tester (records the result) · **Owner step**
