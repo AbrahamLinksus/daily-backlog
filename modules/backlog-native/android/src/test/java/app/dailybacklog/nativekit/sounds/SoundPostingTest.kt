@@ -4,11 +4,11 @@ import android.app.FakePhoneNotifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import app.dailybacklog.nativekit.alarms.ReminderNotices
-import app.dailybacklog.nativekit.logic.AlarmKind
-import app.dailybacklog.nativekit.logic.AlarmPlan
 import app.dailybacklog.nativekit.logic.AlarmStyleChoice
-import app.dailybacklog.nativekit.logic.AlarmWhen
 import app.dailybacklog.nativekit.logic.CharacterState
+import app.dailybacklog.nativekit.logic.NoticePicture
+import app.dailybacklog.nativekit.logic.NoticeRules
+import app.dailybacklog.nativekit.logic.Now
 import app.dailybacklog.nativekit.logic.PublishPayload
 import app.dailybacklog.nativekit.notify.ReminderNotifier
 import app.dailybacklog.nativekit.store.TestPhone
@@ -22,6 +22,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.security.MessageDigest
 import java.time.LocalDate
+import java.time.ZoneId
 
 private const val PACK = "00000000-0000-4000-8000-000000000001"
 private const val TASK = "00000000-0000-4000-8000-000000000009"
@@ -44,18 +45,7 @@ class SoundPostingTest {
     private fun notifier(on: SoundChannels = channels) =
         ReminderNotifier(FakeApp(temporary.root), android, ReminderNotices(android)) { on.current() }
 
-    private val plan =
-        AlarmPlan(
-            "task:$TASK",
-            AlarmKind.entries.first(),
-            TASK,
-            AlarmWhen.Epoch(0),
-            "Made up",
-            "Made up",
-            "dailybacklog://today",
-            null,
-            null,
-        )
+    private val plan = reminderPlan(TASK)
 
     /** A stored file made here, and its published `Sound`. */
     private fun file(text: String): JSONObject {
@@ -118,6 +108,18 @@ class SoundPostingTest {
         }
         publish(sounds(byState), gaveUp = true)
         assertEquals("snd_given_up_crew1", postedOn())
+    }
+
+    @Test
+    fun aReminderSetAtNoneOfFiveDoneThatFiresAtFourPicksStatePictureAndSoundThen() {
+        val byState = CharacterState.entries.associate { it.wire to crew(it.wire) }
+        publish(sounds(byState), done = 0) // The reminder is set here.
+        publish(sounds(byState), done = 4)
+
+        assertEquals("snd_nearly_there_crew1", postedOn())
+        val now = Now.at(System.currentTimeMillis(), ZoneId.systemDefault())
+        val model = phone.store.widgetState().model(now)
+        assertEquals(NoticePicture.Crew(CharacterState.NEARLY_THERE), NoticeRules.picture(model))
     }
 
     @Test

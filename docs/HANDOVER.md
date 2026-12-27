@@ -172,8 +172,8 @@ The four `BACKLOG_` names go in the user-level Gradle file, not in the project. 
 
 1. Read `docs/phone/notion-and-skill.md`, Part 6, first.
 2. Do not delete the old database in Notion until you have checked the new one.
-3. The app asks **Use a different database?** Tap **Switch** only when you are ready.
-4. Update the database ID in the installed Claude skill copy only (`notion-and-skill.md`, Part 4).
+3. In **Settings**, under **Notion**, tap **Change connection**, then **Change database**. The field **Notion access key** shows again, empty. Paste the key (`notion-and-skill.md`, Part 6), tap **Connect**, then tap the new database. Only then the app asks **Use a different database?**. Tap **Switch** only when you are ready. **Cancel** keeps the old database.
+4. In the installed Claude skill copy only, put the new database's ID in place of the old one. If the skill still says `REPLACE_DURING_SETUP`, put the ID there. The ID is in the Notion address bar (`notion-and-skill.md`, Part 4, step 35). Never change the skill in the project folder.
 
 ### 6.7 When the Notion key ends
 

@@ -109,7 +109,7 @@ The skill is in your Claude account. It has your database ID in it already. Only
 | "This key can't see “Backlog”, so it isn't saved yet. In Notion, let the key use it, then tap Change key." | Do Part 2 for this connection. Then tap **Change key** and paste the key again. The name in quotes can be another database. |
 | "No database found. In Notion, check that your Backlog database exists and the key can use it. Then try again." | Check that Backlog is not in Notion's trash, and that Part 2 is done. Then tap **Connect** again. |
 | "The app can't open that database. In Notion, check that it exists and the key can use it. Then try again." | Same as above. |
-| "The “Day” column in Notion is missing, renamed or changed. Put it back as it was, then try again." (the name in quotes can be another column) | Open Backlog in Notion. Put the column back with its name and type from Part 7. Then tap **Connect** again. |
+| "The “Day” column in Notion is missing, renamed or changed. Put it back as it was, then try again." (the name in quotes can be another column) | Open Backlog in Notion. Put the column back with its name and type from Part 7. Then tap the database again. If the list has gone, tap **Change key**, paste the key, tap **Connect**, then tap the database. |
 | "More than one database is called “Backlog”. If you can't tell them apart, rename one in Notion, then connect again." | Rename the one that is not your task list, in Notion. Do not delete it. Then connect again. |
 | "No internet. Connect to the internet, then try again." | Connect to Wi-Fi or mobile data. Then tap **Connect** again. |
 | "Notion is busy. Wait a minute, then try again." | Wait a minute. Then tap **Connect** again. |
@@ -141,15 +141,33 @@ The skill is in your Claude account. It has your database ID in it already. Only
 
 **Before you switch to another database, do not delete the old one.** When you switch, the tasks from the old database leave the phone. Tasks that exist only on the phone go to the new database. If the old database can't be opened, the app asks again first. Nothing is deleted in Notion. The old database is also where the app sends changes that are not sent yet.
 
+**The app does not keep the key.** When you change the database or the key, paste the key again. Take it from your **password manager**. If it is not there, copy it again from Notion: open the connection's **Configuration** tab, find **API token**, click **Show**, and copy it (Part 1, steps 8 and 9). The new database must also be shared with the connection (Part 2).
+
+**To change the database:**
+
 1. Tap **Sync now** in **Settings**. Wait until it says **Synced**.
-2. In **Settings**, under the Notion row, tap **Change connection**. Then tap **Change database**.
-3. Read the question **Use a different database?**. Tap **Switch** only when you are ready for the change in the question.
-4. Check **Connected, N tasks** again.
-5. Do not delete the old database in Notion. Keep it until you have checked the new one.
+2. In **Settings**, under the Notion row, tap **Change connection**. The screen shows **Connected, N tasks**, with the buttons **Change database**, **Change key** and **Disconnect**.
+3. Tap **Change database**. The field **Notion access key** shows again, empty. This is normal.
+4. Paste the key. Tap **Connect**.
+5. Under **Pick your Backlog database**, tap the database you want. If two buttons are called **Backlog (1 of 2)** and **Backlog (2 of 2)**, stop. Read Part 5 first.
+6. If it is the database in use, the app connects at once. If it is another one, the question **Use a different database?** shows, with **Cancel** and **Switch**. Read it. Tap **Switch** only when you are ready. **Cancel** keeps the old database.
+7. Check **Connected, N tasks** again.
+8. Do not delete the old database in Notion. Keep it until you have checked the new one.
+
+**Messages in this part:**
+
+- If the screen says changes are waiting to be sent, the app does not ask. Tap **Close**, then tap **Sync now** in **Settings**. Then start again at step 2.
+- If the app refuses the new database because a column is missing or renamed, nothing has changed. The message names the column, such as “Day”. Put the column back (Part 7). Then tap the database again.
 
 **To disconnect:** in **Settings**, under the Notion row, tap **Change connection**. Then tap **Disconnect**, then tap **Disconnect** in the question. Your tasks stay on the phone and in Notion. The app stops syncing and forgets the key.
 
-**To change only the key:** in **Settings**, under the Notion row, tap **Change connection**. Then tap **Change key**, and paste the new key (Part 3).
+**To change only the key:**
+
+1. In **Settings**, under the Notion row, tap **Change connection**.
+2. Tap **Change key**. The field **Notion access key** shows, empty.
+3. Paste the new key. Tap **Connect**.
+4. The app goes on with the same database by itself. Check **Connected, N tasks**. Tap **Close**.
+5. If the screen says **This key can't see “Backlog”, so it isn't saved yet**, the key is not saved. Do Part 2 for this connection. Then tap **Change key**, and paste the key again.
 
 ---
 
