@@ -631,6 +631,8 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [ ] D-87: a `full` change whose page moved to another database makes a new page in Backlog, once, also when the create times out
   - [ ] `SyncState` `read_failed` (LLD 5.1) is set after a failed or incomplete read, and never replaces `ask_empty`
   - [ ] The lease outlives the longest single send (4 tries plus waits, about 129 s against 120 s today)
+  - [ ] D-88: nothing is removed while the empty-Notion question is open, nor after Keep until Sync now, also after a restart and a failed sync
+  - [ ] D-89: a rename or delete during an unconfirmed create makes no second page and brings no task back, also after a restart
 - Result: —
 
 ### T-49 · Connect, change and disconnect
@@ -1087,12 +1089,12 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: frontend-coder
 - Depends on: T-78, T-79
 - Context: SPEC US-23, §9 (Responsive, Accessibility) · LLD §9.6 (Widths, Reduced motion), §9.7 · files: src/ui/**, tests/ui/**, docs/DESIGN.md (read), docs/design/prototype.html (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] From 1200 wide, Today, Backlog and Week are side by side. Below it there is one column, at most 600 wide
-  - [ ] Nothing scrolls sideways at 320, and every screen is usable at 200% text size
-  - [ ] Every button and tick has a screen reader label, and reduced motion stops all animation
-- Result: —
+  - [x] From 1200 wide, Today, Backlog and Week are side by side. Below it there is one column, at most 600 wide
+  - [x] Nothing scrolls sideways at 320, and every screen is usable at 200% text size
+  - [x] Every button and tick has a screen reader label, and reduced motion stops all animation
+- Result: ✅ reviewed, 0 critical, 0 major, 8 minor all fixed; D-90 built in; not tried on a device yet: TalkBack, 200% text, landscape, three-button navigation · approved under D-34 · 5591c8d
 
 ### T-81 · Whole-app test pass
 - Owner: tester

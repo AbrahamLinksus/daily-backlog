@@ -37,6 +37,7 @@
 | researcher | docs/DESIGN.md | character art format was unchecked |
 
 ## Notes for the next session
+- LLD 9.1 Toasts (taps on the backdrop) and 9.7 (stacked button pairs, now only from LARGE_TEXT) lag behind T-80. T-80: one-line Week rows have a touch area of 44 dp without overlap; 48 needs rows 4 dp higher (owner). Follow-up: changing the text or display size of Android recreates the activity and loses an open sheet and typed text (configChanges lacks fontScale|density).
 - T-48, from T-47: when a `full` update becomes a create, clear `notion_page_id` in the same transaction; a `full` create that is sending or uncertain goes through findCreated; pass `toSend` the state after the read; renew the lease before each send; skip the queued change of a task with an unreadable base_json, except a restored one. LLD 5.3 B/C and 5.5 lag behind T-47 rework 2 (s1 to s4, t1: a healed record can move a timed task if the time zone changed and nothing is unsent). By design a Remove after Sync now or a restart takes tasks edited before that new question.
 - LLD 13.2 must say that "cut off" is only told for a picture with a see-through background (T-93). A GIF cut exactly between two whole frames is accepted: it can't be told from one without an end mark.
 - Backup rows (T-79), small and open: a folder picker believed dead that answers after a newer pick would win (`choices` in folderAccess.ts counts answers, not launches); the folder button comes back after 35 s without a word; "Checking the folder" can't be shown until chooseFolder tells when a folder was picked.
