@@ -15,7 +15,7 @@ const restore: RestoreSync = { beforeRestore: async () => [] };
 /** What the screens see: not connected, nothing waiting and no question. */
 const sync: Services['sync'] = {
   syncNow: async () => ({ kind: 'not_connected' }),
-  answerEmpty: async () => undefined,
+  answerEmpty: async () => 'done',
   pending: async () => ({ waiting: 0, failed: 0, asked: null }),
 };
 

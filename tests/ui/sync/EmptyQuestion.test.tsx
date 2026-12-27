@@ -42,9 +42,12 @@ function asking(state: SyncState = { kind: 'ask_empty', count: 16 }): FakeServic
 
 /** The answer ends the question, as `answerEmpty` does when it could. */
 function answering(services: FakeServices) {
-  const call = jest.fn(async (_remove: boolean) => {
+  const call = jest.fn(async (_remove: boolean, _count: number) => {
     services.unsent = { ...services.unsent, asked: null };
-    await becomes(services, { kind: 'ok', at: 0 });
+    // Not `becomes`: its `act` would overlap the one that is waiting for this answer.
+    services.store.settings.sync = { kind: 'ok', at: 0 };
+    services.store.change([]);
+    return 'done' as const;
   });
   services.sync.answerEmpty = call;
   return call;
@@ -83,13 +86,26 @@ describe.each(PLACES)('the empty question on %s', (_place, draw) => {
 
     await press(testID);
 
-    expect(answer.mock.calls).toEqual([[remove]]);
+    expect(answer.mock.calls).toEqual([[remove, 16]]);
     expect(screen.queryByTestId('sync-question')).toBeNull();
   });
 });
 
 describe.each(PLACES)('when the question shows on %s', (_place, draw) => {
   const open = (services: FakeServices) => opened(draw, services);
+
+  it('takes no tap at once when its count changes', async () => {
+    const services = asking();
+    const answer = answering(services);
+    await open(services);
+
+    services.unsent = { ...services.unsent, asked: 18 };
+    await becomes(services, { kind: 'ask_empty', count: 18 });
+    await fireEvent.press(screen.getByTestId('sync-remove'));
+    await wait(100);
+
+    expect(answer).not.toHaveBeenCalled();
+  });
 
   it('stays while offline has replaced the state', async () => {
     const services = asking({ kind: 'offline', since: 0 });
@@ -122,7 +138,7 @@ function spoken() {
 describe('answering the empty question', () => {
   it('answers once for Keep and Remove tapped together, and stays until done', async () => {
     const services = asking();
-    const answer = held<void>(undefined);
+    const answer = held<'done'>('done');
     services.sync.answerEmpty = answer.call;
     await openSettings(services);
 
@@ -130,7 +146,7 @@ describe('answering the empty question', () => {
     await fireEvent.press(screen.getByTestId('sync-keep'));
     await wait(500);
 
-    expect(answer.call.mock.calls).toEqual([[true]]);
+    expect(answer.call.mock.calls).toEqual([[true, 16]]);
     expect(screen.getByTestId('sync-keep')).toBeDisabled();
     answer.release();
     await wait(0);

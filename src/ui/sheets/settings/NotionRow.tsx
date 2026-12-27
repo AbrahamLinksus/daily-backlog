@@ -52,10 +52,11 @@ export function NotionRow() {
       />
       {connected ? (
         <Press face={styles.link} onPress={connect} style={styles.start} testID="settings-connect">
-          <Text style={styles.linkText}>{connectText.heading}</Text>
+          <Text style={styles.linkText}>{connectText.changeConnection}</Text>
         </Press>
       ) : null}
-      {question ? <SyncNotice {...question} /> : null}
+      {/* Keyed by its words: new ones take no tap at once. */}
+      {question ? <SyncNotice key={question.message} {...question} /> : null}
     </View>
   );
 }

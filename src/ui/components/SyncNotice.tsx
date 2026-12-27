@@ -1,7 +1,7 @@
 /** The question about an empty Notion: Keep, or the risky Remove. */
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { emptyNotionText } from '../../domain/textSync';
+import { emptyNotionText, syncText } from '../../domain/textSync';
 import { Answers } from '../sheets/Question';
 import { useSettled } from '../sheets/task/useSettled';
 import { colors, radii, type } from '../theme/tokens';
@@ -9,7 +9,7 @@ import { IGNORED } from './useOnce';
 
 interface Props {
   message: string;
-  /** While an answer is under way. */
+  /** While an answer or a sync is under way. */
   busy: boolean;
   onKeep: () => void | Promise<unknown>;
   onRemove: () => void | Promise<unknown>;
@@ -29,6 +29,8 @@ export function SyncNotice({ message, busy, onKeep, onRemove, style }: Props) {
         safe={{ label: emptyNotionText.keep, onPress: guarded(onKeep), testID: 'sync-keep' }}
         testID="sync-answers"
       />
+      {/* The buttons do not dim, so this is the sign that they wait. */}
+      {busy ? <Text style={styles.waiting}>{syncText.syncing}</Text> : null}
     </View>
   );
 }
@@ -43,4 +45,5 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
   },
   message: { ...type.body, color: colors.text },
+  waiting: { ...type.small, color: colors.muted },
 });

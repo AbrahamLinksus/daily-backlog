@@ -40,20 +40,32 @@ export class SyncJobs {
   }
 
   /**
-   * Whether the question is closed afterwards; null for a second answer, which is not passed on.
+   * Whether the question is closed afterwards; null where that is not known, and for an answer
+   * that is not taken: a second one, or one while a sync runs, which may change the question.
    * The question is held for a double tap's time, so that nothing moves up under the finger.
    */
   async answer(count: number, remove: boolean): Promise<boolean | null> {
-    if (this.state.answering !== null) return null;
+    if (this.state.answering !== null || this.state.syncing) return null;
     this.set({ answering: count });
     const held = new Promise((resolve) => setTimeout(resolve, DOUBLE_TAP_MS));
     try {
-      await this.sync.answerEmpty(remove);
-      const { asked } = await this.sync.pending();
+      const closed = await this.passOn(count, remove);
       await held;
-      return asked === null;
+      return closed;
     } finally {
       this.set({ answering: null });
+    }
+  }
+
+  /** An answer goes only to the number the owner was asked about (D-88). */
+  private async passOn(count: number, remove: boolean): Promise<boolean | null> {
+    if ((await this.sync.pending()).asked !== count) return false;
+    if ((await this.sync.answerEmpty(remove, count)) === 'changed') return false;
+    try {
+      return (await this.sync.pending()).asked === null;
+    } catch {
+      // The answer was taken: nothing may be said to have failed.
+      return null;
     }
   }
 

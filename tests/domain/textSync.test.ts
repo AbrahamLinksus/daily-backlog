@@ -125,3 +125,8 @@ it('no count of zero reads "0 changes waiting"', () => {
   expect(changeDatabaseText.unsent(0)).toBe('Nothing is waiting to be sent.');
   expect(changeDatabaseText.unsentDisconnected(0)).toBe('Nothing is waiting to be sent.');
 });
+
+it('the Notion row has its words for a connected app and an uncounted queue', () => {
+  expect(connectText.changeConnection).toBe('Change connection');
+  expect(syncText.offlineUncounted).toBe('Offline.');
+});

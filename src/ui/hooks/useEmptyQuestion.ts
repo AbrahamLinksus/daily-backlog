@@ -14,14 +14,15 @@ import { useSyncPending } from './useSyncPending';
 function openCount(state: SyncState | undefined, pending: SyncPending | undefined) {
   if (state === undefined) return undefined;
   if (state.kind === 'not_connected') return null;
-  // Another state may have replaced `ask_empty` while the question is still open.
-  return state.kind === 'ask_empty' ? state.count : pending?.asked;
+  // Open is the stored mark, not the state (LLD §5.3 C); the state serves until the mark is read.
+  const asked = pending ? pending.asked : state.kind === 'ask_empty' ? state.count : undefined;
+  return asked === 0 ? null : asked;
 }
 
 export function useEmptyQuestion() {
   const { sync } = useServices();
   const jobs = jobsOf(sync);
-  const { answering } = useSyncExternalStore(jobs.subscribe, jobs.get);
+  const { answering, syncing } = useSyncExternalStore(jobs.subscribe, jobs.get);
   const tell = useToast();
   const open = openCount(useSetting('sync'), useSyncPending());
   const count = answering ?? open;
@@ -42,7 +43,7 @@ export function useEmptyQuestion() {
   };
   return {
     message,
-    busy: answering !== null,
+    busy: answering !== null || syncing,
     onKeep: () => answer(false),
     onRemove: () => answer(true),
   };

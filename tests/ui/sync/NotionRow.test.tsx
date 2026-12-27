@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { clockOf } from '../../../src/domain/dates';
 import type { SyncState } from '../../../src/domain/settings';
 import { syncText } from '../../../src/domain/textSync';
 import { styleOf, wait } from '../components/support';
@@ -51,14 +52,20 @@ describe('the Notion row, connected', () => {
 
     expect(screen.getByText('Synced 4 minutes ago')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sync now, Notion' })).toBeTruthy();
+    services.clock.value = { ...services.clock.value, ms: 5 * MINUTE, time: clockOf(14, 11) };
+    await wait(MINUTE);
+    expect(screen.getByText('Synced 5 minutes ago')).toBeTruthy();
   });
+});
 
-  it('keeps the way to Connect Notion beside Sync now', async () => {
+describe('the Notion row and the way to the sheet', () => {
+  it('offers Change connection beside Sync now', async () => {
     const { replace } = await openSettings(connected());
 
     await press('settings-connect');
 
-    expect(screen.getByRole('button', { name: 'Connect Notion' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Change connection' })).toBeTruthy();
+    expect(screen.queryByText('Connect Notion')).toBeNull();
     expect(replace).toHaveBeenCalledWith({ k: 'connect' });
   });
 
@@ -102,6 +109,21 @@ describe('the Notion row and changes not sent', () => {
   });
 });
 
+describe('changes waiting while nothing is sent', () => {
+  it.each<SyncState>([
+    { kind: 'no_access' },
+    { kind: 'missing_column', name: 'Day' },
+    { kind: 'ask_empty', count: 16 },
+  ])('are said in %o', async (state) => {
+    const services = connected(state);
+    services.unsent = { waiting: 2, failed: 0, asked: null };
+
+    await openSettings(services);
+
+    expect(screen.getByText(syncText.waiting(2))).toBeTruthy();
+  });
+});
+
 describe('the Notion row as it changes', () => {
   it('follows the state as it changes', async () => {
     const services = connected();
@@ -142,7 +164,7 @@ describe('the Notion row while the state is read', () => {
     expect(screen.queryByTestId('settings-connect')).toBeNull();
   });
 
-  it('claims no number of changes when they cannot be read, and reads once more', async () => {
+  it('says Offline without a number while the changes cannot be read, and reads again', async () => {
     const services = connected({ kind: 'offline', since: 0 });
     const pending = jest.fn(services.sync.pending);
     // The row and the question each read it once.
@@ -151,7 +173,8 @@ describe('the Notion row while the state is read', () => {
     services.sync.pending = pending;
 
     await openSettings(services);
-    expect(screen.queryByText(/Offline|secret/)).toBeNull();
+    expect(screen.getByText('Offline.')).toBeTruthy();
+    expect(screen.queryByText(/secret/)).toBeNull();
     await wait(1000);
 
     expect(screen.getByText(syncText.offline(0))).toBeTruthy();
@@ -208,12 +231,46 @@ describe('what Sync now says afterwards', () => {
     expect(toast.mock.calls).toEqual([['Synced with Notion']]);
   });
 
-  it.each<[string, SyncState]>([
-    ['it ran nothing and left an older state', { kind: 'ok', at: -MINUTE }],
-    ['it could not reach Notion', { kind: 'offline', since: 0 }],
-  ])('claims no success when %s', async (_why, result) => {
+  it('leaves a state of its own to the row, without a toast', async () => {
     const services = connected();
-    services.sync.syncNow = async () => result;
+    services.sync.syncNow = async () => ({ kind: 'offline', since: 0 });
+    const { toast } = await openSettings(services);
+
+    await press('settings-sync');
+
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('says that it did not work when it could not start and left an older state', async () => {
+    const services = connected();
+    services.sync.syncNow = async () => ({ kind: 'ok', at: -MINUTE });
+    const { toast } = await openSettings(services);
+
+    await press('settings-sync');
+
+    expect(toast.mock.calls).toEqual([["That didn't work. Try again."]]);
+  });
+});
+
+describe('no success while changes are left', () => {
+  it.each([
+    ['a change was refused', { waiting: 0, failed: 1, asked: null }],
+    ['changes still wait', { waiting: 2, failed: 0, asked: null }],
+  ])('claims no success when %s', async (_why, unsent) => {
+    const services = connected();
+    services.sync.syncNow = async () => ({ kind: 'ok', at: services.clock.now().ms });
+    services.unsent = unsent;
+    const { toast } = await openSettings(services);
+
+    await press('settings-sync');
+
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it('claims no success when the changes cannot be counted', async () => {
+    const services = connected();
+    services.sync.syncNow = async () => ({ kind: 'ok', at: services.clock.now().ms });
+    services.sync.pending = () => Promise.reject(new Error('secret detail'));
     const { toast } = await openSettings(services);
 
     await press('settings-sync');

@@ -41,16 +41,32 @@ it('SyncJobs asked twice in one tick syncs once', async () => {
 
 it('SyncJobs answered twice in one tick passes on the first answer', async () => {
   const services = new FakeServices();
-  const answer = held<void>(undefined);
+  const answer = held<'done'>('done');
+  services.unsent = { waiting: 0, failed: 0, asked: 16 };
   services.sync.answerEmpty = answer.call;
   const jobs = jobsOf(services.sync);
 
   const first = jobs.answer(16, false);
   const second = await jobs.answer(16, true);
+  await jest.advanceTimersByTimeAsync(0);
+  services.unsent = { waiting: 0, failed: 0, asked: null };
   answer.release();
   await jest.advanceTimersByTimeAsync(500);
 
   expect(second).toBeNull();
   await expect(first).resolves.toBe(true);
-  expect(answer.call.mock.calls).toEqual([[false]]);
+  expect(answer.call.mock.calls).toEqual([[false, 16]]);
+});
+
+it('SyncJobs answered while a sync runs passes nothing on', async () => {
+  const services = new FakeServices();
+  services.sync.syncNow = held<SyncState>({ kind: 'ok', at: 0 }).call;
+  const answer = jest.fn(services.sync.answerEmpty);
+  services.sync.answerEmpty = answer;
+  const jobs = jobsOf(services.sync);
+
+  void jobs.syncNow();
+
+  await expect(jobs.answer(16, true)).resolves.toBeNull();
+  expect(answer).not.toHaveBeenCalled();
 });

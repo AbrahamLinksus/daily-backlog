@@ -17,7 +17,7 @@ interface Words {
 const plain = (note: string): Words => ({ note, bad: false, quiet: false });
 const toFix = (note: string): Words => ({ note, bad: true, quiet: false });
 
-/** Empty while the changes to count are not read, and for the question, which has its own words. */
+/** Empty for the question, which has its own words. */
 function noteOf(state: SyncState, pending: SyncPending | undefined, now: number): Words {
   switch (state.kind) {
     case 'not_connected':
@@ -25,7 +25,7 @@ function noteOf(state: SyncState, pending: SyncPending | undefined, now: number)
     case 'ok':
       return { ...plain(syncText.synced(state.at, now)), quiet: true };
     case 'offline':
-      return plain(pending ? syncText.offline(pending.waiting) : '');
+      return plain(pending ? syncText.offline(pending.waiting) : syncText.offlineUncounted);
     case 'read_failed':
       return plain(syncText.readFailed);
     case 'busy':
@@ -39,11 +39,14 @@ function noteOf(state: SyncState, pending: SyncPending | undefined, now: number)
   }
 }
 
-/** Refused changes come before waiting ones, which only an `ok` leaves unsaid. */
+/** States whose own words say nothing of changes, although some may wait. */
+const SAYS_WAITING: SyncState['kind'][] = ['ok', 'no_access', 'missing_column', 'ask_empty'];
+
+/** Refused changes come before waiting ones. */
 function statusOf(state: SyncState, pending: SyncPending | undefined): Words['status'] {
   if (!pending || state.kind === 'not_connected') return undefined;
   if (pending.failed > 0) return { text: syncText.notSent(pending.failed), bad: true };
-  if (state.kind !== 'ok' || pending.waiting === 0) return undefined;
+  if (!SAYS_WAITING.includes(state.kind) || pending.waiting === 0) return undefined;
   return { text: syncText.waiting(pending.waiting), bad: false };
 }
 

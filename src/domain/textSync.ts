@@ -37,6 +37,8 @@ export const syncText = {
   synced: (at: number, now: number) => `Synced ${agoText(at, now)}`,
   offline: (changes: number) =>
     changes === 0 ? `Offline. ${NOTHING_WAITING}` : `Offline. ${waiting(changes)}.`,
+  /** While the changes waiting are not counted yet. */
+  offlineUncounted: 'Offline.',
   /** Online, with changes not sent yet. */
   waiting: (changes: number) =>
     `Saved on this phone. ${changes === 0 ? NOTHING_WAITING : `${waiting(changes)} to be sent.`}`,
@@ -68,6 +70,8 @@ export const connectText = {
   keyField: 'Notion access key',
   keyHint: 'Copy the key from Notion and paste it here.',
   connect: 'Connect',
+  /** The way to the sheet once connected: a new key, or another database. */
+  changeConnection: 'Change connection',
   connecting: 'Connecting',
   pickDatabase: 'Pick your Backlog database',
   connected: (count: number) => `Connected, ${countOf(count, 'task')}`,

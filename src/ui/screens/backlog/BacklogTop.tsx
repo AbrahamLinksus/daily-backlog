@@ -11,7 +11,12 @@ export function BacklogTop({ count, gutter }: { count: number; gutter: number })
     <>
       <BacklogHeader count={count} gutter={gutter} />
       {question ? (
-        <SyncNotice {...question} style={{ ...styles.apart, marginHorizontal: gutter }} />
+        <SyncNotice
+          // New words take no tap at once.
+          key={question.message}
+          {...question}
+          style={{ ...styles.apart, marginHorizontal: gutter }}
+        />
       ) : null}
     </>
   );

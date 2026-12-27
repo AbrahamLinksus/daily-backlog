@@ -24,7 +24,7 @@ const appSources = () =>
 describe('the stand-in', () => {
   it('is not connected: nothing waits, nothing is asked and Sync now does nothing', async () => {
     await expect(noNotionYet.sync.syncNow('manual')).resolves.toEqual({ kind: 'not_connected' });
-    await expect(noNotionYet.sync.answerEmpty(true)).resolves.toBeUndefined();
+    await expect(noNotionYet.sync.answerEmpty(true, 16)).resolves.toBe('done');
     await expect(noNotionYet.sync.pending()).resolves.toEqual({
       waiting: 0,
       failed: 0,

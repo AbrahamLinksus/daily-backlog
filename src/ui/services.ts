@@ -24,12 +24,19 @@ export interface SyncPending {
   asked: number | null;
 }
 
+/** 'changed': the question is about another number now, and nothing was removed or kept. */
+export type EmptyAnswer = 'done' | 'changed';
+
 export interface Services {
   /**
    * The state of the sync is the setting `sync`. `pending` must not notify the store's
    * subscribers, as the screens call it each time the store changes.
    */
-  sync: Pick<SyncService, 'syncNow' | 'answerEmpty'> & { pending(): Promise<SyncPending> };
+  sync: Pick<SyncService, 'syncNow'> & {
+    /** `count` is the number the owner was asked about (D-88). */
+    answerEmpty(remove: boolean, count: number): Promise<EmptyAnswer>;
+    pending(): Promise<SyncPending>;
+  };
   reminders: Pick<
     ReminderSetup,
     | 'status'

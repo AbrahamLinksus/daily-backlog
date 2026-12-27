@@ -18,8 +18,13 @@ export function useSync() {
     const from = clock.now().ms;
     try {
       const result = await jobs.syncNow();
-      // Not an older `ok`: a sync that could not start leaves the state before.
-      if (result?.kind === 'ok' && result.at >= from) tell(syncText.done);
+      // Any other state has its own words in the row.
+      if (result?.kind !== 'ok') return;
+      // An older `ok`: the sync could not start and left the state before.
+      if (result.at < from) return tell(connectText.failed);
+      // Also `ok` with changes refused or unanswered, which the row then says.
+      const left = await sync.pending().catch(() => null);
+      if (left?.waiting === 0 && left.failed === 0) tell(syncText.done);
     } catch {
       tell(connectText.failed);
     }

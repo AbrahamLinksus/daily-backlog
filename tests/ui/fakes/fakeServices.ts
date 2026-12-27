@@ -174,7 +174,7 @@ export class FakeServices implements Services {
   /** A sync changes nothing, and an answer to the question neither. */
   sync: Services['sync'] = {
     syncNow: async () => this.store.settings.sync,
-    answerEmpty: async () => undefined,
+    answerEmpty: async () => 'done',
     pending: async () => ({ ...this.unsent }),
   };
 }

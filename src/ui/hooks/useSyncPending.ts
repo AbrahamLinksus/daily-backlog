@@ -1,7 +1,8 @@
-/** What the sync has not finished, fresh after each change to the store. */
+/** What the sync has not finished, fresh after each change to the store and after each job. */
 import { useEffect, useState } from 'react';
 
 import { useServices, type Services, type SyncPending } from '../services';
+import { jobsOf } from './syncJobs';
 
 const RETRY_MS = 1000;
 
@@ -31,11 +32,14 @@ export function useSyncPending(): SyncPending | undefined {
       );
     };
     const unsubscribe = store.subscribe(() => load());
+    // A sync or an answer may change the question without writing to the store.
+    const unwatch = jobsOf(sync).subscribe(() => load());
     load();
     return () => {
       live = false;
       clearTimeout(retry);
       unsubscribe();
+      unwatch();
     };
   }, [sync, store]);
   return read;
