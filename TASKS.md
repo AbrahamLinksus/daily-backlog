@@ -698,6 +698,19 @@ Starts after T-42 and the owner's yes in T-43. Can start together after it: T-44
   - [x] It still contains `REPLACE_DURING_SETUP`, and the private content check passes
 - Result: ✅ skill/backlog/SKILL.md, written ahead of T-43; reviewed; no contact with Notion yet, so how the connector stores a time of day is checked in T-55 · approved under D-34 · 6c2015f
 
+### T-94 · Small fixes after connecting Notion was joined
+- Owner: frontend-coder
+- Depends on: T-50, T-51, T-52
+- Context: SPEC US-17, F-8 · LLD §5.1, §5.5 · files: src/ui/sheets/connect/*, src/ui/sheets/ConnectSheet.tsx, src/domain/textSync.ts, src/services/sync/{connect,asked,restoreSync}.ts, src/app/container.ts, tests/*
+- Status: Done
+- Acceptance criteria:
+  - [x] A new key that can't see the current database says so and what to do
+  - [x] The question on switching is true for changes that aren't sent yet
+  - [x] The key leaves memory on Disconnect, and no unused key stays in the secure store after a first connect that was cut off
+  - [x] After Keep, Settings doesn't say "Synced" unless Notion was reached
+  - [x] A test runs the owner's first use through the real container: tasks on the phone, connect, choose, each task sent once
+- Result: ✅ reviewed, no major in the code; tested with FakeNotion; first use, errors and changes both ways seen on the emulator with a made-up Notion server (27 Dec) · approved under D-34 · 4380748
+
 ### T-54 · M3 guide and phone checklist
 - Owner: docs
 - Depends on: T-51, T-52, T-53
@@ -1114,12 +1127,12 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: docs
 - Depends on: T-80
 - Context: SPEC US-14, US-18, US-28, US-29, F-9, F-12, §12 · files: docs/phone/m6-checklist.md
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] Steps cover a second pack, one-tap switching, a sound added to a state, a backup and a restore with a removal list
-  - [ ] It warns that a restore also changes Notion, and uses made-up tasks for that test
-  - [ ] It has a one-week log with one line per evening
-- Result: —
+  - [x] Steps cover a second pack, one-tap switching, a sound added to a state, a backup and a restore with a removal list
+  - [x] It warns that a restore also changes Notion, and uses made-up tasks for that test
+  - [x] It has a one-week log with one line per evening
+- Result: ✅ reviewed, 1 major fixed (a restore with nothing to remove starts at once) · approved under D-34 · 4380748
 
 ### T-83 · Owner step: M6 on the phone
 - Owner: tester (records the result) · **Owner step**
@@ -1151,13 +1164,13 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Owner: docs
 - Depends on: T-83
 - Context: SPEC §1, §9, §10, §13 · LLD §0.2, §0.5, §11, §12.2 · files: README.md, docs/phone/*, docs/HANDOVER.md, scripts/* (read)
-- Status: Backlog
+- Status: Done
 - Acceptance criteria:
-  - [ ] The README says what the app does, how to build and install it, and how to run the checks
-  - [ ] The guide covers updating the app, a new phone, a lost phone, restoring, changing the Notion key, and what is lost without the signing key
-  - [ ] It says never to share an APK that contains a pack
-  - [ ] It has no personal details, and the private content check passes
-- Result: —
+  - [x] The README says what the app does, how to build and install it, and how to run the checks
+  - [x] The guide covers updating the app, a new phone, a lost phone, restoring, changing the Notion key, and what is lost without the signing key
+  - [x] It says never to share an APK that contains a pack
+  - [x] It has no personal details, and the private content check passes
+- Result: ✅ reviewed, 1 major fixed (Notion keeps tasks only once connected); README and docs/HANDOVER.md · approved under D-34 · 4380748
 
 ---
 
