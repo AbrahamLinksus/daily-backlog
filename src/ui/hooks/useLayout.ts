@@ -1,4 +1,5 @@
 import { useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { sideGap } from '../today/scrollEffect';
 
@@ -23,5 +24,10 @@ export function layoutFor(width: number): Layout {
 }
 
 export function useLayout(): Layout {
-  return layoutFor(useWindowDimensions().width);
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // The page stops short of what the system draws at the sides, and Today measures what is left.
+  const { gutter } = layoutFor(width - insets.left - insets.right);
+  const { wide, dayColumns } = layoutFor(width);
+  return { wide, dayColumns, gutter: wide ? PANEL_GUTTER : gutter };
 }

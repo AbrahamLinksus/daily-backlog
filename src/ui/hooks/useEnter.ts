@@ -2,8 +2,8 @@
 import { useEffect } from 'react';
 import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-import { useLiveReducedMotion } from '../../hooks/useLiveReducedMotion';
-import { durations, timing } from '../../theme/motion';
+import { useLiveReducedMotion } from './useLiveReducedMotion';
+import { durations, timing } from '../theme/motion';
 
 export function useEnter(wide: boolean) {
   const still = useLiveReducedMotion() || wide;

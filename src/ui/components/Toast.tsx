@@ -11,7 +11,8 @@ export const TOAST_MS = 2600;
 /** The prototype's room between the toast and its tab bar. */
 const GAP = 21;
 const SLIDE = 20;
-const TOP_GAP = 8;
+export const TOAST_TOP_GAP = 8;
+export const TOAST_SIZE = { width: '92%', maxWidth: 440 } as const;
 
 interface Props {
   /** Null shows nothing. */
@@ -26,6 +27,8 @@ interface Props {
   duration?: number;
   /** True when this toast was already on screen elsewhere: no announcement and no slide. */
   again?: boolean;
+  /** How high the message is drawn. */
+  onHeight?: (height: number) => void;
 }
 
 type ShownProps = Omit<Props, 'message' | 'id'> & { message: string };
@@ -65,6 +68,7 @@ function useSlideUp(still: boolean) {
 
 function Shown(props: ShownProps) {
   const { message, above, atTop = false, onHide, duration = TOAST_MS, again = false } = props;
+  const { onHeight } = props;
   const slide = useSlideUp(again);
   useTimeout(onHide, duration);
   useEffect(() => {
@@ -74,10 +78,14 @@ function Shown(props: ShownProps) {
     <View
       // At the top it can lie over the sheet's Close, which keeps working.
       pointerEvents={atTop ? 'none' : 'box-none'}
-      style={[styles.place, atTop ? { top: above + TOP_GAP } : { bottom: above + GAP }]}
+      style={[styles.place, atTop ? { top: above + TOAST_TOP_GAP } : { bottom: above + GAP }]}
       testID="toast"
     >
-      <Animated.View style={[styles.box, slide]}>
+      <Animated.View
+        onLayout={(event) => onHeight?.(event.nativeEvent.layout.height)}
+        style={[styles.box, slide]}
+        testID="toast-box"
+      >
         <Text style={styles.message}>{message}</Text>
       </Animated.View>
     </View>
@@ -91,8 +99,7 @@ export function Toast({ message, id, ...rest }: Props) {
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   box: {
-    width: '92%',
-    maxWidth: 440,
+    ...TOAST_SIZE,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1,

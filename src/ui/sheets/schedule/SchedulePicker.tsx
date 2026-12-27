@@ -6,9 +6,9 @@ import type { Task } from '../../../domain/task';
 import { clockText, commonText, longDate, scheduleText } from '../../../domain/text';
 import { DayPicker } from '../../components/DayPicker';
 import { PickerField } from '../../components/DeadlineField';
+import { Notice } from '../../components/Notice';
 import { useDialogs } from '../../hooks/useDialogs';
 import { useNow } from '../../hooks/useNow';
-import { Notice } from './Notice';
 import type { Choice } from './useWhen';
 
 /** What the picker reads of a choice, and how it changes it. */

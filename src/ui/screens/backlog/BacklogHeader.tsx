@@ -10,8 +10,11 @@ export function BacklogHeader({ count, gutter }: { count: number; gutter: number
   const size = titleSize(useWindowDimensions().width);
   return (
     <View style={[styles.top, { marginHorizontal: gutter }]}>
+      {/* One word: with large text in a narrow column it gets smaller and is not broken. */}
       <Text
         accessibilityRole="header"
+        adjustsFontSizeToFit
+        numberOfLines={1}
         style={[styles.title, { fontSize: size, lineHeight: size * 1.15 }]}
       >
         {commonText.backlog}

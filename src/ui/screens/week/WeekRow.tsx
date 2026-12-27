@@ -31,6 +31,8 @@ function Row(props: Props) {
   return (
     <WeekSlice endsDay={endsDay} gutter={gutter} last={last}>
       <Press
+        // The rows of a day touch each other.
+        flush
         face={styles.face}
         label={spoken.join(', ')}
         onPress={() => onOpen(id)}

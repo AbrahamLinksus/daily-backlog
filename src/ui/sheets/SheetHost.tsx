@@ -15,6 +15,7 @@ import { DiscardQuestion } from './DiscardQuestion';
 import { SheetCard } from './SheetCard';
 import { SheetLeave, SheetOnTop, SheetSaving, SheetUnsaved } from './SheetContext';
 import { SheetContent } from './SheetContent';
+import { ToastGuard, useToastHeight } from './ToastGuard';
 import { useJustAnswered } from './useJustAnswered';
 
 interface Props {
@@ -83,6 +84,9 @@ export function SheetHost({ state, dispatch, toast }: Props) {
   const top = state.sheets.at(-1);
   const asking = state.asking !== undefined;
   const still = useJustAnswered(asking);
+  const message = useToastHeight(toast);
+  // A phone on its side can have the system's buttons or a cutout at the left and right.
+  const place = { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right };
   const leave = () => dispatch({ type: 'leave' });
   return (
     <Modal
@@ -97,7 +101,8 @@ export function SheetHost({ state, dispatch, toast }: Props) {
         <Backdrop onPress={leave} shown={`${top?.key} ${asking}`} />
         {/* The keyboard makes room by padding, which the sheets keep to. */}
         <View pointerEvents="box-none" style={styles.fill} testID="sheet-room">
-          <View pointerEvents="box-none" style={[styles.place, { paddingTop: insets.top }]}>
+          <ToastGuard above={insets.top} height={message.height} />
+          <View pointerEvents="box-none" style={[styles.place, place]} testID="sheet-place">
             {state.sheets.map((entry) => (
               <Layer
                 dispatch={dispatch}
@@ -112,7 +117,7 @@ export function SheetHost({ state, dispatch, toast }: Props) {
               <DiscardQuestion onDiscard={() => dispatch({ type: 'discard' })} onKeep={leave} />
             ) : null}
           </View>
-          <ToastSlot above={insets.top} atTop toast={toast} />
+          <ToastSlot above={insets.top} atTop onHeight={message.measured} toast={toast} />
         </View>
       </KeyboardAvoidingView>
     </Modal>

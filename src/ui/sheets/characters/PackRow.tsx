@@ -46,7 +46,11 @@ export function PackRow({ pack, chosen, busy, onPress }: Props) {
         <Text style={[styles.name, !stacked && styles.beside]}>{pack.name}</Text>
       </Press>
       {failed ? (
-        <Text accessibilityLiveRegion="polite" style={styles.problem}>
+        <Text
+          accessibilityLabel={`${pack.name}, ${characterText.pictureFailed}`}
+          accessibilityLiveRegion="polite"
+          style={styles.problem}
+        >
           {characterText.pictureFailed}
         </Text>
       ) : null}

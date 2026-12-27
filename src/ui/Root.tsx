@@ -4,6 +4,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { APP_NAME, startFailedText, startingText } from '../domain/text';
 import { Button } from './components/Button';
+import { Notice } from './components/Notice';
 import { taskFeed } from './hooks/taskFeed';
 import { useIncomingLink, type IncomingLink } from './hooks/useIncomingLink';
 import { Shell } from './nav/Shell';
@@ -63,9 +64,7 @@ function Content({ state, link, retry }: ContentProps) {
         />
       ) : (
         <>
-          <Text accessibilityRole="alert" style={styles.error}>
-            {startFailedText}
-          </Text>
+          <Notice message={startFailedText} style={styles.error} />
           <Button label="Try again" testID="start-retry" onPress={retry} snug />
         </>
       )}
@@ -77,5 +76,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   centre: { alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20 },
   title: { ...type.title, color: colors.text },
-  error: { ...type.body, color: colors.danger, textAlign: 'center' },
+  error: { textAlign: 'center' },
 });

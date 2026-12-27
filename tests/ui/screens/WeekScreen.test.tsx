@@ -274,3 +274,17 @@ describe('WeekScreen with many tasks', () => {
     expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
   });
 });
+
+describe('WeekScreen touch areas', () => {
+  it('WeekScreen rows that touch take no tap outside themselves', async () => {
+    await show(task(1, { day: DEC_24 }), task(2, { day: DEC_24 }));
+
+    for (const n of [1, 2]) {
+      expect(styleOf(`week-${taskId(n)}`)).toMatchObject({
+        minHeight: 44,
+        paddingVertical: 0,
+        marginVertical: 0,
+      });
+    }
+  });
+});

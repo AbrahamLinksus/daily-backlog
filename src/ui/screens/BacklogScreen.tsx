@@ -5,6 +5,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Task } from '../../domain/task';
+import { useEnter } from '../hooks/useEnter';
 import { useLayout } from '../hooks/useLayout';
 import { useNow } from '../hooks/useNow';
 import { useSetting } from '../hooks/useSetting';
@@ -13,7 +14,6 @@ import { BacklogRow } from './backlog/BacklogRow';
 import { EmptyBacklog } from './backlog/EmptyBacklog';
 import { rowWords } from './backlog/rowWords';
 import { useBacklogList } from './backlog/useBacklogList';
-import { useEnter } from './backlog/useEnter';
 import { useRowActions } from './backlog/useRowActions';
 
 const keyOf = (task: Task) => task.id;

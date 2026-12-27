@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { durations } from '../theme/motion';
-import { colors, radii, type } from '../theme/tokens';
+import { colors, radii, TOUCH_SLACK, TOUCH_TARGET, type } from '../theme/tokens';
 import { Press } from './Press';
 import { useProgress } from './useProgress';
 
@@ -26,7 +26,8 @@ export function SwitchRow({ title, note, on, onChange, first, ...press }: Props)
   const lit = useAnimatedStyle(() => ({ opacity: moved.value }));
   return (
     <View style={[styles.row, !first && styles.divided]}>
-      <View style={styles.words}>
+      {/* The switch says both, so a screen reader stops once. */}
+      <View importantForAccessibility="no-hide-descendants" style={styles.words}>
         <Text style={styles.title}>{title}</Text>
         {note ? <Text style={styles.note}>{note}</Text> : null}
       </View>
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
   words: { flex: 1 },
   title: { ...type.body, color: colors.text },
   note: { ...type.small, color: colors.muted },
-  target: { width: 56, height: 48 },
+  target: { width: 56, height: TOUCH_TARGET + 2 * TOUCH_SLACK },
   face: { borderRadius: radii.pill },
   track: { width: 50, height: 30, borderRadius: 15, backgroundColor: colors.control },
   lit: { borderRadius: 15, backgroundColor: colors.accent },

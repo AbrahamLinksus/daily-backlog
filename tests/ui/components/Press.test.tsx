@@ -95,11 +95,19 @@ describe('Press switched off and sized', () => {
     expect(button()).toBeDisabled();
     expect(styleOf('it-face').opacity).toBe(opacity);
   });
+});
 
-  it('Press is at least 44 dp each way', async () => {
+describe('Press touch area', () => {
+  it('Press takes touches on at least 48 dp each way', async () => {
     await render(show(jest.fn<() => void>()));
 
-    expect(styleOf('it')).toMatchObject({ minWidth: 44, minHeight: 44 });
+    expect(styleOf('it')).toMatchObject({ minWidth: 48, minHeight: 48 });
+  });
+
+  it('Press gives back in margin what its touch area adds, so that nothing moves', async () => {
+    await render(show(jest.fn<() => void>()));
+
+    expect(styleOf('it')).toMatchObject({ paddingVertical: 2, marginVertical: -2 });
   });
 });
 

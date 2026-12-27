@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { commonText } from '../../domain/text';
 import { Press } from '../components/Press';
-import { colors, radii } from '../theme/tokens';
+import { colors, radii, TOUCH_SLACK, TOUCH_TARGET } from '../theme/tokens';
 
 export function GearButton({ onPress }: { onPress: () => void }) {
   return (
@@ -27,7 +27,7 @@ export function GearButton({ onPress }: { onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  area: { width: 48, height: 48 },
+  area: { width: TOUCH_TARGET, height: TOUCH_TARGET + 2 * TOUCH_SLACK },
   face: { borderRadius: radii.button },
   icon: { width: 26, height: 26 },
   bar: { position: 'absolute', height: 2, borderRadius: 1, backgroundColor: colors.muted },

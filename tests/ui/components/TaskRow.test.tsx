@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text, Vibration } from 'react-native';
+import { StyleSheet, Text, Vibration } from 'react-native';
 
 import { PunButton } from '../../../src/ui/components/PunButton';
 import { TaskRow } from '../../../src/ui/components/TaskRow';
@@ -203,5 +203,34 @@ describe('TaskRow buttons', () => {
     await render(rows());
 
     expect(cellWidth()).toContain('"100%"');
+  });
+});
+
+describe('TaskRow over the character', () => {
+  const draw = async (fontScale: number) => {
+    mockWindow = { width: 320, height: 640, scale: 2, fontScale };
+    await render(<TaskRow title={title} done={false} onToggle={nothing} overCharacter />);
+    const drawn = JSON.stringify(screen.toJSON());
+    return { clear: drawn.includes('"20%"'), white: drawn.includes('textShadowRadius') };
+  };
+
+  it.each([1, 1.4])('TaskRow at text scale %s leaves the right fifth free', async (fontScale) => {
+    expect(await draw(fontScale)).toEqual({ clear: true, white: true });
+  });
+
+  it.each([1.5, 2])('TaskRow at text scale %s gives its words the whole row', async (fontScale) => {
+    expect(await draw(fontScale)).toEqual({ clear: false, white: true });
+  });
+});
+
+describe('TaskRow touch area', () => {
+  it('TaskRow name takes no tap outside its row, and is still 48 high', async () => {
+    await render(<TaskRow title={title} done={false} onToggle={nothing} onOpen={nothing} />);
+
+    const button = screen.getByRole('button', { name: title });
+    const style = StyleSheet.flatten(button.props.style);
+
+    expect(style).toMatchObject({ paddingVertical: 0, marginVertical: 0 });
+    expect(JSON.stringify(screen.toJSON())).toContain('"minHeight":48');
   });
 });

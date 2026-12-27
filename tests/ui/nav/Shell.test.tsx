@@ -228,3 +228,36 @@ describe('Shell back button', () => {
     expect(screen.getByRole('tab', { name: 'Today' })).toBeSelected();
   });
 });
+
+describe('Shell panels', () => {
+  const open = async () => services;
+  const resize = async (width: number) => {
+    mockWindow = { width, height: 844, scale: 2, fontScale: 1 };
+    await screen.rerender(<Root open={open} />);
+    await wait(0);
+  };
+
+  it('Shell keeps each panel as its own view, however it is styled', async () => {
+    await render(<Root open={open} />);
+    await wait(0);
+    await resize(1280);
+
+    for (const id of ['panels', 'panel-today', 'panel-backlog', 'panel-week']) {
+      expect(screen.getByTestId(id).props.collapsable).toBe(false);
+    }
+  });
+
+  it('Shell keeps an open sheet and what was typed from one column to three and back', async () => {
+    await render(<Root open={open} />);
+    await wait(0);
+    await openSheet({ k: 'add' });
+    await press('type-add');
+
+    await resize(1280);
+    expect(screen.getByText('typed in add')).toBeTruthy();
+    await resize(390);
+
+    expect(screen.getByText('typed in add')).toBeTruthy();
+    expect(sheetsOpen()).toBe(1);
+  });
+});

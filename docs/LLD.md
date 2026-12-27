@@ -1039,7 +1039,7 @@ All sizes are dp and equal the prototype's px. Reanimated, UI thread only. Per f
 
 **The oval without repainting:** one view `G` holds a fixed picture, `backgroundImage: radial-gradient(ellipse 0.74w 0.72h at 50% 50%, rgba(31,31,31,0.65) 68%, #1F1F1F 100%)` (tokens `cardSeeThrough` and `card`). It moves so its centre stays on the character and scales by `q`. A solid `card` view above it has opacity `1 − k`; together they give exactly `1 − 0.35k`. `G` is `3 / min(1, s)` times the window in both directions, so its edge never shows. The character's position is converted to the card's own space by subtracting the card's left and `helloH − y`.
 
-**Rows:** right padding 20% of the row; text shadow `0 1 3 rgba(0,0,0,.7)`. Text, ticks and lines are never see-through. Words in a row on Today are `text` (white), also small text and done titles, never `muted`: at least 5.1 to 1 over any picture (D-53). Due text that is hot (§1.5) stays `accent`, on its own patch of solid `card`, radius `pill`, without a text shadow. The owner approved this orange exception (D-63).
+**Rows:** below 1.5 times text size (`LARGE_TEXT`), right padding 20% of the row; from there on none, so that long words stay whole (D-90). Text shadow `0 1 3 rgba(0,0,0,.7)`. Text, ticks and lines are never see-through. Words in a row on Today are `text` (white), also small text and done titles, never `muted`: at least 5.1 to 1 over any picture (D-53). Due text that is hot (§1.5) stays `accent`, on its own patch of solid `card`, radius `pill`, without a text shadow. The owner approved this orange exception (D-63).
 
 **The Crew only**
 - Lean: `clamp(0.35 × dp moved per 16.7 ms, −7, 7)` degrees around the feet. While leaning, shift left by `k·h·q·sin|a|` when leaning right, and up by `k·(w·q/2)·sin|a|`, so no part leaves the screen.
@@ -1059,13 +1059,18 @@ All sizes are dp and equal the prototype's px. Reanimated, UI thread only. Per f
 
 Rotation or resizing measures again and keeps `y`.
 
+**Side insets** (system buttons or a cutout at the left or right): pages and sheets stay clear of them. `P` and the side gap of Backlog, Week and the tab bar are measured on the width left between them; the limits in the table above and the day columns use the whole window.
+
 **Accept in M2, release build on the owner's phone:** no visible stutter; AA contrast with all six chosen pictures (R10). If it stutters, in this order: Reanimated's scroll flags; a pre-drawn soft oval image in place of the gradient; then ask the owner. If the pinned header jitters, letting it scroll away normally also needs the owner's yes.
 
 ### §9.7 Theme, motion, accessibility
 - `theme/tokens.ts` holds DESIGN.md's colours, type sizes, radii and times. No literal colours elsewhere. Outlines of controls and a switched-off switch use `control` (`#757575`); plain divider lines use `line` (D-54).
 - Fonts: `.ttf` files in the module's `android/src/main/assets/fonts/`, used by file name (`Figtree-SemiBold`), so no font package or loading step.
 - `Press` is the one button wrapper: 95% shrink in 180 ms and a 500 ms ripple. `PunButton` shows pun and plain action; its accessibility label is the plain action, then the task title.
-- Ticks are `role="checkbox"` with checked state, 48 dp area. Vibration 12 ms.
+- **Touch areas:** at least 48 dp (`TOUCH_TARGET`). `Press` reaches 2 dp (`TOUCH_SLACK`) above and below its face and gives that back as a negative margin, so a 44 dp button looks and sits the same. With `flush`, for rows that touch each other (Week rows, task names), it takes nothing outside its own place; a one-line Week row is therefore 44 dp.
+- **Message over a sheet:** `sheets/ToastGuard` lies between the backdrop and the sheets, with the message's place and height. A tap on the message beside a short sheet does not close the sheet, and the sheet's own controls under the message still work.
+- `components/Notice` is the red failure line; a screen reader says it when it appears.
+- Ticks are `role="checkbox"` with checked state, at least 48 dp area. Vibration 12 ms.
 - At 200% text size rows grow; nothing has a fixed text height except the small header, whose texts are one line and capped at 1.3×. The full line stays readable in the scrolled content.
 - Below 350 dp: three day columns and stacked button pairs.
 

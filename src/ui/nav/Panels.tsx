@@ -13,20 +13,25 @@ export function Panels({ tab, wide }: { tab: Tab; wide: boolean }) {
   const columns = [styles.columns, { marginTop: insets.top, marginBottom: insets.bottom }];
   const panel = wide && styles.panel;
   return (
-    // Today stays first in the same tree, so a resize keeps its scroll position.
-    <View style={[styles.fill, wide && columns]}>
+    // Today stays first in the same tree, so a resize keeps its scroll position. These views gain and
+    // lose their looks on a resize; kept, so that Android does not drop and remake them (see TabBar).
+    <View collapsable={false} style={[styles.fill, wide && columns]} testID="panels">
       {wide || tab === 'today' ? (
-        <View style={[styles.fill, panel, wide && styles.todayPanel]}>
+        <View
+          collapsable={false}
+          style={[styles.fill, panel, wide && styles.todayPanel]}
+          testID="panel-today"
+        >
           <TodayScreen />
         </View>
       ) : null}
       {wide || tab === 'backlog' ? (
-        <View style={[styles.fill, panel]}>
+        <View collapsable={false} style={[styles.fill, panel]} testID="panel-backlog">
           <BacklogScreen />
         </View>
       ) : null}
       {wide || tab === 'week' ? (
-        <View style={[styles.fill, panel]}>
+        <View collapsable={false} style={[styles.fill, panel]} testID="panel-week">
           <WeekScreen />
         </View>
       ) : null}

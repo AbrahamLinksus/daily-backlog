@@ -1,12 +1,13 @@
 /** Every pack, with the chosen one marked. The Crew stays there when the list cannot be read. */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { CREW_SUMMARY } from '../../../domain/packs';
 import { characterText, commonText } from '../../../domain/text';
 import { Button } from '../../components/Button';
+import { Notice } from '../../components/Notice';
 import { DOUBLE_TAP_MS } from '../../components/useOnce';
-import { colors, type } from '../../theme/tokens';
+import { colors } from '../../theme/tokens';
 import { PackRow } from './PackRow';
 import type { usePacks } from './usePacks';
 import { useSelectPack } from './useSelectPack';
@@ -36,9 +37,7 @@ function ListProblem({ reload }: { reload: () => Promise<void> }) {
   if (retrying) return <Spinner />;
   return (
     <View style={styles.problem}>
-      <Text accessibilityRole="alert" style={styles.problemText}>
-        {characterText.listFailed}
-      </Text>
+      <Notice message={characterText.listFailed} />
       <Button label={commonText.tryAgain} onPress={retry} outline snug testID="packs-retry" />
     </View>
   );
@@ -75,5 +74,4 @@ export function PackList({ status, packs, chosen, reload }: ReturnType<typeof us
 const styles = StyleSheet.create({
   list: { gap: 8 },
   problem: { gap: 8 },
-  problemText: { ...type.body, color: colors.danger },
 });

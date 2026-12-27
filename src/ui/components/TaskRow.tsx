@@ -31,7 +31,7 @@ interface Props {
   first?: boolean;
   /** A task just added slides in from the left. */
   fresh?: boolean;
-  /** On Today the character stands behind the right fifth of the row. */
+  /** On Today the character stands behind the row, and below large text its right fifth is free. */
   overCharacter?: boolean;
   testID?: string;
   /** The pun buttons, two to a line where they fit. */
@@ -91,12 +91,15 @@ function Name({ title, meta = [], done, onOpen, overCharacter = false }: Props) 
       {meta.length ? <Meta parts={meta} over={overCharacter} /> : null}
     </>
   );
-  const face = [styles.name, overCharacter && styles.flushEnd];
+  // With large text the words need the whole row, or long ones would break (decision A, T-80).
+  const fifth = useWindowDimensions().fontScale < LARGE_TEXT && overCharacter;
+  const face = [styles.name, fifth && styles.flushEnd];
   // The wrapper's parent is the row, so that the clear fifth is a fifth of the row.
   return (
-    <View style={[styles.fill, overCharacter && styles.clear]}>
+    <View style={[styles.fill, fifth && styles.clear]}>
       {onOpen ? (
-        <Press label={label} onPress={onOpen} style={styles.grow} face={face}>
+        // The rows touch each other, and the face is 48 high by itself.
+        <Press flush label={label} onPress={onOpen} style={styles.grow} face={face}>
           {words}
         </Press>
       ) : (

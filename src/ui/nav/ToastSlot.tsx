@@ -7,7 +7,12 @@ import { useEffect, useState } from 'react';
 import { Toast } from '../components/Toast';
 import type { ToastState } from './useToastState';
 
-type Props = { toast: ToastState; above: number; atTop?: boolean };
+type Props = {
+  toast: ToastState;
+  above: number;
+  atTop?: boolean;
+  onHeight?: (height: number) => void;
+};
 
 function Slot({ toast, ...place }: Props) {
   const { message, id, drawn, markDrawn, hide } = toast;

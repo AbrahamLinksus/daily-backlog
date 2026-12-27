@@ -1,5 +1,5 @@
 /** A setting that shows a change at once and goes back if it was not saved. */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Settings } from '../../../domain/settings';
 import { useAction } from '../../hooks/useAction';
@@ -18,10 +18,18 @@ export function useSavedSetting<K extends keyof Settings>(
   const [pending, setPending] = useState<{ value: Settings[K]; stored: boolean }>();
   // Kept until the store is read again, so that the old value does not flash in between.
   if (pending?.stored && pending.value === saved) setPending(undefined);
+  const latest = useRef(saved);
+  useEffect(() => {
+    latest.current = saved;
+  });
   const change = async (value: Settings[K]) => {
+    const before = pending;
+    const read = saved;
     setPending({ value, stored: false });
     const stored = await run(() => save(value));
-    setPending(stored ? { value, stored } : undefined);
+    if (stored) return setPending({ value, stored });
+    // The store may not be read since the save before this one: what that saved still shows.
+    setPending(latest.current === read ? before : undefined);
   };
   return { value: pending ? pending.value : saved, change };
 }

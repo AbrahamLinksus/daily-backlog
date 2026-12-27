@@ -5,6 +5,7 @@ import { saveFailedText } from '../../../src/domain/text';
 import { SettingsSheet } from '../../../src/ui/sheets/SettingsSheet';
 import type { FakeServices } from '../fakes/fakeServices';
 import { wait } from '../components/support';
+import { fakePhone } from '../fakes/phone';
 import { draw, packServices } from './charactersSetup';
 
 type Mocks = typeof import('../reanimatedMock');
@@ -132,5 +133,39 @@ describe('SettingsSheet Hide task names on widget', () => {
 
     expect(hideNames()).not.toBeChecked();
     expect(toast).toHaveBeenCalledWith(saveFailedText);
+  });
+});
+
+describe('SettingsSheet Add widget after a return', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['shows the row once the launcher can', false, true],
+    ['takes the row away once the launcher cannot', true, false],
+  ])('SettingsSheet %s on the return to the app', async (_, before, after) => {
+    const phone = fakePhone();
+    let can = before;
+    const services = packServices();
+    services.widget.canPin = async () => can;
+    await open(services);
+
+    can = after;
+    await phone.appState('active');
+
+    expect(addButton() !== null).toBe(after);
+  });
+
+  it('SettingsSheet does not ask the launcher while the app leaves the front', async () => {
+    const phone = fakePhone();
+    const services = packServices();
+    const canPin = jest.fn(async () => true);
+    services.widget.canPin = canPin;
+    await open(services);
+
+    await phone.appState('background');
+
+    expect(canPin).toHaveBeenCalledTimes(1);
   });
 });

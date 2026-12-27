@@ -45,7 +45,16 @@ function Heading({ packId, state, editable, nameRef }: HeadingProps) {
           {name}
         </Text>
         <Text style={styles.note}>{borrowed ? packText.usingCrew : when}</Text>
-        {failed ? <Text style={styles.problem}>{characterText.pictureFailed}</Text> : null}
+        {failed ? (
+          // Six rows can fail at once, so each says which it is.
+          <Text
+            accessibilityLabel={`${name}, ${characterText.pictureFailed}`}
+            accessibilityLiveRegion="polite"
+            style={styles.problem}
+          >
+            {characterText.pictureFailed}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

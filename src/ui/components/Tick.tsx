@@ -11,7 +11,7 @@ import Animated, {
 
 import { useLiveReducedMotion } from '../hooks/useLiveReducedMotion';
 import { durations, timing } from '../theme/motion';
-import { colors } from '../theme/tokens';
+import { colors, TOUCH_SLACK, TOUCH_TARGET } from '../theme/tokens';
 import { Press } from './Press';
 import { IGNORED } from './useOnce';
 import { useProgress } from './useProgress';
@@ -105,7 +105,7 @@ const SHORT: Line = { left: 2.4, top: 6.35, width: 7.4, angle: '45deg', from: 0,
 const LONG: Line = { left: 5.9, top: 11.7, width: 12.7, angle: '-53deg', from: 0.33, to: 1 };
 
 const styles = StyleSheet.create({
-  area: { width: 48, height: 48 },
+  area: { width: TOUCH_TARGET, height: TOUCH_TARGET + 2 * TOUCH_SLACK },
   round: { borderRadius: 24 },
   circle: {
     width: 26,

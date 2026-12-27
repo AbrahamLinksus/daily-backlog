@@ -38,8 +38,14 @@ export const type = {
 
 export const radii = { button: 14, pill: 12, row: 10, toast: 18, card: 26, panel: 28 } as const;
 
-/** No control is smaller than this in either direction (SPEC §9). */
-export const TOUCH_TARGET = 44;
+/** No control takes touches on less than this in either direction: Android's own size. */
+export const TOUCH_TARGET = 48;
+
+/**
+ * The touch area reaches this much above and below what is drawn, and the same is given back as a
+ * margin, so that a control 44 high, as SPEC §9 asks at least, looks and sits as before.
+ */
+export const TOUCH_SLACK = 2;
 
 /** From this text size, buttons side by side and four day columns are too narrow. */
 export const LARGE_TEXT = 1.5;

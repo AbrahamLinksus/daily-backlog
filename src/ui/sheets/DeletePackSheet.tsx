@@ -1,14 +1,15 @@
 /** Asks before a pack is deleted, and names it (F-12 step 5). */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import type { PackSummary } from '../../domain/packs';
 import { characterText, commonText } from '../../domain/text';
 import { packText } from '../../domain/textPacks';
+import { Notice } from '../components/Notice';
 import { useNav } from '../nav/NavContext';
 import type { Sheet } from '../nav/navReducer';
 import { useServices } from '../services';
-import { colors, type } from '../theme/tokens';
+import { colors } from '../theme/tokens';
 import { useJob } from './characters/useJob';
 import { usePacks } from './characters/usePacks';
 import { Question } from './Question';
@@ -83,12 +84,8 @@ export function DeletePackSheet({ sheet }: { sheet: Extract<Sheet, { k: 'deleteP
       {status !== 'error' ? (
         <ActivityIndicator accessibilityLabel={characterText.loading} color={colors.accent} />
       ) : (
-        <Text accessibilityRole="alert" style={styles.problem}>
-          {characterText.listFailed}
-        </Text>
+        <Notice message={characterText.listFailed} />
       )}
     </SheetFrame>
   );
 }
-
-const styles = StyleSheet.create({ problem: { ...type.body, color: colors.danger } });
