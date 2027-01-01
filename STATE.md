@@ -6,11 +6,11 @@
 |---|---|
 | Problem | One person's Android backlog: Claude adds tasks through Notion, the app schedules, reminds and shows progress |
 | Repo | AbrahamLinksus/daily-backlog (public) |
-| Stage | 7 Build |
-| Milestone | M1 · Prove it on the phone (14/17 tasks; T-14 to T-16 wait for the owner's phone; M2 started under D-35) |
-| Next step | M1 · start every Backlog task whose dependencies are Done |
+| Stage | 8 Handover |
+| Milestone | All building tasks done; only owner steps are left |
+| Next step | Owner steps T-14 to T-18, T-22, T-42, T-55, T-64, T-71, T-83, T-84 |
 | Modes | approval: batch-low-risk · cost: quality |
-| Last updated | 2026-12-25 |
+| Last updated | 2027-01-01 |
 
 ## Team
 | Agent | Model | Why on this project |
@@ -26,7 +26,7 @@
 - Work in progress lives on `wip/*` branches (see `taskgit.sh list`); step states are in each branch's TASK_PROGRESS.md.
 
 ## Open decisions (waiting for the owner)
-- Create the Notion Backlog database? Ask before doing it (SPEC §6 has the columns).
+- None that block the app.
 
 ## How to run
 `CHECK_NO_COVERAGE=1 bash scripts/check.sh` runs the checks (about 1 minute once downloads are cached). Build tools are in `android-dev` in the owner's user folder; `scripts/android-env.sh` points the build at them.

@@ -1181,6 +1181,16 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
   - [x] A test pins method and path of every Notion call
 - Result: ✅ found on the owner's phone on 1 Jan 2027 (every read failed, nothing lost or sent twice); the real Notion is checked in T-55 · e0beabf
 
+### T-97 · Documents as built
+- Owner: architect, docs
+- Depends on: T-96
+- Context: LLD, ARCHITECTURE, README, HANDOVER, docs/phone
+- Status: Done
+- Acceptance criteria:
+  - [x] The LLD sections named in the running notes match the code
+  - [x] README, HANDOVER and the guides say what was proven with the real Notion, and that version 7 is needed for it
+- Result: ✅ · 9c137db
+
 ### T-85 · README and handover guide
 - Owner: docs
 - Depends on: T-83
