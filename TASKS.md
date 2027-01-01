@@ -1142,7 +1142,7 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
 - Acceptance criteria:
   - [ ] A second pack is imported and switched to in one tap
   - [ ] A sound added to a state plays with the next notification in that state, with the app closed
-  - [ ] Today's backup file is in the chosen folder and can be restored
+  - [x] Today's backup file is in the chosen folder and can be restored (S24, 1 Jan 2027, version 7)
   - [ ] The app opens in under 2 seconds with the owner's real tasks, and Today scrolls without stutter
 - Result: —
 
