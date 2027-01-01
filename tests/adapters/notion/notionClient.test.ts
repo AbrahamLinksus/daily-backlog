@@ -75,9 +75,9 @@ test('queryRange reads every column of every page of results', async () => {
       pickLabel: '',
     },
   });
-  expect(sent[0]?.init.method).toBe('PATCH');
-  expect(sent[0]?.url).toContain(`/v1/data_sources/${DS}/query?filter_properties[]=Name&`);
-  expect(sent[0]?.url.split('filter_properties[]=')).toHaveLength(13);
+  expect(sent[0]?.init.method).toBe('POST');
+  expect(sent[0]?.url).toContain(`/v1/data_sources/${DS}/query?filter_properties=Name&`);
+  expect(sent[0]?.url.split('filter_properties=')).toHaveLength(13);
   expect(bodyOf(0)).toHaveProperty('filter.or');
   expect(bodyOf(1)).toMatchObject({ start_cursor: 'c1' });
   expect(bodyOf(0)).toMatchObject({

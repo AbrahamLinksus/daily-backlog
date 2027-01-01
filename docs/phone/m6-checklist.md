@@ -58,7 +58,7 @@ If the row reads **Last backup failed on** and a date, write it down and stop.
 
 **Read this first.** Every restore asks first. After you pick a file, the sheet shows its date and task count, and the words **Your tasks and settings will go back to how they were in this file.** Then it either lists the tasks that will be removed, under **These N tasks will be removed**, or says **No tasks will be removed.** Nothing changes until you tap **Restore**. **Cancel** changes nothing. A restore undoes every change made since the backup: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too. The app copies your current tasks first (step 9).
 
-**Version 6 only.** Version 5, which is on the phone now, still restores at once when nothing would be removed. Version 6 (versionCode 6) asks first in every case.
+**Version 6 or later.** Version 5 restored at once when nothing would be removed. From version 6 on (versionCode 6) the app asks first in every case.
 
 So add **Test R1** and **Test R2** (steps 1 and 2) before you pick the file. Then the list names them, and you can cancel before anything changes. Do this part before you change any real task that day. If the list names a task that is not a **Test** task, tap **Cancel**.
 

@@ -38,7 +38,7 @@ const config: ExpoConfig = {
   platforms: ['android'],
   android: {
     package: app.id,
-    versionCode: 6,
+    versionCode: 7,
     allowBackup: false,
     ...launcherIcon(),
     blockedPermissions: [

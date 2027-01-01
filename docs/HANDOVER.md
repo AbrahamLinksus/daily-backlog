@@ -156,7 +156,7 @@ The four `BACKLOG_` names go in the user-level Gradle file, not in the project. 
 3. Open **Settings**. Tap **Open** on the row **Restore**.
 4. Tap **Choose file**. Pick the backup file you want. Its name is `backlog-<date>.json`. The sheet shows its date and task count, and the words **Your tasks and settings will go back to how they were in this file.**
 5. Read the list under **These N tasks will be removed**, or the words **No tasks will be removed.** Nothing has changed yet. Tap **Cancel** if you do not want the restore. Tap **Restore** only when you are sure. **Cancel** changes nothing.
-6. Version 5 (versionCode 5) restores at once when no tasks would be removed. Version 6 (versionCode 6) asks first in every case. This section is for version 6.
+6. Version 5 (versionCode 5) restores at once when no tasks would be removed. Version 6 (versionCode 6) asks first in every case. This section is for version 6 and later.
 7. The app copies your current tasks first, into a `before-restore` file in the backup folder. Use that file to undo a restore you did not want.
 8. If Notion is connected, the restore also changes Notion. Tasks removed by the restore go to Notion's trash.
 9. A restore needs the internet when Notion is connected. Without it the sheet says **Connect to the internet to restore.** and nothing changes.

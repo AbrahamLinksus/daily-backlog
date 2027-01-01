@@ -109,7 +109,7 @@ export class NotionClient implements NotionApi {
 
   private query(ds: string, filter: unknown): Promise<Listing> {
     const path = `${sourcePath(ds)}/query`;
-    const request: NotionRequest = { method: 'PATCH', path, query: ALL_COLUMNS_QUERY };
+    const request: NotionRequest = { method: 'POST', path, query: ALL_COLUMNS_QUERY };
     return this.named(ds, () => this.list(request, { filter, sorts: OLDEST_FIRST }));
   }
 

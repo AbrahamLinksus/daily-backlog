@@ -569,12 +569,12 @@ Host `https://api.notion.com`, header `Notion-Version: 2026-12-01`, 15 s timeout
 |---|---|---|
 | POST | `/v1/search` (filter `data_source`) | List databases the key can see |
 | GET | `/v1/data_sources/{id}` | Column names and types |
-| PATCH | `/v1/data_sources/{id}/query` | Read rows, `start_cursor` until `has_more` is false |
+| POST | `/v1/data_sources/{id}/query` | Read rows, `start_cursor` until `has_more` is false |
 | GET | `/v1/pages/{id}` | Check one missing row |
 | POST | `/v1/pages` | Create |
 | PATCH | `/v1/pages/{id}` | Update, `in_trash: true` to delete |
 
-Every query sends `filter_properties` with all 12 columns, because this API version otherwise returns only the title. **VERIFY (M3):** the exact place of that field, the page-size maximum, and whether `in_trash: false` and properties can go in one PATCH.
+Every query sends `filter_properties` with all 12 columns, because this API version otherwise returns only the title. It goes in the URL's query string, one `filter_properties=<name or id>` per column joined by `&`, without `[]`; `page_size` is 1 to 100 (both confirmed on Notion's reference pages for `2026-12-01`). **VERIFY (M3):** whether `in_trash: false` and properties can go in one PATCH.
 
 **Column mapping**
 | Notion column | Type | Task field | App sends it |

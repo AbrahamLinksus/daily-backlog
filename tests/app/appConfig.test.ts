@@ -23,7 +23,7 @@ it('without icon files sets no icon, and versionCode is raised', () => {
   const android = androidConfig();
 
   expect(android).not.toHaveProperty('adaptiveIcon');
-  expect(android?.versionCode).toBe(6);
+  expect(android?.versionCode).toBe(7);
 });
 
 it('with all three icon files uses them', () => {

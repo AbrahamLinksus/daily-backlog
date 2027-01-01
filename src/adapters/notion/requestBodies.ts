@@ -38,7 +38,7 @@ export function propertiesOf(fields: Partial<RemoteFields>): Record<string, unkn
 
 /** Without this a query returns only the title. */
 export const ALL_COLUMNS_QUERY = Object.values(COLUMNS)
-  .map(({ name }) => `filter_properties[]=${encodeURIComponent(name)}`)
+  .map(({ name }) => `filter_properties=${encodeURIComponent(name)}`)
   .join('&');
 
 const DONE = COLUMNS.done.name;

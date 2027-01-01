@@ -194,7 +194,7 @@ Sources: [SecureStore](https://docs.expo.dev/versions/v58.0.0/sdk/securestore/),
 |---|---|
 | Database and data source | A database holds one or more data sources. `GET /v1/databases/{id}` lists them; query and schema use the data source id; new pages use a `data_source_id` parent |
 | Finding the database | `POST /v1/search` filtered to `data_source`; only shared content should appear (inference) |
-| Query | `PATCH /v1/data_sources/{id}/query` with `and`/`or` filters (two levels deep) and `start_cursor` / `next_cursor`. A page can hold fewer than `page_size`. Stops at 10,000 results and says so. A maximum page size of 100 is **UNCONFIRMED** here |
+| Query | `POST /v1/data_sources/{id}/query` with `and`/`or` filters (two levels deep) and `start_cursor` / `next_cursor`. A page can hold fewer than `page_size`. Stops at 10,000 results and says so. `page_size` is 1 to 100. `filter_properties=<name or id>` is repeated in the URL's query string, without `[]` (Notion's reference pages for `2026-12-01`) |
 | **2026-12-01 trap** | Queries return only the title unless `filter_properties` lists every property wanted; an unknown name is an error, which also helps detect a renamed column |
 | Create and update | `POST /v1/pages`, `PATCH /v1/pages/{id}` |
 | Delete | `PATCH` with `in_trash: true` (`archived` is gone since `2026-03-11`). The API cannot delete permanently |
