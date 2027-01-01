@@ -68,7 +68,7 @@ The Kotlin tests show **SKIPPED** until `expo prebuild` has made the `android` f
 ### 2.8 Build the app
 
 16. Run `bash scripts/build-apk.sh`. Wait. The script prints `== 1/6` to `== 6/6`.
-17. Look at the last line. It names the app file, `dist/daily-backlog-<version>.apk`. The version is `0.1.0` now.
+17. Look at the last line. It names the app file, `dist/daily-backlog-<version>.apk`. The version is `0.1.0` now, and the version code is 7.
 18. If the script prints `Packs included:` with a number above 0, rename the file to `daily-backlog-<version>-with-packs.apk`. **Never share that file.**
 
 ### 2.9 Install on the phone
@@ -82,7 +82,7 @@ The Kotlin tests show **SKIPPED** until `expo prebuild` has made the `android` f
 
 23. Open **Daily Backlog**.
 24. Open **Settings**. Tap **Choose folder** on the row **Backup**. Pick a folder inside **Downloads**.
-25. Only if you use Notion: follow `docs/phone/notion-and-skill.md`, Parts 1 to 3. Then tap **Connect Notion** in **Settings** and paste the key.
+25. Only if you use Notion: the app must be version 7 (versionCode 7) or later. Earlier versions could not read Notion. Follow `docs/phone/notion-and-skill.md`, Parts 1 to 3. Then tap **Connect Notion** in **Settings** and paste the key.
 26. Open **Settings**, then **Reminder setup**. Check that each of the four rows says **On**. Tap **Turn on** where it does not.
 27. Only if you use Claude with Notion: follow `docs/phone/notion-and-skill.md`, Part 4, to check the skill copy.
 
@@ -136,7 +136,7 @@ The four `BACKLOG_` names go in the user-level Gradle file, not in the project. 
 
 1. Turn on USB debugging on the new phone (`build-and-install.md`, Part 4).
 2. Build and install as in steps 16 to 22. Use the same signing key.
-3. Open **Daily Backlog**. If you use Notion, connect it with your Notion key (`notion-and-skill.md`, Parts 1 to 3). Your tasks come back from Notion. If you do not use Notion, go to step 4 and restore from a backup file instead.
+3. Open **Daily Backlog**. If you use Notion, make sure the app is version 7 (versionCode 7) or later, then connect it with your Notion key (`notion-and-skill.md`, Parts 1 to 3). Your tasks come back from Notion. If you do not use Notion, go to step 4 and restore from a backup file instead.
 4. Without Notion: choose the backup folder again (**Settings**, **Backup**, **Choose folder**), then restore the newest backup file (section 6.4). Without a backup file, the tasks are gone.
 5. Import your saved pack files again (**Settings**, **Character**, **Import a pack**). Packs and their sounds are not in Notion.
 6. Choose the backup folder again if you did not do step 4 (**Settings**, **Backup**, **Choose folder**).
@@ -152,10 +152,10 @@ The four `BACKLOG_` names go in the user-level Gradle file, not in the project. 
 ### 6.4 Restore a backup
 
 1. Read `docs/phone/m6-checklist.md`, Part 3, first.
-2. **Know this before you tap Restore.** Every change made since that backup is undone: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too.
+2. **Know this before you tap Restore.** Every change made since that backup is undone: ticks, moves, edits, and tasks deleted since then come back. With Notion connected, this is sent to Notion too. The daily backup file is written once a day, usually at the first opening of that day. Changes made later that day are not in it. Restoring that file undoes them too.
 3. Open **Settings**. Tap **Open** on the row **Restore**.
 4. Tap **Choose file**. Pick the backup file you want. Its name is `backlog-<date>.json`. The sheet shows its date and task count, and the words **Your tasks and settings will go back to how they were in this file.**
-5. Read the list under **These N tasks will be removed**, or the words **No tasks will be removed.** Nothing has changed yet. Tap **Cancel** if you do not want the restore. Tap **Restore** only when you are sure. **Cancel** changes nothing.
+5. Read the list under **These N tasks will be removed**, or the words **No tasks will be removed.** The list shows only the tasks that will be removed. It does not show the ticks, moves and edits that the restore will also undo. Nothing has changed yet. Tap **Cancel** if you do not want the restore. Tap **Restore** only when you are sure. **Cancel** changes nothing.
 6. Version 5 (versionCode 5) restores at once when no tasks would be removed. Version 6 (versionCode 6) asks first in every case. This section is for version 6 and later.
 7. The app copies your current tasks first, into a `before-restore` file in the backup folder. Use that file to undo a restore you did not want.
 8. If Notion is connected, the restore also changes Notion. Tasks removed by the restore go to Notion's trash.

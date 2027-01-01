@@ -7,6 +7,7 @@ Steps marked **(Notion may name this a little differently)** are not yet confirm
 
 **Before you start:**
 - Your **Backlog** database exists in Notion.
+- The app is version 7 (versionCode 7) or later. Earlier versions could not read Notion.
 - You are an owner of the Notion workspace. Only a workspace owner can make a connection. The free plan is enough.
 - The phone is on the internet (Wi-Fi or mobile data).
 - Your copy of the Backlog skill is installed in your Claude account.

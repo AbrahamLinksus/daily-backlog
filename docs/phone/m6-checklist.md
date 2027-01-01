@@ -41,7 +41,7 @@ Build and install the app as in `build-and-install.md`, Parts 6 to 8. Use the bu
 
 ## Part 2 · Today's backup file (US-18)
 
-The app saves its daily backup when it opens, and again when you come back to it.
+The app saves its daily backup once a day, usually at the first opening of that day. Changes made later that day are not in that file.
 
 | Step | Do this | You should see | Result |
 |---|---|---|---|

@@ -36,13 +36,15 @@ The design is in [docs/LLD.md](docs/LLD.md). Section 0 sets the layer rules, and
 - Reminders at a task's time, with three buttons: done, snooze and tomorrow. They work with the app closed.
 - A morning summary, an evening review, and "Call it a day". Reminders and times can be changed or turned off.
 - A home screen widget with the day's progress. A task can be ticked and unticked from it.
-- Notion sync. The app connects with a Notion key that can see only the Backlog database.
+- Notion sync. The app connects with a Notion key that can see only the Backlog database. Version 7 (versionCode 7) or later is needed: earlier versions could not read Notion.
 - A backup file saved every day to a folder you choose, with the newest 7 kept. A restore always asks first: it shows the tasks it would remove, and changes nothing until you tap Restore.
 - Character packs. The Crew is built in. Packs can be made, imported and saved as a file. Each state can have its own picture and sound.
 
 Requires Android 10 or newer.
 
-Some checks are still for the owner's phone. The guides are in [docs/phone](docs/phone). The Notion sync is tested with a made-up Notion only, so the check with the real Notion is still to do.
+Some checks are still for the owner's phone. The guides are in [docs/phone](docs/phone).
+
+Tested on 1 January 2027 on the owner's phone (versionCode 7), with the real Notion and made-up tasks. Worked: first sync; new, edit, done and delete in both directions; a planned reminder from a Notion task; the daily backup file; a restore with its removal list; Cancel and Restore. The first screen was complete in about 1.2 seconds.
 
 ## Build, install and check
 

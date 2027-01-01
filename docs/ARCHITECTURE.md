@@ -146,5 +146,7 @@ The app asks for a background run every 15 minutes. Android decides when, and on
 ## 10. Checks and known limits
 
 - `scripts/check.sh` checks private content, format, lint, types, borders, generated files, tests and Kotlin. Coverage must be 90% for domain and services, 80% overall.
-- The sync is tested with a made-up Notion only. The check with the real one is still to do (T-55). Some behaviour only the owner's phone can show: the lists are in `docs/phone/`.
+- The automatic tests of the sync use a made-up Notion.
+- **With the real Notion**, on 1 January 2027, with version 7 on a Galaxy S24 and made-up tasks, these worked: the first sync; new, edit, done and delete in both directions; a planned reminder from Notion; and a backup restore (removal list, Cancel, Restore). Not tried with the real Notion: a database in Notion's trash, a missing column, and switching databases.
+- Some behaviour only the owner's phone can show: the lists are in `docs/phone/`.
 - Without Notion the widget still shows the tasks and the character, as decided by the owner (D-93, §4.4).
