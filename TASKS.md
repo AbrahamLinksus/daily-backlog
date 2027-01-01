@@ -1171,6 +1171,16 @@ Starts after T-71. Can start together: T-72, T-73. Then T-74 and T-75, and later
   - [x] SPEC, LLD and guides say the same, and the widget rule is recorded
 - Result: ✅ reviewed, 1 major fixed; Jest 3226; restore question, Cancel, Restore and the Today line seen on the emulator (28 Dec, made-up Notion); TalkBack not tried · approved by the owner on 28 Dec · 6f0a8a3
 
+### T-96 · Read Notion the documented way
+- Owner: debugger
+- Depends on: T-45
+- Context: SPEC F-8 · LLD §5.2 · files: src/adapters/notion/{notionClient,requestBodies}.ts, tests/adapters/notion/*
+- Status: Done
+- Acceptance criteria:
+  - [x] A query is a POST, and names the 12 columns as `filter_properties=`
+  - [x] A test pins method and path of every Notion call
+- Result: ✅ found on the owner's phone on 1 Jan 2027 (every read failed, nothing lost or sent twice); the real Notion is checked in T-55 · e0beabf
+
 ### T-85 · README and handover guide
 - Owner: docs
 - Depends on: T-83
